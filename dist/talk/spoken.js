@@ -8,6 +8,7 @@ import { composeStory, sayingsOf } from "../story.js";
 import { extrasOf } from "../extras.js";
 import { facetsOf, entryKey, VARIANTS, opposed } from "../facets.js";
 import { leadOf } from "./lead.js";
+import { bondOf, INSTEAD } from "./bond.js";
 
 // ARTIFICIAL: names for a visitor who would rather not type one (the team's earlier nickname list).
 export const NICKNAMES = ["새벽빛 고래", "다정한 은하", "느긋한 민들레", "반짝이는 조약돌", "수줍은 파도", "용감한 책갈피", "포근한 눈송이", "고요한 등대", "산뜻한 자두", "꿈꾸는 우체통", "말간 초승달", "씩씩한 도토리", "설레는 오솔길", "따스한 모닥불", "총총한 별사탕", "나른한 구름", "단단한 솔방울", "해맑은 물수제비"];
@@ -58,7 +59,7 @@ export function readingFor(values, age, content, random = Math.random) {
   const extras = extrasOf(values, parts.all, age);
   const story = composeStory(parts.all, classifyFaceShape(values), extras, { alone: true });
   // The standing-out parts first; only parts that lean one way have readings of their own.
-  const told = (p) => ({ name: p.name, part: p.part, facets: worded(p, random) });
+  const told = (p) => ({ name: p.name, part: p.part, key: entryKey(p), facets: worded(p, random) });
   const read = [...parts.top, ...parts.rest].filter((p) => p.dir !== "middle").map(told).filter((p) => p.facets);
   const say = sayingsOf(story.poles);
   // who this is comes from the two parts that stand out (lead.js); work, love, time and the match
@@ -216,6 +217,14 @@ export const FRAMES = {
     () => "그래서 서두르기보다 하나씩 준비해 두면 좋을 수 있어요.",
     () => "그러니 지금의 작은 준비를 이어 가면 좋을 수 있어요.",
   ],
+  // 인연 from the two parts of the first sentence (bond.js)
+  bondFit: [
+    (word, who, x) => `${josa(word, "이", "가")} 돋보이는 ${who}님은 ${x} 사람과 편할 수 있어요.`,
+    (word, who, x) => `${josa(word, "이", "가")} 돋보이는 ${who}님은 ${x} 사람을 만나면 편할 수 있어요.`,
+    (word, who, x) => `${josa(word, "이", "가")} 돋보이는 ${who}님 곁에는 ${x} 사람이 잘 어울릴 수 있어요.`,
+  ],
+  bondRough: [(x) => `반대로 ${x}는 힘들어질 수 있어요.`, (x) => `다만 ${x}는 마음이 지칠 수 있어요.`],
+  bondAdvice: [(how) => `그러니 그럴 땐 ${how} 좋을 수 있어요.`, (how) => `그래서 그럴 땐 ${how} 도움이 될 수 있어요.`],
   fit: [
     (who, x) => `${who}님은 ${x} 사람과 잘 맞는 분으로 보여요.`,
     (who, x) => `${who}님 곁에는 ${x} 사람이 잘 어울려 보여요.`,
@@ -256,6 +265,17 @@ function toldOf(reading, topic, used) {
   // something good is always said before anything to watch
   return { parts: pick(rest, ["traits"], 2, used), low, wordings: ["one", "two"] };
 }
+
+/** Whom this face would be easy with (from the first of the two parts) and what would be hard (from
+ *  the second, or the same one when there is only one). Null when no part stands out. */
+function bondFor(reading) {
+  const found = reading.said.map(({ name, word }) => ({ word, entry: bondOf(reading.reasons.find((r) => r.name === name)?.key ?? "") })).filter((f) => f.entry);
+  if (!found.length) return null;
+  const [[easy], [, rough, kind]] = [found[0].entry, found.at(-1).entry];
+  return { word: found[0].word, easy, rough, instead: INSTEAD[kind] };
+}
+/** "... 사람": the partner as the card and the picture name them. */
+export const fitOf = (reading) => `${bondFor(reading)?.easy ?? reading.say.fit.desc} 사람`;
 
 /** The one thing to watch that the first subject ends on. */
 const cautionOf = (reading, used = new Set()) => pick(reading.reasons, ["caution"], 1, used)[0] ?? null;
@@ -334,13 +354,20 @@ export function answer(reading, topic, who, random = Math.random) {
     }
     if (!any) lines.push(frame("evenTime"));
     lines.push(frame("build"));
+  } else if (bondFor(reading)) {
+    const { word, easy, rough, instead } = bondFor(reading);
+    lines.push(frame("bondFit", mark(word), who, mark(easy)));
+    lines.push(frame("bondRough", mark(rough)));
+    lines.push(frame("bondAdvice", instead));
   } else {
+    // a face with nothing standing out: the kind of person
     lines.push(frame("fit", who, mark(say.fit.desc)));
     lines.push(soften(say.fit.why));
     lines.push(frame("clash", mark(say.clash.desc), soften(say.clash.why)));
     lines.push(frame("start"));
   }
-  const memo = topic === "bond" ? [`찰떡: ${say.fit.desc} 사람`, `조심: ${say.clash.desc} 사람`] : [...lines.join(" ").matchAll(/⟦([^⟧]+)⟧/g)].map((m) => m[1]).slice(0, 4);
+  const bond = bondFor(reading);
+  const memo = topic === "bond" ? [`찰떡: ${fitOf(reading)}`, `조심: ${bond ? bond.rough : `${say.clash.desc} 사람`}`] : [...lines.join(" ").matchAll(/⟦([^⟧]+)⟧/g)].map((m) => m[1]).slice(0, 4);
   if (topic === "self") memo[0] = reading.headline;
   return { lines, memo };
 }
@@ -358,7 +385,7 @@ export function profileOf(reading) {
     ["일할 때", heard("work")],
     ["사랑할 때", heard("love")],
     ["흐름", soften(say.stage)],
-    ["잘 맞는 사람", `${say.fit.desc} 사람`],
+    ["잘 맞는 사람", fitOf(reading)],
     ["살펴볼 점", cautionOf(reading)?.items[0]],
   ].filter(([, text]) => text);
   return { headline: reading.headline, traits, rows };

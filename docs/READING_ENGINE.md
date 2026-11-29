@@ -318,3 +318,10 @@ python3 -m http.server 8765 --bind 127.0.0.1
 - 성격 조언은 읽은 부위를 말함. 사랑의 마지막 조언은 상대의 속도를 살피는 말만. 태도를 말하는 일 문구에는 "따라올", "기대해 볼"을 쓰지 않음. "성격의 기복"은 주의 자리로.
 - 한 방문에서 반대되는 말(`OPPOSITES`, 목록은 ARTIFICIAL)은 먼저 말한 쪽만 남김.
 - 카드의 "살펴볼 점"은 성격 풀이에서 들은 주의 문구(없으면 줄을 뺌).
+
+## 인연 "다" 방식 (2026-11-29, 인1~인35 승인)
+
+- 첫 문장의 두 부위로: 편한 상대는 첫 번째 부위, 힘든 순간과 대처는 두 번째 부위(`dist/talk/bond.js`). 두드러진 부위가 없으면 예전 네 갈래 문장.
+- 카드의 "잘 맞는 사람"과 사진 설명은 같은 문구. 사진 속 상대의 겉모습만 네 갈래를 따름.
+- 참고한 자료: Reis 외(2004)의 이해, 인정, 돌봄(원문은 못 읽고 Vowels 외 2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9663368 의 인용으로 확인). Gable 외(2004) 좋은 소식에 대한 반응(초록 확인, https://www.sas.rochester.edu/psy/people/faculty/reis_harry/assets/pdf/GableReisImpettAsher_2004.pdf). Gottman 연구소의 네 갈등 행동과 대안(https://www.gottman.com/blog/the-four-horsemen-the-antidotes/). 이혼 예측 정확도에는 비판이 있어 쓰지 않음(https://en.wikipedia.org/wiki/John_Gottman).
+- ARTIFICIAL: 어떤 성격에 어떤 상대가 맞는다고 한 자료는 없음. 부위와 문구의 짝, 문장 틀은 우리의 해석.

@@ -1,3 +1,4 @@
+import { BOND, INSTEAD, bondOf } from "../dist/talk/bond.js";
 import { FACETS, VARIANTS, OPPOSITES } from "../dist/facets.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -71,6 +72,18 @@ test("one visit never hears both of a pair of opposites, and the shared table is
     if (watch) assert.ok(answer(reading, "self", "가").lines.at(-1).includes(`⟦${watch[1]}⟧`), watch[1]);
   }
   assert.equal(JSON.stringify(FACETS), before);
+});
+
+test("every part that can be named has a partner, and the card names the one that was told", () => {
+  for (const [key, f] of Object.entries(FACETS)) if (f.traits?.length) assert.ok(bondOf(key), key);
+  for (const entry of Object.values(BOND)) assert.ok(INSTEAD[entry[2]], entry.join());
+  const values = Object.fromEntries(Object.entries(CALIBRATION).map(([k, c]) => [k, c.center]));
+  values.mouthLift -= 2.2 * CALIBRATION.mouthLift.scale;
+  const reading = readingFor(values, 20, content);
+  const said = answer(reading, "bond", "가").lines.join(" ");
+  const fit = Object.fromEntries(profileOf(reading).rows)["잘 맞는 사람"];
+  assert.equal(fit, `${BOND["mouthLift.low"][0]} 사람`);
+  assert.ok(said.includes(`⟦${BOND["mouthLift.low"][0]}⟧`) && said.includes(`⟦${BOND["mouthLift.low"][1]}⟧`), said);
 });
 
 test("the card describes the visitor from the readings", () => {
