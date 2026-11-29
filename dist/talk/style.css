@@ -227,10 +227,6 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .how { position: fixed; inset: 0; z-index: 21; background: var(--paper); overflow: hidden; transform: translateY(100%); transition: transform 0.8s cubic-bezier(0.7, 0, 0.2, 1); }
 .how.is-up { transform: none; }
 .how[hidden] { display: none; }
-.how > i[class$="-bg"] { position: absolute; top: 0; will-change: transform; }
-.how-dot-bg { border-radius: 50%; background: var(--green-soft); }
-.how-ring-bg { border-radius: 50%; border: 0.7rem solid var(--lime); }
-.how-word-bg { font-style: normal; font-size: 3.4rem; font-weight: 900; padding: 1.2rem 3.2rem; border-radius: 99rem; background: var(--lime-soft); color: var(--green); white-space: nowrap; }
 .how-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; outline: none; }
 .how-progress { position: absolute; left: 0; top: 0; width: 100%; height: 1rem; background: var(--green); transform: scaleX(0); transform-origin: left; }
 .how-close { position: absolute; top: 3rem; right: 4rem; padding: 1.2rem 3rem; border-radius: 99rem; background: var(--white); box-shadow: var(--shadow); font-size: 2.4rem; font-weight: 800; }

@@ -4,7 +4,7 @@
 //      the arrow comes back and the next scroll counts as the first again.
 //   2. The second scroll slides the start screen away. Below it is one long page that scrolls freely,
 //      like any web page: drawings and words build up with the scroll, and things at different depths
-//      move at different speeds.
+//      move at different speeds. Nothing floats behind them (taken out 2026-11-29).
 // A new scroll up at the very top, the close button or Esc goes back to the start screen.
 // ARTIFICIAL: every time and distance below, and the look.
 import { h, button } from "./kit.js";
@@ -33,30 +33,12 @@ export function scrollSteps(step, now = () => performance.now()) {
   };
 }
 
-/** The shapes behind the page: rings, dots and the topic words. `near` 0.2 (far, slow) to 0.7. */
-function backdrop() {
-  const WORDS = ["성격", "재물", "연애", "인연", "전성기", "첫인상"];
-  return Array.from({ length: 36 }, (_, i) => {
-    const near = [0.2, 0.42, 0.7][i % 3];
-    const kind = i % 6 === 0 ? "word" : i % 4 === 1 ? "ring" : "dot";
-    const node = h("i", `how-${kind}-bg`, kind === "word" ? WORDS[(i / 6) % WORDS.length] : "");
-    const size = (kind === "ring" ? 6 + (i % 4) * 2.5 : 1.4 + (i % 3)) * (0.6 + near);
-    if (kind !== "word") { node.style.width = `${size}rem`; node.style.height = `${size}rem`; } else node.style.scale = (0.55 + near).toFixed(2);
-    // spread without a pattern, the same every time; mostly toward the sides, clear of the text
-    const side = i % 2 ? 1 : -1;
-    node.style.left = `${50 + side * (42 + ((i * 17) % 8))}%`;
-    node.style.opacity = (0.25 + near * 0.8).toFixed(2);
-    return { node, near, y: ((i * 61) % 140) / 100 };
-  });
-}
-
 export function createHow({ cover, start }) {
-  const shapes = backdrop();
   const content = howSections(() => { close(true); start(); });
   const scroller = h("div", "how-scroll", ...content);
   scroller.tabIndex = -1;
   const bar = h("i", "how-progress");
-  const layer = h("div", "how", ...shapes.map((s) => s.node), scroller, bar, button("how-close", () => close(), "처음 화면으로 ↑"));
+  const layer = h("div", "how", scroller, bar, button("how-close", () => close(), "처음 화면으로 ↑"));
   layer.hidden = true;
   const hint = button("how-hint", () => show(), h("span", "", "어떻게 재나요?"), h("i", ""));
   cover.append(hint);
@@ -65,13 +47,8 @@ export function createHow({ cover, start }) {
   document.body.append(layer, peek);
 
   let open = false; let openedAt = 0; let waiting = null; let idle = null; let leaving = null; let stop = () => {};
-  /** The shapes behind and the bar along the top, on every frame. */
-  function behind(scrolled, high) {
-    for (const s of shapes) {
-      // a shape that leaves at the top comes back from below
-      const y = ((((s.y - (scrolled / high) * s.near) % 1.4) + 1.4) % 1.4) - 0.2;
-      s.node.style.transform = `translate(-50%, ${(y * high).toFixed(1)}px)`;
-    }
+  /** The bar along the top, on every frame. */
+  function progress(scrolled, high) {
     bar.style.transform = `scaleX(${clamp(scrolled / Math.max(1, scroller.scrollHeight - high), 0, 1).toFixed(4)})`;
   }
   function rest() { clearTimeout(idle); idle = setTimeout(() => close(), T.idle); }
@@ -82,7 +59,7 @@ export function createHow({ cover, start }) {
     forget(); clearTimeout(leaving);
     open = true; openedAt = performance.now();
     layer.hidden = false; scroller.scrollTop = 0;
-    stop(); stop = followScroll(scroller, scroller, behind);
+    stop(); stop = followScroll(scroller, scroller, progress);
     void layer.offsetHeight; // so that the slide starts from below
     layer.classList.add("is-up"); cover.classList.add("is-away");
     scroller.focus({ preventScroll: true });
