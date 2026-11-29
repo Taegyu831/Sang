@@ -53,6 +53,10 @@ function agreeing(parts, first) {
 const NEAR = ["가까운 사이에서 자주 부딪히는 면", "가까운 사이에서 잘 굽히지 않는 면"];
 // said of a manner, "따라올" and "기대해 볼" read wrong: these are only seen or felt
 const MANNERS = ["소신을 지키며 일하는 신중함", "작은 것까지 챙기는 꼼꼼함", "야무지게 끝맺는 마무리 힘", "섬세하게 다듬는 일 솜씨", "발표에서 돋보이는 말솜씨", "말로 사람을 움직이는 힘", "면접에서 돋보이는 깔끔한 인상"];
+// the same for what a part says about people: a heart or a warmth is not something that follows
+export const LOVE_MANNERS = ["여러 사람과 편히 어울리는 품", "먼저 쉽게 열리는 마음", "경계 없이 다가가는 다정함", "편하게 곁을 내주는 마음", "가정을 아끼는 따뜻한 마음", "곁을 꾸준히 지키는 마음", "먼저 밀고 나가는 힘"];
+// tender sides: said as readings, never as a strength to put forward in the advice
+const NOT_STRENGTH = ["여린 마음", "예민한 감정"];
 
 /** Everything needed to answer any question about one face. */
 export function readingFor(values, age, content, random = Math.random) {
@@ -175,7 +179,7 @@ export const FRAMES = {
   ],
   // advice sentences start with 그래서 or 그러니: the page sets them apart by that word
   watch: [
-    (part, x) => `그래서 ${part}에서 읽은 ${josa(x, "은", "는")} 가끔 살펴 주면 좋을 수 있어요.`,
+    (part, x) => `그래서 ${part}에서 읽은 ${josa(x, "은", "는")} 가끔 돌아보면 좋을 수 있어요.`,
     (part, x) => `그러니 ${part}에서 읽은 ${x}도 한 번씩 돌아보면 좋을 수 있어요.`,
     (part, x) => `그래서 ${part}에서 읽은 ${josa(x, "은", "는")} 미리 알아 두면 좋을 수 있어요.`,
   ],
@@ -300,7 +304,7 @@ export function answer(reading, topic, who, random = Math.random) {
   const told = (p, k, [one, two]) => {
     const [a, b] = p.items;
     const lead = k ? `${word("also")} ` : "";
-    const manner = one === "workOne" && p.items.some((x) => MANNERS.includes(x));
+    const manner = (one === "workOne" && p.items.some((x) => MANNERS.includes(x))) || (one === "loveOne" && p.items.some((x) => LOVE_MANNERS.includes(x)));
     return `${lead}${seen(p)} ${b ? frame(manner ? "mannerTwo" : two, mark(a), mark(b)) : frame(manner ? "mannerOne" : one, mark(a))}`;
   };
   const minus = (p) => `${word("but")} ${seen(p)} ${frame("minus", mark(p.items[0]))}`;
@@ -348,14 +352,14 @@ export function answer(reading, topic, who, random = Math.random) {
       // use. Not one the first subject has said already (its two words and what it added to them).
       const first = new Set(reading.said.map((s) => s.word));
       for (const { name } of reading.said) first.add(reading.reasons.find((r) => r.name === name)?.facets.traits.find((t) => !first.has(t)));
-      const strength = [...parts, ...(low ? [low] : [])].flatMap((p) => p.facets.traits ?? []).find((t) => !first.has(t));
+      const strength = [...parts, ...(low ? [low] : [])].flatMap((p) => p.facets.traits ?? []).find((t) => !first.has(t) && !NOT_STRENGTH.includes(t));
       lines.push(strength ? frame("strength", mark(strength)) : frame("ownWay"));
     }
   } else if (topic === "time") {
     lines.push(frame("time", who, soften(say.stage)));
     let any = 0;
     for (const [label, field] of [["젊을 때", "early"], ["중년", "mid"], ["나중", "late"]]) {
-      const p = pick(read, [field], 1, used)[0];
+      const p = pick(read, [field], 1, new Set())[0];
       if (!p) continue;
       any += 1;
       lines.push(`${seen(p)} ${frame("period", label, mark(p.items[0]))}`);

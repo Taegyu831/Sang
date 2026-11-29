@@ -6,7 +6,7 @@
 import { writeFileSync } from "node:fs";
 import { FACETS, VARIANTS } from "../dist/facets.js";
 import { BOND, INSTEAD } from "../dist/talk/bond.js";
-import { FRAMES } from "../dist/talk/spoken.js";
+import { FRAMES, LOVE_MANNERS } from "../dist/talk/spoken.js";
 
 const out = ["# 완성 문장 모음", "", "`node tools/phrases.mjs`가 만든 파일. 직접 고치지 않는다."];
 const say = (frame, ...args) => frame(...args).replace(/[⟦⟧]/g, "");
@@ -18,10 +18,10 @@ section("인연: 편한 상대", Object.values(BOND).flatMap(([easy]) => FRAMES.
 section("인연: 힘든 순간과 대처", Object.values(BOND).flatMap(([, rough, kind]) => FRAMES.bondRough.map((f, i) => `${say(f, rough)} ${say(FRAMES.bondAdvice[i], INSTEAD[kind])}`)));
 section("성격 말: 첫 문장 아래", every(FRAMES.too, words("traits")));
 section("성격 말: 한 가지씩", every(FRAMES.one, words("traits")));
-section("조언: 강점", every(FRAMES.strength, words("traits")));
+section("조언: 강점", every(FRAMES.strength, words("traits").filter((w) => !["여린 마음", "예민한 감정"].includes(w))));
 section("조언: 살펴볼 점", words("caution").flatMap((w) => FRAMES.watch.map((f) => say(f, "(부위)", w))));
 section("일과 재물", every(FRAMES.workOne, words("work")));
-section("사랑", every(FRAMES.loveOne, words("people")));
+section("사랑", [...every(FRAMES.loveOne, words("people").filter((w) => !LOVE_MANNERS.includes(w))), ...every(FRAMES.mannerOne, words("people").filter((w) => LOVE_MANNERS.includes(w)))]);
 section("조심스럽게 말하는 것", every(FRAMES.minus, words("workMinus", "peopleMinus", "earlyMinus", "midMinus", "lateMinus")));
 for (const [field, label] of [["early", "젊을 때"], ["mid", "중년"], ["late", "나중"]]) section(`시기: ${label}`, words(field).flatMap((w) => FRAMES.period.map((f) => say(f, label, w))));
 writeFileSync(new URL("../docs/PHRASES.md", import.meta.url), `${out.join("\n")}\n`);

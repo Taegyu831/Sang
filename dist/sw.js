@@ -5,7 +5,7 @@
 //
 // VERSION and FILES are written by tools/make-sw.py. Run it before every
 // push (python3 tools/make-sw.py --check says whether it is up to date).
-const VERSION = "98b9912fc8a5";
+const VERSION = "93a5ed2cd5de";
 const FILES = [
   "./",
   "age.js",
