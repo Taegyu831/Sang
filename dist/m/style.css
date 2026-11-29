@@ -46,12 +46,6 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .how-promise { padding: 14px 18px; border-radius: 22px; background: var(--ink); color: var(--rim); font-weight: 500; transform: translateY(calc(var(--d) * -92px)); }
 .how-promise strong { color: var(--lime); }
 .how-down { color: var(--green); font-size: 22px; font-weight: 900; animation: nudge 0.75s ease-in-out infinite alternate; }
-.how-band { margin: 16px -20px; padding: 20px 0; overflow: hidden; rotate: -3deg; }
-.how-band p { display: flex; width: max-content; margin-left: 50%; padding: 8px 0; white-space: nowrap; font-size: 28px; font-weight: 900; }
-.how-band p span { padding: 0 12px; }
-.how-band p span::after { content: "→"; margin-left: 24px; opacity: 0.45; }
-.how-band p:first-child { background: var(--ink); color: var(--lime); transform: translateX(calc(-50% + var(--d) * 420px)); }
-.how-band p:last-child { background: var(--lime); color: var(--ink); transform: translateX(calc(-50% - var(--d) * 420px)); }
 .how-step { isolation: isolate; display: flex; flex-direction: column; gap: 20px; padding: 52px 20px; }
 .how-step:last-child { padding-bottom: 28svh; }
 .how-ghost { position: absolute; z-index: -1; right: 4px; top: 0; font-size: 210px; font-weight: 900; line-height: 1; color: var(--lime-soft); transform: translateY(calc(var(--d) * 150px)); pointer-events: none; }

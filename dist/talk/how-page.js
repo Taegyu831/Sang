@@ -15,14 +15,6 @@ const rich = (tag, className, text) => h(tag, className, ...text.split(/⟦|⟧/
 const turn = (node, i) => { node.style.setProperty("--i", i); node.classList.add("how-turn"); return node; };
 const scrubbed = (className, ...children) => { const node = h("section", className, ...children); node.dataset.scrub = ""; return node; };
 
-/** The two bands of words that slide past each other between the opening and the steps. */
-function band() {
-  const rows = [["점 찍기", "바로 세우기", "장면 모으기", "비율 재기"], ["기준과 비교", "풀이 고르기", "성향 묶기", "말로 전하기"]];
-  const node = scrubbed("how-band", ...rows.map((words) => h("p", "", ...[...words, ...words, ...words].map((w) => h("span", "", w)))));
-  node.setAttribute("aria-hidden", "true");
-  return node;
-}
-
 /** The sections, top to bottom. `start` is run by the button at the end. */
 export function howSections(start) {
   const opening = scrubbed("how-hero", h("h2", "", HOW_TITLE), rich("p", "how-lead", HOW_LEAD), rich("p", "how-promise", HOW_PROMISE), h("p", "how-down", "↓"));
@@ -34,12 +26,17 @@ export function howSections(start) {
       turn(h("b", s.aside ? "how-no aside" : "how-no", s.aside ? "잠깐!" : String(no)), 0),
       turn(h("h3", "", s.title), 1),
       ...s.lines.map((l, k) => turn(rich("p", "", l), k + 2)));
-    if (i === STEPS.length - 1) words.append(turn(button("how-start", start, "내 관상 보기"), s.lines.length + 2));
-    const ghost = h("span", "how-ghost", s.aside ? "!" : String(no));
-    ghost.setAttribute("aria-hidden", "true");
-    return scrubbed(`how-step${i % 2 ? " flip" : ""}`, ghost, art, words);
+    if (i === STEPS.length - 1) {
+      const go = button("how-start", start, "내 관상 보기");
+      go.dataset.label = go.textContent; // the second face of the button, shown on hover
+      words.append(turn(go, s.lines.length + 2));
+    }
+    // the large pale number behind a step; the side notes have none
+    const ghost = s.aside ? [] : [h("span", "how-ghost", String(no))];
+    ghost[0]?.setAttribute("aria-hidden", "true");
+    return scrubbed(`how-step${i % 2 ? " flip" : ""}`, ...ghost, art, words);
   });
-  return [opening, band(), ...steps];
+  return [opening, ...steps];
 }
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
