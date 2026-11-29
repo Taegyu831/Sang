@@ -276,7 +276,7 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .how-step.note { grid-template-columns: 76rem 80rem; position: relative; left: -4rem; }
 .how-step.note .how-words p { word-break: keep-all; }
 .how-step.note .how-words p strong { white-space: nowrap; }
-.how-words p.how-foot { word-break: keep-all; padding-left: 0.8em; text-indent: -0.8em; font-size: 2.3rem; color: color-mix(in srgb, var(--ink) 72%, transparent); }
+.how-words p.how-foot { word-break: keep-all; white-space: pre-line; padding-left: 0.8em; text-indent: -0.8em; font-size: 2.3rem; color: color-mix(in srgb, var(--ink) 72%, transparent); }
 /* the drawings build up with the scroll */
 .how-dot { opacity: clamp(0, calc((var(--p) * 40 - var(--i)) * 0.3), 1); }
 .how-pop { --o: clamp(0, calc((var(--p) - 0.08 - var(--i) * 0.12) * 4.5), 1); opacity: var(--o); transform: translateY(calc((1 - var(--o)) * 22px)); }
