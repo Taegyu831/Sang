@@ -7,7 +7,7 @@ import { applyPoseResidual, POSE_RESIDUAL, RESIDUAL_VERSION } from "../residual.
 import { CALIBRATION } from "../calibration.js";
 import { StableCapture, PoseCompare, COMPARE_STEPS, compareDeltas } from "../capture.js";
 import { openCameraStream } from "../camera.js";
-import { cropFace } from "./kit.js";
+import { h, cropFace } from "./kit.js";
 
 const VENDOR = new URL("../vendor/mediapipe/", import.meta.url).href;
 // The same limits as app-v3.js captureOptions(); ?strict=0 gives the loose ones back.
@@ -16,14 +16,14 @@ const limits = () => (new URLSearchParams(location.search).get("strict") === "0"
 const HARD_LIMIT_MS = 40000; // ARTIFICIAL: after this long the capture finishes with what it has
 const MIN_AT_LIMIT = 15; // ARTIFICIAL: ... if at least this many frames were usable
 const SIDE_YAW = 16; // ARTIFICIAL: the head angle (degrees) preferred for the side pictures
-/** What the character says at each step: [pose, words, arrow, step number]. */
+/** What the character says at each step: [pose, words, step number]. */
 export const ASKS = {
-  front: ["focus", "저를 똑바로 봐 주세요. 편한 표정이면 돼요.", "", 0],
-  left: ["left", "좋아요. 고개를 살짝 이쪽으로 돌려 보세요.", "◀", 1],
-  right: ["right", "이번엔 반대쪽이에요. 이쪽으로 살짝.", "▶", 2],
-  done: ["focus", "음, 보여요. 다시 정면으로 돌아와 주세요.", "", 2],
-  clench: ["clench", "입은 다물고, 턱에 힘을 꽉! 저처럼요.", "", 3],
-  smile: ["smile", "마지막이에요. 활짝 웃어 보세요!", "", 4],
+  front: ["focus", "저를 똑바로 봐 주세요. 편한 표정이면 돼요.", 0],
+  left: ["left", "좋아요. 고개를 살짝 이쪽으로 돌려 보세요.", 1],
+  right: ["right", "이번엔 반대쪽이에요. 이쪽으로 살짝.", 2],
+  done: ["focus", "음, 보여요. 다시 정면으로 돌아와 주세요.", 2],
+  clench: ["clench", "입은 다물고, 턱에 힘을 꽉! 저처럼요.", 3],
+  smile: ["smile", "마지막이에요. 활짝 웃어 보세요!", 4],
 };
 // The app's capture guidance (capture.js GUIDANCE), in the character's own voice.
 export const TROUBLE = {
@@ -39,6 +39,25 @@ export const TROUBLE = {
   "mouth-open": "입은 편하게 다물어 주세요.",
   frown: "미간에 힘 빼고, 편안하게요.",
 };
+// The same instructions in a few words, shown on the camera picture itself: someone who watches
+// only the camera must not miss them. The picture is mirrored, so "left" is the left of the screen.
+const CUES = { front: "정면 보기", left: "왼쪽으로 살짝", right: "오른쪽으로 살짝", done: "다시 정면으로", clench: "턱에 힘 꽉!", smile: "활짝 웃기!" };
+const TROUBLE_CUES = {
+  none: "얼굴을 보여 주세요", far: "조금 더 가까이", near: "조금만 뒤로", "off-center": "화면 가운데로",
+  yaw: "조금만 돌아오기", "pitch-up": "턱 살짝 당기기", "pitch-down": "고개 살짝 들기", roll: "고개 바로 세우기",
+  smile: "지금은 무표정", "mouth-open": "입 다물기", frown: "미간 힘 빼기",
+};
+const CHEVRONS = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="under" d="M8 8 L20 20 L8 32 M22 8 L34 20 L22 32"/><path d="M8 8 L20 20 L8 32 M22 8 L34 20 L22 32"/></svg>';
+/** The words and arrows over the camera picture: ask(step), warn(trouble code), clear(). The
+ *  arrows are placed and turned by the stylesheet, from data-cue. */
+export function createCue() {
+  const word = h("p", "cue-word");
+  const arrows = ["a", "b"].map((side) => { const node = h("i", `cue-arrow ${side}`); node.innerHTML = CHEVRONS; return node; });
+  const node = h("div", "cue", word, ...arrows);
+  const set = (kind, text) => { node.dataset.cue = kind; word.textContent = text; };
+  set("off", "");
+  return { node, ask: (id) => set(id, CUES[id] ?? ""), warn: (code) => set("trouble", TROUBLE_CUES[code] ?? ""), clear: () => set("off", "") };
+}
 let landmarker = null;
 let files = null;
 let mod = null;

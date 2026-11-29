@@ -73,9 +73,27 @@ html.one-page { scroll-snap-type: y mandatory; }
 /* the whole camera picture in its own shape: nothing is cut off, so it does not look zoomed in */
 .glass { --p: 0; position: relative; padding: 7px; border-radius: 34px; background: conic-gradient(var(--lime) calc(var(--p) * 360deg), var(--ink) 0); box-shadow: var(--shadow); flex: none; }
 .glass video { display: block; width: min(82vw, 360px, 44svh); height: auto; min-height: 200px; border-radius: 28px; transform: scaleX(-1); background: var(--ink); }
-.oval { position: absolute; left: 50%; top: 47%; width: 46%; aspect-ratio: 3 / 4; translate: -50% -50%; border: 3px dashed var(--white); border-radius: 50%; }
-.arrow { position: absolute; top: 38%; left: 0; font-size: 56px; text-shadow: 0 0 8px var(--rim); }
-.arrow[data-side="right"] { left: auto; right: 0; }
+.oval { position: absolute; left: 50%; top: 47%; width: 46%; aspect-ratio: 3 / 4; max-height: 90%; translate: -50% -50%; border: 3px dashed var(--white); border-radius: 50%; }
+.cue { position: absolute; inset: 0; pointer-events: none; }
+.cue[data-cue="off"] { display: none; }
+.cue-word { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; border-radius: 99px; background: var(--ink); color: var(--lime); font-weight: 900; box-shadow: var(--shadow); }
+.cue[data-cue="trouble"] .cue-word { background: var(--white); color: var(--ink); }
+.cue-arrow { position: absolute; display: none; translate: 0 -50%; }
+.cue-arrow svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; animation: cue-go 0.6s ease-in-out infinite alternate; }
+.cue-arrow path { stroke: var(--lime); stroke-width: 6; }
+.cue-arrow path.under { stroke: var(--ink); stroke-width: 12; }
+@keyframes cue-go { to { transform: translateX(22%); } }
+/* turning: one arrow on that side. jaw: both press inward. smile: both lift outward */
+.cue[data-cue="left"] .a, .cue[data-cue="right"] .b, .cue[data-cue="clench"] .cue-arrow, .cue[data-cue="smile"] .cue-arrow { display: block; }
+.cue[data-cue="left"] .a { rotate: 180deg; }
+.cue[data-cue="clench"] .b { rotate: 180deg; }
+.cue[data-cue="smile"] .a { rotate: -135deg; }
+.cue[data-cue="smile"] .b { rotate: -45deg; }
+.cue-word { top: 10px; padding: 6px 16px; font-size: 18px; }
+.cue-arrow { top: 47%; width: 58px; height: 58px; }
+.cue-arrow.a { left: 14px; }
+.cue-arrow.b { right: 14px; }
+.cue[data-cue="clench"] .cue-arrow, .cue[data-cue="smile"] .cue-arrow { top: 70%; width: 44px; height: 44px; }
 .camera .stage.mid { --w: min(30vw, 130px, 15svh); margin-top: 6px; }
 .way-out { width: 100%; }
 

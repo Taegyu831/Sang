@@ -14,7 +14,7 @@ import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement, flushQueue } 
 import { coupleEndpoint, requestCouple } from "./couple.js";
 import { createCharacter } from "./character.js";
 import { createHow } from "./how-view.js";
-import { captureFace, stopCamera, prepare as prepareModel, ASKS, TROUBLE } from "./capture-room.js";
+import { captureFace, stopCamera, prepare as prepareModel, createCue, ASKS, TROUBLE } from "./capture-room.js";
 import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName } from "./spoken.js";
 
 // ARTIFICIAL: timings (ms).
@@ -65,9 +65,9 @@ function build() {
   const choices = h("div", "choices");
   const book = h("div", "book");
   const video = h("video", ""); video.muted = true; video.playsInline = true;
+  const cue = createCue();
   const dots = h("div", "dots", ...["정면", "왼쪽", "오른쪽", "턱 힘", "웃기"].map((n) => h("span", "", n)));
-  const mirror = h("div", "mirror", h("div", "glass", video, h("div", "oval")), dots);
-  const arrow = h("div", "arrow");
+  const mirror = h("div", "mirror", h("div", "glass", video, h("div", "oval"), cue.node), dots);
   const card = h("div", "card");
   const enough = button("enough", () => ending(), "이제 충분해요");
   const table = h("div", "table");
@@ -84,9 +84,9 @@ function build() {
   notes.addEventListener("click", () => skip());
   document.body.append(cover, notes);
   how = createHow({ cover, start: () => notice() });
-  stage.replaceChildren(h("div", "scene", h("div", "room"), h("div", "actor", master.el), table, arrow, bubble, book, choices, mirror, card, enough, promise));
+  stage.replaceChildren(h("div", "scene", h("div", "room"), h("div", "actor", master.el), table, bubble, book, choices, mirror, card, enough, promise));
   bubble.addEventListener("click", () => skip());
-  ui = { bubble, text, choices, book, video, mirror, dots, arrow, card, enough, cover, notes };
+  ui = { bubble, text, choices, book, video, mirror, dots, cue, card, enough, cover, notes };
   seatAtDesk();
 }
 function seatAtDesk() {
@@ -104,7 +104,8 @@ function enter(name) {
   stage.dataset.scene = name;
   ui.book.classList.remove("closing");
   ui.card.className = "card";
-  ui.choices.replaceChildren(); ui.card.replaceChildren(); ui.arrow.textContent = "";
+  ui.choices.replaceChildren(); ui.card.replaceChildren();
+  ui.cue.clear();
   ui.enough.hidden = !["menu", "read"].includes(name);
   ui.cover.hidden = name !== "attract";
   ui.notes.hidden = name !== "notice";
@@ -302,7 +303,7 @@ async function shoot() {
   master.pose("focus");
   say(ctx, "자, 얼굴을 찬찬히 살펴볼게요.", { hold: null });
   let current = null; let troubleAt = 0; let shown = null;
-  const line = (id) => { const [pose, text, arrow, dot] = ASKS[id]; master.pose(pose); ui.arrow.textContent = arrow; ui.arrow.dataset.arrow = arrow === "▶" ? "right" : "left"; [...ui.dots.children].forEach((d, i) => { d.classList.toggle("is-on", i === dot); d.classList.toggle("is-done", i < dot); }); say(ctx, text, { hold: null }); };
+  const line = (id) => { const [pose, text, dot] = ASKS[id]; master.pose(pose); ui.cue.ask(id); [...ui.dots.children].forEach((d, i) => { d.classList.toggle("is-on", i === dot); d.classList.toggle("is-done", i < dot); }); say(ctx, text, { hold: null }); };
   const wayOut = async () => {
     const again = await choose(ctx, [["다시 해 볼게요", true], ["처음으로", false]], { className: "stuck" });
     if (!ctx.alive()) return;
@@ -317,7 +318,7 @@ async function shoot() {
       trouble(code) {
         if (!code) { troubleAt = 0; if (shown && current) { shown = null; line(current); } return; }
         troubleAt ||= performance.now();
-        if (performance.now() - troubleAt > 1200 && shown !== code && TROUBLE[code]) { shown = code; say(ctx, TROUBLE[code], { hold: null }); }
+        if (performance.now() - troubleAt > 1200 && shown !== code && TROUBLE[code]) { shown = code; ui.cue.warn(code); say(ctx, TROUBLE[code], { hold: null }); }
       },
       progress(p) { ui.mirror.style.setProperty("--p", p); },
     });
@@ -335,9 +336,9 @@ async function shoot() {
     return;
   }
   [...ui.dots.children].forEach((d) => d.classList.add("is-done"));
-  ui.arrow.textContent = "";
+  ui.cue.clear();
   master.pose("peek");
-  if (!(await say(ctx, "찰칵! 다 봤어요. 아주 좋아요.", { hold: 900 }))) return;
+  if (!(await say(ctx, "다 봤어요. 아주 좋아요.", { hold: 900 }))) return;
   ponder();
 }
 /** Orders the couple picture right after the capture, so that it is ready when the readings are over. */

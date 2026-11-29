@@ -7,7 +7,7 @@
 import { h, button, sampleFace, photoCard } from "../talk/kit.js";
 import { createCharacter } from "../talk/character.js";
 import { HOW_TITLE, HOW_LEAD, HOW_PROMISE, STEPS } from "../talk/how.js";
-import { captureFace, stopCamera, prepare, ASKS, TROUBLE } from "../talk/capture-room.js";
+import { captureFace, stopCamera, prepare, createCue, ASKS, TROUBLE } from "../talk/capture-room.js";
 import { TOPICS, answer, readingFor, profileOf, anyName } from "../talk/spoken.js";
 import { CLOSING_QUOTE, CLOSING_SPOKEN } from "../closing.js";
 import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement } from "../collect.js";
@@ -121,15 +121,15 @@ function ask() {
 async function shoot() {
   const video = h("video", ""); video.muted = true; video.playsInline = true;
   const words = h("p", "bubble", "자, 얼굴을 찬찬히 살펴볼게요.");
-  const arrow = h("b", "arrow");
-  const glass = h("div", "glass", video, h("div", "oval"), arrow);
+  const cue = createCue();
+  const glass = h("div", "glass", video, h("div", "oval"), cue.node);
   const out = h("div", "way-out");
   show(h("section", "camera", words, glass, stageOf("mid"), out));
   const mine = run;
   const alive = () => mine === run;
   master.pose("focus");
-  const line = (id) => { const [pose, text, mark] = ASKS[id]; master.pose(pose); words.textContent = text; arrow.textContent = mark; arrow.dataset.side = mark === "▶" ? "right" : "left"; };
-  const offer = (text) => { words.textContent = text; out.replaceChildren(button("cta", shoot, "다시 해 보기"), button("plain", start, "처음으로")); };
+  const line = (id) => { const [pose, text] = ASKS[id]; master.pose(pose); words.textContent = text; cue.ask(id); };
+  const offer = (text) => { words.textContent = text; cue.clear(); out.replaceChildren(button("cta", shoot, "다시 해 보기"), button("plain", start, "처음으로")); };
   const late = setTimeout(() => { if (alive() && !visitor.face) out.replaceChildren(button("plain", shoot, "다시 해 보기"), button("plain", start, "처음으로")); }, 60000);
   let current = null; let since = 0; let shown = null;
   try {
@@ -138,7 +138,7 @@ async function shoot() {
       trouble(code) {
         if (!code) { since = 0; if (shown && current) { shown = null; line(current); } return; }
         since ||= performance.now();
-        if (performance.now() - since > 1200 && shown !== code && TROUBLE[code]) { shown = code; words.textContent = TROUBLE[code]; }
+        if (performance.now() - since > 1200 && shown !== code && TROUBLE[code]) { shown = code; words.textContent = TROUBLE[code]; cue.warn(code); }
       },
       progress(p) { glass.style.setProperty("--p", p); },
     }, { limits: LIMITS, camera: CAMERA, widest: true });
@@ -171,7 +171,7 @@ function result() {
     return node;
   };
   const parts = [
-    part("peek", `찰칵! ${who}님, 다 봤어요.`, "hello",
+    part("peek", `${who}님, 다 봤어요.`, "hello",
       photoCard(visitor.face), h("h2", "", `${who}님은`), h("p", "headline", me.headline), h("div", "tags", ...me.traits.map((t) => h("span", "", t))), h("p", "down", "아래로 내려 보세요 ↓")),
     ...TOPICS.map((topic, i) => part(["think", "write", "listen", "sky", "push"][i], `${topic.note} 이야기예요.`, "topic",
       h("h2", "", topic.note), ...answer(reading, topic.id, who).lines.map((l) => marked("p", /^(그래서|그러니)/.test(l) ? "say advice" : "say", l)))),

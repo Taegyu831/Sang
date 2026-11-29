@@ -98,15 +98,33 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .enough:hover { background: var(--lime); color: var(--ink); }
 
 /* ---------- the camera ---------- */
-.arrow { position: absolute; z-index: 7; left: 2rem; top: 24rem; font-size: 18rem; font-weight: 900; color: var(--ink); text-shadow: 0 0 1.4rem var(--rim); pointer-events: none; animation: nudge 0.8s ease-in-out infinite alternate; }
-.arrow[data-arrow="right"] { left: 76rem; }
-.arrow:empty { display: none; }
-@keyframes nudge { to { scale: 1.18; } }
 .mirror { --p: 0; position: absolute; z-index: 6; left: 99.8rem; top: 5rem; display: none; flex-direction: column; align-items: center; gap: 2.4rem; }
 [data-scene="shoot"] .mirror { display: flex; animation: arrive 0.5s backwards; }
 .glass { position: relative; width: 88rem; height: 88rem; border-radius: 50%; padding: 1.4rem; background: conic-gradient(var(--lime) calc(var(--p) * 360deg), var(--ink) 0); box-shadow: var(--shadow); }
 .glass video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); border-radius: 50%; background: var(--ink); }
 .oval { position: absolute; left: 50%; top: 50%; width: 44%; height: 62%; translate: -50% -50%; border: 0.4rem dashed var(--white); border-radius: 50%; }
+.cue { position: absolute; inset: 0; pointer-events: none; }
+.cue[data-cue="off"] { display: none; }
+.cue-word { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; border-radius: 99px; background: var(--ink); color: var(--lime); font-weight: 900; box-shadow: var(--shadow); }
+.cue[data-cue="trouble"] .cue-word { background: var(--white); color: var(--ink); }
+.cue-arrow { position: absolute; display: none; translate: 0 -50%; }
+.cue-arrow svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; animation: cue-go 0.6s ease-in-out infinite alternate; }
+.cue-arrow path { stroke: var(--lime); stroke-width: 6; }
+.cue-arrow path.under { stroke: var(--ink); stroke-width: 12; }
+@keyframes cue-go { to { transform: translateX(22%); } }
+/* turning: one arrow on that side. jaw: both press inward. smile: both lift outward */
+.cue[data-cue="left"] .a, .cue[data-cue="right"] .b, .cue[data-cue="clench"] .cue-arrow, .cue[data-cue="smile"] .cue-arrow { display: block; }
+.cue[data-cue="left"] .a { rotate: 180deg; }
+.cue[data-cue="clench"] .b { rotate: 180deg; }
+.cue[data-cue="smile"] .a { rotate: -135deg; }
+.cue[data-cue="smile"] .b { rotate: -45deg; }
+.cue-word { top: 4rem; padding: 1.4rem 4rem; font-size: 4.6rem; }
+.cue-arrow { top: 50%; width: 15rem; height: 15rem; }
+.cue-arrow.a { left: 3rem; }
+.cue-arrow.b { right: 3rem; }
+.cue[data-cue="clench"] .cue-arrow, .cue[data-cue="smile"] .cue-arrow { top: 66%; width: 12rem; height: 12rem; }
+.cue[data-cue="clench"] .a, .cue[data-cue="smile"] .a { left: 8rem; }
+.cue[data-cue="clench"] .b, .cue[data-cue="smile"] .b { right: 8rem; }
 .dots { display: flex; gap: 1.2rem; }
 .dots span { padding: 0.8rem 2.2rem; border-radius: 99rem; background: var(--white); border: 0.4rem solid var(--rim); box-shadow: var(--shadow); font-size: 2.6rem; font-weight: 900; white-space: nowrap; }
 .dots span.is-on { background: var(--ink); color: var(--rim); }
