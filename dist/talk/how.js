@@ -55,15 +55,13 @@ export const STEPS = [
     ],
     art: () => svg(`${["내 사진", "AI 챗봇", "관상 답"].map((name, i) => `${box(22 + i * 130, 28, 96, 46, WHITE, 23, `stroke="${INK}" stroke-width="3" opacity="0.45"`)}${text(70 + i * 130, 57, name, { fill: "#8a968f" })}${i < 2 ? `<g opacity="0.35">${arrow(122 + i * 130, 51, 22)}</g>` : ""}`).join("")}
       <path class="how-cross" d="M40 20 L360 84" stroke="#e2703a" stroke-width="5" opacity="0.8" stroke-linecap="round"/>
-      ${text(200, 122, "저희 방식", { size: 19 })}
       ${["점 찾기", "바로 세우기", "장면 모으기", "비율 재기", "기준과 비교", "풀이 고르기"].map((name, i) => {
         const col = i < 3 ? i : 5 - i; const x = 22 + col * 130; const y = i < 3 ? 140 : 204; // the second row runs back
         const turn = i === 2 ? `<path d="M${x + 48} 190 v10 m-7 -7 l7 7 l7 -7" fill="none" stroke="${GREEN}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : "";
         const next = i < 2 ? arrow(x + 101, y + 23, 22) : i > 2 && i < 5 ? `<g transform="rotate(180 ${x - 17} ${y + 23})">${arrow(x - 28, y + 23, 22)}</g>` : "";
         return pop(i + 1, `${box(x, y, 96, 46, i ? LIME : WHITE, 23, `stroke="${INK}" stroke-width="3"`)}${text(x + 48, y + 29, name, { size: 15 })}${next}${turn}`);
       }).join("")}
-      ${box(66, 268, 22, 16, LIME, 8, `stroke="${INK}" stroke-width="2"`)}${text(96, 282, "직접 구현", { size: 14, anchor: "start" })}
-      ${box(204, 268, 22, 16, WHITE, 8, `stroke="${INK}" stroke-width="2"`)}${text(234, 282, "공개 모델 사용", { size: 14, anchor: "start" })}`),
+      ${box(157, 268, 22, 16, LIME, 8, `stroke="${INK}" stroke-width="2"`)}${text(187, 282, "직접 구현", { size: 14, anchor: "start" })}`),
   },
   {
     title: "얼굴에 점을 찍어요",
