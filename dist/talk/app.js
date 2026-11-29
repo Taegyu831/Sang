@@ -16,6 +16,7 @@ import { createCharacter } from "./character.js";
 import { createHow } from "./how-view.js";
 import { captureFace, stopCamera, prepare as prepareModel, createCue, ASKS, TROUBLE } from "./capture-room.js";
 import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf } from "./spoken.js";
+import { ROOM } from "./room.js";
 
 // ARTIFICIAL: timings (ms).
 const T = { type: 38, after: 900, perChar: 55, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, printTalk: 11000, notice: 3200, closingGap: 2000, closingRead: 5000 };
@@ -84,7 +85,9 @@ function build() {
   notes.addEventListener("click", () => skip());
   document.body.append(cover, notes);
   how = createHow({ cover, start: () => notice() });
-  stage.replaceChildren(h("div", "scene", h("div", "room"), h("div", "actor", master.el), table, bubble, book, choices, mirror, card, enough, promise));
+  const decor = h("div", "decor"); decor.innerHTML = ROOM; // our own drawing, from room.js
+  decor.setAttribute("aria-hidden", "true");
+  stage.replaceChildren(h("div", "scene", h("div", "room"), decor, h("div", "actor", master.el), table, bubble, book, choices, mirror, card, enough, promise));
   bubble.addEventListener("click", () => skip());
   ui = { bubble, text, choices, book, video, mirror, dots, cue, card, enough, cover, notes };
   seatAtDesk();
