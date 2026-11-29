@@ -1,4 +1,4 @@
-import handler, { cleanRecord } from "../api/measure.mjs";
+import handler, { cleanRecord, noticeText } from "../api/measure.mjs";
 let ok = 0, bad = 0; const t = (n, c) => { c ? ok++ : (bad++, console.log("FAIL", n)); };
 const mk = (method, origin, body) => { const r = { status: 0, body: null, h: {} }; const res = { setHeader: (k, v) => (r.h[k] = v), status: (c) => ((r.status = c), res), json: (b) => ((r.body = b), res), end: () => res }; return { req: { method, headers: { origin }, body }, res, r }; };
 const values = { a: 1.2, b: -3, c: 0.5, d: 10, e: 7 };
@@ -22,6 +22,21 @@ a = mk("POST", "https://taegyu831.github.io", { record: good }); await handler(a
 t("stored with 204", a.r.status === 204 && calls.length === 1 && calls[0].url === "https://db.example/rest/v1/measurements");
 const sent = JSON.parse(calls[0].init.body);
 t("only clean columns are sent", Object.keys(sent).sort().join() === "age,app_version,confidence,frames,gender,values");
+const text = noticeText(cleanRecord({ ...good, appVersion: "m-2026" }), { today: 3, total: 60 }, new Date("2026-11-29T01:28:00Z"));
+t("notice words", text === "새 체험 1건 (11-29 10:28)\n30대 남성 · 휴대폰 · 신뢰도 72 · 사용 장면 96\n오늘 3번째 · 누적 60건");
+t("notice without counts", noticeText(cleanRecord(good), {}, new Date("2026-11-29T01:28:00Z")).split("\n").length === 2);
+process.env.SLACK_WEBHOOK_URL = "https://hooks.example/secret";
+const asked = [];
+globalThis.fetch = async (url, init) => { asked.push({ url, init }); return { ok: true, headers: { get: () => "0-0/7" } }; };
+a = mk("POST", "https://taegyu831.github.io", { record: good }); await handler(a.req, a.res);
+const slack = asked.find((c) => c.url === "https://hooks.example/secret");
+t("announced after storing", a.r.status === 204 && asked.length === 4 && asked[0].init.method === "POST" && Boolean(slack));
+t("counts in the notice", slack && JSON.parse(slack.init.body).text.includes("오늘 7번째 · 누적 7건"));
+t("no face ratios or keys sent to slack", slack && !slack.init.body.includes("values") && !("apikey" in slack.init.headers));
+globalThis.fetch = async (url) => { if (url.startsWith("https://hooks")) throw new Error("down"); return { ok: true, headers: { get: () => null } }; };
+const warn = console.warn; console.warn = () => {};
+a = mk("POST", "https://taegyu831.github.io", { record: good }); await handler(a.req, a.res); t("slack down still 204", a.r.status === 204);
+console.warn = warn; delete process.env.SLACK_WEBHOOK_URL;
 globalThis.fetch = async () => ({ ok: false, status: 401 });
 a = mk("POST", "https://taegyu831.github.io", { record: good }); await handler(a.req, a.res); t("database error 502", a.r.status === 502);
 for (let i = 0; i < 62; i++) { a = mk("POST", "https://taegyu831.github.io", { record: good }); await handler(a.req, a.res); }
