@@ -48,7 +48,7 @@ export const FACETS = {
   "jaw.high": { traits: ["강한 의지", "인내심", "목표를 끝까지 이루는 성실함"], late: ["든든한 말년운", "아랫사람 복"], caution: ["센 고집"] },
   "jaw.low": { traits: ["정열", "날렵한 인상"], lateMinus: ["턱이 받쳐 주는 힘이 덜한 점"] },
   "chin.high": { traits: ["깊은 배려심", "친절함"], late: ["안정된 노후", "아랫사람 복"] },
-  "chin.low": { traits: ["열정", "목표 지향성", "리더의 기질"], peopleMinus: ["불안할 수 있는 애정운"], lateMinus: ["불안할 수 있는 노후"] },
+  "chin.low": { traits: ["열정", "목표 지향성", "리더의 기질"], peopleMinus: ["기복이 있는 연애"], lateMinus: ["기복이 있는 노후"] },
   "symmetry.high": { traits: ["안정된 마음", "일관성"] },
   "symmetry.low": { traits: ["성격의 기복"], peopleMinus: ["고르지 않은 부모운"] },
 };
