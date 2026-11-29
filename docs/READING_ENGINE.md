@@ -325,3 +325,4 @@ python3 -m http.server 8765 --bind 127.0.0.1
 - 카드의 "잘 맞는 사람"과 사진 설명은 같은 문구. 사진 속 상대의 겉모습만 네 갈래를 따름.
 - 참고한 자료: Reis 외(2004)의 이해, 인정, 돌봄(원문은 못 읽고 Vowels 외 2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9663368 의 인용으로 확인). Gable 외(2004) 좋은 소식에 대한 반응(초록 확인, https://www.sas.rochester.edu/psy/people/faculty/reis_harry/assets/pdf/GableReisImpettAsher_2004.pdf). Gottman 연구소의 네 갈등 행동과 대안(https://www.gottman.com/blog/the-four-horsemen-the-antidotes/). 이혼 예측 정확도에는 비판이 있어 쓰지 않음(https://en.wikipedia.org/wiki/John_Gottman).
 - ARTIFICIAL: 어떤 성격에 어떤 상대가 맞는다고 한 자료는 없음. 부위와 문구의 짝, 문장 틀은 우리의 해석.
+- 검17의 다른 말투 "미리 그려 보고 이루는 성공"은 "계획을 세워 차근차근 이루는 성공"으로 바꿈(2026-11-29).
