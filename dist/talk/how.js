@@ -5,6 +5,7 @@
 // Classes how-dot, how-pop, how-grow, how-bar, how-cross and how-you (with --i, their order) are drawn
 // in step with the scroll by the stylesheets.
 
+import { POINTS, OUTLINE, OVAL } from "./face-dots.js";
 const INK = "#1f3b30"; const LIME = "#d6f26a"; const SOFT = "#e9f6b6"; const WHITE = "#fcfcf8"; const GREEN = "#3f9a6c"; const SKIN = "#ffdcc2";
 const pop = (i, body) => `<g class="how-pop" style="--i:${i}">${body}</g>`;
 const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" aria-hidden="true">${body}</svg>`;
@@ -18,16 +19,28 @@ function face(cx, cy, s, { turn = 0, mood = "calm" } = {}) {
     <g fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"><path d="M${t - 34} -24 q12 -8 24 0 M${t + 10} -24 q12 -8 24 0"/><path d="M${t} -8 q${6 + turn * 8} 20 -4 24"/><path d="${mouth}"/></g>
     <circle cx="${t - 22}" cy="-8" r="5" fill="${INK}"/><circle cx="${t + 22}" cy="-8" r="5" fill="${INK}"/></g>`;
 }
-/** Dots on rings inside the face: the idea of the points, not their real places. */
-function dots(cx, cy) {
-  let out = "";
-  for (const [ring, count] of [[1, 34], [0.8, 28], [0.6, 20], [0.4, 14], [0.2, 8]]) {
-    for (let i = 0; i < count; i += 1) {
-      const a = (i / count) * Math.PI * 2 + ring;
-      out += `<circle class="how-dot" style="--i:${i}" cx="${(cx + Math.cos(a) * 80 * ring).toFixed(1)}" cy="${(cy + Math.sin(a) * 102 * ring).toFixed(1)}" r="3" fill="${INK}"/>`;
-    }
-  }
-  return out;
+/** A face made of its points: the average face the model is built on (face-dots.js), with the outlines
+ *  of eyes, brows, nose, lips and jaw drawn heavier. The ten iris points, which bring the count to
+ *  478, are placed by us in the middle of each eye. They come up from the forehead down.
+ *  ARTIFICIAL: sizes, colours and the order. */
+function dots(cx, cy, s = 13.4) {
+  const mid = (a, b) => [(POINTS[a][0] + POINTS[b][0]) / 2, (POINTS[a][1] + POINTS[b][1]) / 2];
+  const iris = [mid(33, 133), mid(362, 263)].flatMap(([x, y]) => [[x, y], [x - 0.5, y], [x + 0.5, y], [x, y - 0.4], [x, y + 0.4]]);
+  const heavy = new Set(OUTLINE);
+  const at = ([x, y]) => [(cx + x * s).toFixed(1), (cy - (y + 0.57) * s).toFixed(1)]; // 0.57: the middle of the face
+  const eyes = new Set([33,7,163,144,145,153,154,155,133,246,161,160,159,158,157,173,263,249,390,373,374,380,381,382,362,466,388,387,386,385,384,398]);
+  const nearEye = ([x, y]) => Math.abs(Math.abs(x) - 3.15) < 1.75 && Math.abs(y - 2.6) < 0.85;
+  const rows = Array.from({ length: 30 }, () => "");
+  [...POINTS, ...iris].forEach((p, i) => {
+    const [x, y] = at(p);
+    const k = i - POINTS.length; // 0 and up: an iris point, every fifth one the pupil
+    const strong = heavy.has(i);
+    // the eyes are small and crowded: their points are drawn finer, so that the lids and the pupil show
+    const r = k >= 0 ? (k % 5 ? 0.8 : 2.9) : eyes.has(i) ? 1.35 : strong ? 2.1 : 1.05;
+    rows[Math.min(29, Math.floor(((8.3 - p[1]) / 17.8) * 30))] += `<circle cx="${x}" cy="${y}" r="${r}" fill="${strong || k >= 0 ? INK : GREEN}"${!strong && k < 0 && nearEye(p) ? ' opacity="0.35"' : ""}/>`;
+  });
+  const skin = `<polygon points="${OVAL.map((i) => at(POINTS[i]).join(",")).join(" ")}" fill="${SKIN}" opacity="0.45"/>`;
+  return skin + rows.map((r, i) => `<g class="how-dot" style="--i:${i}">${r}</g>`).join("");
 }
 const arrow = (x, y, w = 44) => `<path d="M${x} ${y} h${w} m-14 -12 l14 12 l-14 12" fill="none" stroke="${GREEN}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
 const badge = (x, y, ok) => `<circle cx="${x}" cy="${y}" r="17" fill="${ok ? LIME : WHITE}" stroke="${INK}" stroke-width="4"/><path d="${ok ? `M${x - 7} ${y} l5 6 l10 -11` : `M${x - 6} ${y - 6} l12 12 M${x + 6} ${y - 6} l-12 12`}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -67,9 +80,9 @@ export const STEPS = [
     title: "얼굴에 점을 찍어요",
     lines: [
       "카메라 그림에서 얼굴의 ⟦점 478곳⟧을 찾아요. 눈꼬리, 콧방울, 입꼬리, 턱선 같은 자리예요.",
-      "이 계산은 ⟦이 기기 안에서⟧ 해요. 촬영 영상은 ⟦어디에도 올리지 않아요⟧.",
+      "* 이 계산은 ⟦이 기기 안에서⟧ 해요. 촬영 영상은 ⟦어디에도 올리지 않아요⟧.",
     ],
-    art: () => svg(`<ellipse cx="200" cy="150" rx="92" ry="116" fill="${SKIN}" stroke="${INK}" stroke-width="5"/>${dots(200, 150)}${pop(5, `${box(298, 36, 88, 38, LIME, 19)}${text(342, 61, "점 478개")}`)}`),
+    art: () => svg(`${dots(200, 150)}${pop(5, `${box(298, 36, 88, 38, LIME, 19)}${text(342, 61, "점 478개")}`)}`),
   },
   {
     title: "바로 세우고, 좋은 순간만 모아요",
