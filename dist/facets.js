@@ -9,7 +9,7 @@
 // collected readings as the summaries in parts.json; keys are "<card>.<dir>",
 // or "<card>.<key>.<dir>" for cards that measure several things.
 export const FACETS = {
-  "forehead.high": { traits: ["지적임", "폭넓은 친화력", "강한 생활력"], work: ["학업과 출세운"], early: ["부모의 덕"], caution: ["이상만 좇는 경향"], people: ["어디서든 통하는 친화력"] },
+  "forehead.high": { traits: ["지적임", "폭넓은 친화력", "강한 생활력"], work: ["학업과 출세운"], early: ["부모의 덕"], caution: ["이상만 좇는 경향"], people: ["여러 사람과 편히 어울리는 품"] },
   "forehead.low": { traits: ["판단력", "깊은 정", "한 분야에 깊이 집중하는 성향"], earlyMinus: ["부모의 도움이 적은 점"], work: ["감각을 살리는 예술 쪽 재능"] },
   "thirds.upperThird.high": { work: ["학업운"], early: ["부모 복", "든든한 바탕"], caution: ["다소 부족한 현실 감각"] },
   "thirds.upperThird.low": { traits: ["풍부한 감성", "예체능 감각"], earlyMinus: ["고르지 않은 운"], late: ["스스로 여는 길"] },
@@ -27,7 +27,7 @@ export const FACETS = {
   "eyeOpen.low": { traits: ["진중함", "강한 책임감", "통찰력"], people: ["좁고 깊은 인간관계"], work: ["꼼꼼한 계획으로 이루는 부귀"] },
   "eyeTilt.high": { traits: ["강한 자존심", "의지", "승부욕", "실행력"], caution: ["남과 부딪히기 쉬운 성격"], work: ["도전에 강한 사업 감각"] },
   "eyeTilt.low": { traits: ["많은 정", "온화함", "깊은 배려심"], people: ["좋은 결혼운과 인덕"], caution: ["거절하지 못해 보는 손해"], work: ["돌보고 가르치는 일의 재능"] },
-  "eyeAsym.high": { traits: ["재치"], peopleMinus: ["고르지 않은 부모운과 부부운"], caution: ["겉과 속이 다를 수 있는 면"] },
+  "eyeAsym.high": { traits: ["재치"], peopleMinus: ["고르지 않은 부모운과 부부운"], caution: ["겉과 속이 다를 수 있는 면"], work: ["개성을 살리는 창작 재능"] },
   // "재물을 잘 지키는 힘": parts.json noseWidth high ("콧볼이 넓으면 처세술이 뛰어나고 재물을 잘 지킵니다", n=2), told with the vessel wording.
   "noseWidth.high": { traits: ["일을 주도하는 실천력"], work: ["재물을 담는 큰 그릇", "재물을 잘 지키는 힘", "경제 감각"], people: ["통 크게 베풀어 받는 사랑"] },
   "noseWidth.low": { traits: ["뛰어난 자기 관리"], workMinus: ["재물이 새기 쉬운 흐름"], caution: ["경제적인 소심함"] },
@@ -44,7 +44,7 @@ export const FACETS = {
   "philtrum.high": { traits: ["강한 인내심", "느긋함"], work: ["재복"], late: ["안정된 노후", "자식복", "장수"], people: ["믿음으로 이어지는 부부 사이"] },
   "philtrum.low": { traits: ["활발함", "애교", "호기심"], caution: ["앞서는 말과 행동", "쉽게 싫증 내는 면"], work: ["변화 속에서 찾는 새 기회"], people: ["빠르게 불붙는 뜨거운 연애"] },
   "cheek.high": { traits: ["야망", "추진력", "강한 자립심"], people: ["강한 기세"], caution: ["부부 사이에서 굽히지 않는 면"], work: ["앞장서서 자수성가하는 리더십"] },
-  "cheek.low": { traits: ["온순함", "실질적인 태도", "조화로운 인상"] },
+  "cheek.low": { traits: ["온순함", "실질적인 태도", "조화로운 인상"], work: ["남을 돕는 자리에서 얻는 인정"] },
   "jaw.high": { traits: ["강한 의지", "인내심", "목표를 끝까지 이루는 성실함"], late: ["든든한 말년운", "아랫사람 복"], caution: ["센 고집"], work: ["끝까지 밀고 가는 사업 수완"], people: ["한결같이 성실한 애정"] },
   "jaw.low": { traits: ["정열", "날렵한 인상"], lateMinus: ["턱이 받쳐 주는 힘이 덜한 점"], work: ["면접에서 돋보이는 깔끔한 인상"] },
   "chin.high": { traits: ["깊은 배려심", "친절함"], late: ["안정된 노후", "아랫사람 복"], work: ["함께 일할 사람이 따르는 복"], people: ["가정을 아끼는 따뜻한 마음"] },
@@ -72,7 +72,7 @@ export const VARIANTS = {
   "cheek.high": { work: ["앞장서서 자수성가하는 리더십", "사람을 이끌어 키우는 재물", "세상에 영향을 주는 추진력"] },
   "chin.high": { work: ["함께 일할 사람이 따르는 복", "사람 덕에 든든한 일 운"], people: ["가정을 아끼는 따뜻한 마음", "좋은 짝을 만나는 복", "포근하게 품는 애정"] },
   "chin.low": { workMinus: ["모은 것을 지키는 일", "큰 투자에서의 재산 관리"] },
-  "forehead.high": { people: ["어디서든 통하는 친화력", "여러 사람과 편히 어울리는 품", "넓게 이어지는 좋은 인연"] },
+  "forehead.high": { people: ["여러 사람과 편히 어울리는 품", "넓게 이어지는 좋은 인연"] },
   "eyeGap.high": { people: ["먼저 쉽게 열리는 마음", "경계 없이 다가가는 다정함", "편하게 곁을 내주는 마음"] },
   "eyeGap.low": { peopleMinus: ["가까운 사이의 잦은 다툼", "예민함에서 오는 작은 다툼", "가까울수록 부딪히기 쉬운 점"] },
   "noseWidth.high": { people: ["통 크게 베풀어 받는 사랑", "넉넉한 마음이 부르는 호감", "아낌없는 씀씀이에 따르는 애정"] },
@@ -81,6 +81,8 @@ export const VARIANTS = {
   "lipRatio.high": { people: ["아낌없이 주는 사랑", "먼저 챙기고 베푸는 애정", "주면서 행복한 연애"] },
   "philtrum.high": { people: ["믿음으로 이어지는 부부 사이", "책임감 있게 지키는 관계", "차분히 감정을 맞추는 사랑"] },
   "jaw.high": { people: ["한결같이 성실한 애정", "묵직하게 아끼는 사랑", "곁을 꾸준히 지키는 마음"] },
+  "eyeAsym.high": { work: ["개성을 살리는 창작 재능", "주목받는 일에 맞는 끼", "남다른 시선의 예술 감각", "재물을 모으는 감각", "돈의 흐름을 읽는 눈", "알뜰히 불리는 재주"] },
+  "cheek.low": { work: ["남을 돕는 자리에서 얻는 인정", "베풀면서 따라오는 명예", "봉사할 때 커지는 신뢰"] },
 };
 
 export function facetsOf(part) {
