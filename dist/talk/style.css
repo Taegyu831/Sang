@@ -272,6 +272,10 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .cta:hover, .cta:focus-visible, .how-start:hover, .how-start:focus-visible { scale: 1.12; }
 /* the words on the left stand a little further in */
 .how-step.flip .how-words { position: relative; left: 8rem; }
+/* the side note: wider words, so that its title is one line and no marked phrase is broken; a little to the left */
+.how-step.note { grid-template-columns: 76rem 80rem; position: relative; left: -4rem; }
+.how-step.note .how-words p { word-break: keep-all; }
+.how-step.note .how-words p strong { white-space: nowrap; }
 /* the drawings build up with the scroll */
 .how-dot { opacity: clamp(0, calc((var(--p) * 40 - var(--i)) * 0.3), 1); }
 .how-pop { --o: clamp(0, calc((var(--p) - 0.08 - var(--i) * 0.12) * 4.5), 1); opacity: var(--o); transform: translateY(calc((1 - var(--o)) * 22px)); }
