@@ -90,7 +90,9 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .orbit .choice:nth-child(even) kbd { background: var(--ink); color: var(--rim); }
 .orbit .choice:nth-child(odd) kbd { background: var(--lime); color: var(--ink); }
 .orbit .choice:hover { scale: 1.07; }
-.orbit .p0 { left: 108rem; top: 36rem; } .orbit .p1 { left: 142rem; top: 48rem; } .orbit .p2 { left: 106rem; top: 60rem; } .orbit .p3 { left: 140rem; top: 72rem; } .orbit .p4 { left: 110rem; top: 84rem; }
+.orbit .p0 { left: 108rem; top: 33rem; } .orbit .p1 { left: 142rem; top: 45rem; } .orbit .p2 { left: 106rem; top: 57rem; } .orbit .p3 { left: 140rem; top: 69rem; } .orbit .p4 { left: 110rem; top: 81rem; }
+.enough-low { position: absolute; left: 134rem; top: 92.5rem; padding: 1.5rem 4.2rem; border-radius: 99rem; border: 0.5rem solid var(--rim); background: #c4561f; color: var(--rim); box-shadow: var(--shadow); font-size: 3rem; font-weight: 900; white-space: nowrap; animation: arrive 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) 0.45s backwards; }
+.enough-low:hover { scale: 1.07; }
 .scene:has(.orbit .choice) .book ul { opacity: 0; } /* a clean page while a question is picked */
 @keyframes arrive { from { opacity: 0; scale: 0.6; } }
 @keyframes float { to { translate: 0 -1.6rem; } }
