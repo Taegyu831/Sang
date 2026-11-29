@@ -19,6 +19,8 @@ const T = {
 // how much further than its page each layer travels, in screen heights (the further ahead, the faster)
 const LAG = { art: 0.34, words: 0.12 };
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+/** A line from how.js: the words between ⟦ ⟧ in bold. */
+const rich = (tag, className, text) => h(tag, className, ...text.split(/⟦|⟧/).map((chunk, i) => (i % 2 ? h("strong", "", chunk) : chunk)));
 
 /** Turns the stream of wheel events into single scrolls: calls back with 1 (down) or -1 (up). */
 export function scrollSteps(step, now = () => performance.now()) {
@@ -53,11 +55,11 @@ function backdrop() {
 export function createHow({ cover, start }) {
   const shapes = backdrop();
   const pages = [
-    h("article", "how-page how-first", h("div", "how-words", h("h2", "", HOW_TITLE), h("p", "", HOW_LEAD), h("p", "how-promise", HOW_PROMISE), h("p", "how-down", "↓"))),
+    h("article", "how-page how-first", h("div", "how-words", h("h2", "", HOW_TITLE), rich("p", "", HOW_LEAD), rich("p", "how-promise", HOW_PROMISE), h("p", "how-down", "↓"))),
     ...STEPS.map((s, i) => {
       const art = h("div", "how-art"); art.innerHTML = s.art(); // our own drawing, from how.js
       const no = STEPS.slice(0, i + 1).filter((x) => !x.aside).length;
-      const words = h("div", "how-words", h("b", s.aside ? "how-no aside" : "how-no", s.aside ? "잠깐!" : String(no)), h("h2", "", s.title), ...s.lines.map((l) => h("p", "", l)));
+      const words = h("div", "how-words", h("b", s.aside ? "how-no aside" : "how-no", s.aside ? "잠깐!" : String(no)), h("h2", "", s.title), ...s.lines.map((l) => rich("p", "", l)));
       if (i === STEPS.length - 1) words.append(button("how-start", () => { close(true); start(); }, "내 관상 보기"));
       return h("article", "how-page", art, words);
     }),

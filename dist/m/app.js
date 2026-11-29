@@ -57,15 +57,17 @@ function start() {
   master.pose("hello");
 }
 
+/** In the explanation the marked words are plain bold, without the readings' highlighter. */
+const bold = (node) => { for (const em of node.querySelectorAll("em")) em.replaceWith(h("strong", "", em.textContent)); return node; };
 /** How a reading is made, below the start screen. */
 function howSection() {
   const steps = STEPS.map((s, i) => {
     const art = h("div", "how-art"); art.innerHTML = s.art(); // our own drawing, from talk/how.js
     const no = STEPS.slice(0, i + 1).filter((x) => !x.aside).length;
-    return h("article", "how-step", h("b", s.aside ? "how-no aside" : "how-no", s.aside ? "잠깐!" : String(no)), h("h3", "", s.title), art, ...s.lines.map((l) => h("p", "", l)));
+    return h("article", "how-step", h("b", s.aside ? "how-no aside" : "how-no", s.aside ? "잠깐!" : String(no)), h("h3", "", s.title), art, ...s.lines.map((l) => bold(marked("p", "", l))));
   });
   steps.at(-1).append(button("cta", ask, "내 관상 보기"));
-  return h("section", "how", h("article", "how-step how-intro", h("h2", "", HOW_TITLE), h("p", "how-lead", HOW_LEAD), h("p", "how-promise", HOW_PROMISE), h("p", "how-down", "↓")), ...steps);
+  return h("section", "how", h("article", "how-step how-intro", h("h2", "", HOW_TITLE), bold(marked("p", "how-lead", HOW_LEAD)), bold(marked("p", "how-promise", HOW_PROMISE)), h("p", "how-down", "↓")), ...steps);
 }
 /** Each piece comes up as it enters the screen. */
 function reveal(selector) {
