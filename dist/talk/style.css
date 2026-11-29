@@ -41,7 +41,7 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .book li.advice em { background: linear-gradient(transparent 52%, var(--lime) 52% 94%, transparent 94%); }
 /* the saying at the end */
 /* laid out from the top, not centred: a sentence that is added must never move what is above it */
-.book.closing { top: 5rem; height: 102rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 2.4rem; text-align: center; }
+.book.closing { top: 4.4rem; height: 102rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; }
 .book.closing h3 { font-size: 3.6rem; margin-bottom: 3.6rem; color: var(--green); }
 .book.closing h3::after { margin-inline: auto; background: var(--green-soft); }
 .book.closing .mean { display: flex; flex-direction: column; font-size: 5.4rem; font-weight: 900; line-height: 1.45; color: var(--ink); }
@@ -50,6 +50,7 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .book.closing ul { align-items: center; gap: 1.6rem; width: 100%; margin-top: 3.6rem; padding-top: 3.6rem; border-top: 0.4rem solid var(--lime); min-height: 40rem; justify-content: flex-start; }
 .book.closing li, .book.closing li:first-child { white-space: pre-line; word-break: keep-all; text-wrap: balance; font-size: 3.4rem; font-weight: 600; line-height: 1.55; animation: rise 0.7s cubic-bezier(0.33, 0, 0.2, 1) backwards; }
 .book.closing li.key, .book.closing li.key:first-child { font-size: 4.5rem; font-weight: 700; }
+.book.closing li:not(.key) + li.key { margin-top: 3rem; } /* the page sits 3rem higher, the last two lines stay put */
 .book.closing h3, .book.closing p { animation: rise 0.9s cubic-bezier(0.33, 0, 0.2, 1) var(--delay) backwards; }
 @keyframes rise { from { opacity: 0; translate: 0 5rem; } }
 /* the visitor's own answers run on as one line: "20대 남성 ..." */
