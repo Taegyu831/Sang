@@ -123,7 +123,7 @@ export const STEPS = [
     ],
     art: () => svg(`${[["처진 입꼬리", "강한 신념"], ["넓은 광대", "야망"]].map(([part, word], i) => `${pop(i, `${box(30 + i * 180, 28, 160, 50, WHITE, 25, `stroke="${INK}" stroke-width="4"`)}${text(110 + i * 180, 60, part)}`)}${pop(i + 2, `<path d="M${110 + i * 180} 90 v24 m-10 -10 l10 10 l10 -10" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${box(40 + i * 180, 126, 140, 46, LIME, 23)}${text(110 + i * 180, 155, word)}`)}`).join("")}
       ${pop(4, `<path d="M200 188 v24 m-10 -10 l10 10 l10 -10" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`)}
-      ${pop(5, `${box(28, 226, 344, 56, INK, 28)}${text(200, 261, "강한 신념과 야망이 먼저 보이는 사람", { fill: WHITE })}`)}`),
+      ${pop(5, `${box(28, 226, 344, 56, INK, 28)}${text(200, 261, "강한 신념과 야망이 돋보이는 사람", { fill: WHITE })}`)}`),
   },
   {
     title: "이것만은 알아 두세요",

@@ -177,7 +177,9 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .card-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem; }
 .card small { font-size: 2rem; font-weight: 800; color: var(--green); }
 .card h2 { font-size: 5.2rem; font-weight: 900; line-height: 1.15; }
-.card .headline { font-size: 3.1rem; font-weight: 900; line-height: 1.4; background: linear-gradient(transparent 55%, var(--lime) 55% 94%, transparent 94%); }
+.card .headline { font-size: 3.1rem; font-weight: 900; line-height: 1.5; word-break: keep-all; text-wrap: balance; }
+/* the highlighter follows the words, line by line */
+.card .headline span { background: linear-gradient(transparent 55%, var(--lime) 55% 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .tags { display: flex; flex-wrap: wrap; gap: 0.8rem; }
 .tags span { padding: 0.6rem 1.6rem; border-radius: 99rem; background: var(--lime); color: var(--ink); font-size: 2.1rem; font-weight: 800; }
 .card dl { width: 100%; border-top: 0.4rem solid var(--lime); }

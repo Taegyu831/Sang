@@ -540,7 +540,7 @@ async function booth(ctx, image) {
 async function card(ctx) {
   show("card");
   const me = profileOf(visitor.reading);
-  const head = h("div", "card-head", h("small", "", "오늘의 관상 노트"), h("h2", "", visitor.name), h("p", "headline", me.headline), h("div", "tags", ...me.traits.map((w) => h("span", "", w))));
+  const head = h("div", "card-head", h("small", "", "오늘의 관상 노트"), h("h2", "", visitor.name), h("p", "headline", h("span", "", me.headline)), h("div", "tags", ...me.traits.map((w) => h("span", "", w))));
   ui.card.replaceChildren(h("div", "card-top", photoCard(visitor.face), head),
     h("dl", "", ...me.rows.map(([label, text]) => h("div", "", h("dt", "", label), h("dd", "", text)))),
     h("p", "tip", "재미로 보는 관상 풀이예요 · 휴대폰으로 찍어 가세요 · 얼굴 사진은 저장되지 않아요"),

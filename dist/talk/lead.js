@@ -1,4 +1,4 @@
-// The first sentence about a face ("X와 Y가 먼저 보이는") and the card's headline (2026-11-29).
+// The first sentence about a face ("X와 Y가 돋보이는") and the card's headline (2026-11-29).
 // They are made straight from the two parts that stand out most, not from the four kinds of person
 // (story.js): the sum behind the kinds sits close to its limit for many faces, so one person got a
 // different sentence on every capture (five captures in a row: four sentences; this way: one).
@@ -22,7 +22,7 @@ const groupOf = (id) => [FACE_GROUP, ...GROUPS].find((g) => g.ids.includes(id))?
 /**
  * @param cards   every part card of the face (readParts(...).all)
  * @param order   card ids in their fixed order (parts.json), so that the two words never swap places
- * @returns       { phrase, parts: [card] } or null when no part leans clearly enough to be named
+ * @returns       { phrase, parts: [card], said: [{ name, word }] } or null when no part leans clearly enough to be named
  */
 export function leadOf(cards, order) {
   const weight = (c) => c.score * (REPEAT[c.key] ?? 0.8) ** REPEAT_POWER;
@@ -34,12 +34,13 @@ export function leadOf(cards, order) {
     .slice(0, PARTS)
     .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const words = [];
+  const said = []; // which part each word of the sentence came from, in the order of the sentence
   for (const c of parts) {
     // a wording that is itself "A과 B" would read badly next to "과"
     const word = facetsOf(c).traits.find((t) => !words.includes(t) && !/[과와] /.test(t));
-    if (word) words.push(word);
+    if (word) { words.push(word); said.push({ name: c.name, word }); }
   }
   if (!words.length) return null;
   const named = words.length > 1 ? `${josa(words[0], "과", "와")} ${words[1]}` : words[0];
-  return { phrase: `${josa(named, "이", "가")} 먼저 보이는`, parts };
+  return { phrase: `${josa(named, "이", "가")} 돋보이는`, parts, said };
 }

@@ -55,7 +55,7 @@ export function readingFor(values, age, content, random = Math.random) {
   // The same parts are explained first, so that the reasons follow from the sentence.
   const named = new Set(lead?.parts.map((p) => p.name));
   const reasons = [...read.filter((p) => named.has(p.name)), ...read.filter((p) => !named.has(p.name))];
-  return { read, reasons, who, say, poles: story.poles, headline: `${who} 사람` };
+  return { read, reasons, said: lead?.said ?? [], who, say, poles: story.poles, headline: `${who} 사람` };
 }
 
 /** Parts that have something for these fields, with what they say there. */
@@ -79,6 +79,17 @@ export const FRAMES = {
     (who, x) => `제가 보기에 ${who}님은 ${x} 분 같아요.`,
     (who, x) => `한마디로 ${who}님은 ${x} 분으로 읽혀요.`,
     (who, x) => `첫눈에 ${who}님은 ${x} 분처럼 보여요.`,
+  ],
+  // under the first sentence, which has already said the word: where it was read, then what else
+  from: [
+    (word, part) => `${josa(word, "은", "는")} ${part}에서 읽었어요.`,
+    (word, part) => `${josa(word, "은", "는")} ${part}에서 보였어요.`,
+    (word, part) => `${josa(word, "은", "는")} ${josa(part, "을", "를")} 보고 말씀드린 거예요.`,
+  ],
+  too: [
+    (a) => `${a}도 함께 느껴질 수 있어요.`,
+    (a) => `${a}도 있을 수 있어요.`,
+    (a) => `${a}도 엿보일 수 있어요.`,
   ],
   work: [
     (who, s) => `돈과 일을 볼게요. ${who}님은 ${s}`,
@@ -243,7 +254,20 @@ export function answer(reading, topic, who, random = Math.random) {
   };
   if (topic === "self") {
     lines.push(frame("self", who, mark(reading.who)));
-    body(["traits"], null, reading.reasons);
+    // the two words of that sentence are explained one by one, so that saying them again is the reason
+    for (const { name, word } of reading.said) {
+      const part = reading.reasons.find((r) => r.name === name);
+      if (!part) continue;
+      reading.said.forEach((s) => used.add(s.word));
+      const other = part.facets.traits.find((t) => !used.has(t));
+      if (other) used.add(other);
+      const bare = mark(name.replace(/^(?:살짝|꽤) /, ""));
+      lines.push(other ? `${frame("from", mark(word), bare)} ${frame("too", mark(other))}` : frame("from", mark(word), bare));
+    }
+    const explained = lines.length - 1;
+    // fewer than two (a face with little standing out): other parts are told the usual way
+    if (explained < 2) pick(reading.reasons.filter((r) => !reading.said.some((s) => s.name === r.name)), ["traits"], 2 - explained, used)
+      .forEach((p, i) => lines.push(told(p, i + explained, ["one", "two"])));
     lines.push(caution());
   } else if (topic === "work") {
     lines.push(frame("work", who, soften(say.work)));

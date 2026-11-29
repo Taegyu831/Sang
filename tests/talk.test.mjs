@@ -73,13 +73,19 @@ test("the first sentence comes from the two parts that stand out and keeps its o
   const a = readingFor(face({ mouthLift: off("mouthLift", -1.8), fwhr: off("fwhr", 1.5) }), 20, content);
   const b = readingFor(face({ mouthLift: off("mouthLift", -1.4), fwhr: off("fwhr", 2.2), eyeTilt: off("eyeTilt", 1.2) }), 20, content);
   assert.equal(a.headline, b.headline); // which of the two is stronger, and a weak unsteady part, change nothing
-  assert.match(a.headline, /(과|와) .+(이|가) 먼저 보이는 사람$/);
+  assert.match(a.headline, /(과|와) .+(이|가) 돋보이는 사람$/);
   assert.equal(profileOf(a).headline, a.headline);
   const said = answer(a, "self", "가");
   assert.ok(said.lines[0].includes(`⟦${a.who}⟧`));
   assert.equal(said.memo[0], a.headline);
   assert.deepEqual(a.reasons.slice(0, 2).map((p) => p.part).length, 2);
   assert.ok(a.reasons.slice(0, 2).every((p) => a.who.includes(p.facets.traits[0])));
+  // each word of the sentence is then explained by the part it came from, in the same order
+  for (const [i, { name, word }] of a.said.entries()) {
+    const line = said.lines[i + 1];
+    assert.ok(line.startsWith(`⟦${word}⟧`) && line.includes(name.replace(/^(?:살짝|꽤) /, "")), line);
+    assert.equal(said.lines.slice(1).join(" ").split(`⟦${word}⟧`).length, 2); // once below the sentence
+  }
   const plain = readingFor(face({}), 20, content); // nothing stands out: the kind of person speaks
   assert.equal(plain.headline, `${plain.say.adn} 사람`);
 });
