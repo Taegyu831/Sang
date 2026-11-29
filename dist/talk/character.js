@@ -56,7 +56,7 @@ function sleeve(x1, y1, r1, x2, y2, r2) {
 
 // The left half of the coat's outline (the same numbers as the coat path below; the right half
 // mirrors it), so that a sleeve can start exactly on it.
-const SHOULDER = [[400, 452], [300, 452], [236, 515], [220, 670]];
+const SHOULDER = [[400, 452], [312, 452], [242, 478], [238, 582]];
 /** A point of that curve, moved half a line inwards, with the direction going down the shoulder. */
 function onCoat(t) {
   const [a, b, c, d] = SHOULDER; const u = 1 - t;
@@ -66,7 +66,7 @@ function onCoat(t) {
   const dir = [slope(0) / long, slope(1) / long]; const inward = [dir[1], -dir[0]];
   return { p: [at(0) + inward[0] * 4, at(1) + inward[1] * 4], dir, inward, long };
 }
-const FROM = onCoat(0.5); const TO = onCoat(0.64); // about y = 524 to 558
+const FROM = onCoat(0.6); const TO = onCoat(0.74); // on the shoulder, about y = 490 to 515: any higher and it shows over the chin
 
 /**
  * The upper sleeve, drawn as part of the coat. Its outer line first runs exactly along the coat's
@@ -78,7 +78,7 @@ const FROM = onCoat(0.5); const TO = onCoat(0.64); // about y = 524 to 558
 function upperSleeve(side, ex, ey, r = 43) {
   const x = (n) => (side < 0 ? n : 800 - n);
   const sx = x(TO.p[0]); const sy = TO.p[1];
-  const ax = 400 + side * 112; const ay = 636; // the armpit
+  const ax = 400 + side * 118; const ay = 606; // the armpit
   const dx = ex - sx; const dy = ey - sy; const d = Math.hypot(dx, dy) || 1;
   let nx = -dy / d; let ny = dx / d;
   if (nx * side - ny * 0.6 < 0) { nx = -nx; ny = -ny; } // the normal that points up and away from the body
@@ -87,7 +87,7 @@ function upperSleeve(side, ex, ey, r = 43) {
   const sweep = nx * dy - ny * dx > 0 ? 1 : 0;
   const f = (n) => n.toFixed(1);
   const bend = [(sx + outer[0]) / 2 + nx * 8, (sy + outer[1]) / 2 + ny * 8];
-  const step = ((0.64 - 0.5) / 3);
+  const step = ((0.74 - 0.6) / 3);
   const along = `M${f(x(FROM.p[0]))} ${f(FROM.p[1])} C${f(x(FROM.p[0] + FROM.dir[0] * FROM.long * step))} ${f(FROM.p[1] + FROM.dir[1] * FROM.long * step)} ${f(x(TO.p[0] - TO.dir[0] * TO.long * step))} ${f(TO.p[1] - TO.dir[1] * TO.long * step)} ${f(sx)} ${f(sy)}`;
   const lid = `L${f(x(FROM.p[0] - FROM.dir[0] * 4 + FROM.inward[0] * 22))} ${f(FROM.p[1] - FROM.dir[1] * 4 + FROM.inward[1] * 22)} L${f(x(FROM.p[0] - FROM.dir[0] * 4))} ${f(FROM.p[1] - FROM.dir[1] * 4)} Z`;
   const edge = `${along} C${f(x(TO.p[0] + TO.dir[0] * 24))} ${f(TO.p[1] + TO.dir[1] * 24)} ${f(bend[0])} ${f(bend[1])} ${f(outer[0])} ${f(outer[1])} A${r} ${r} 0 0 ${sweep} ${f(inner[0])} ${f(inner[1])} Q${f((inner[0] + ax) / 2)} ${f((inner[1] + ay) / 2 + 6)} ${ax} ${ay}`;
@@ -133,7 +133,7 @@ function makeArm(side) {
 
 export function createCharacter() {
   // ---- body: coat, shirt, tie ----
-  const coat = el("path", { d: "M400 452 C300 452 236 515 220 670 C212 750 210 820 210 884 L590 884 C590 820 588 750 580 670 C564 515 500 452 400 452 Z", fill: COAT, ...line });
+  const coat = el("path", { d: "M400 452 C312 452 242 478 238 582 C236 650 242 780 244 884 L556 884 C558 780 564 650 562 582 C558 478 488 452 400 452 Z", fill: COAT, ...line });
   const body = el("g", {}, coat,
     el("path", { d: "M340 466 L400 640 L460 466 Q400 448 340 466 Z", fill: "#e6f4b4", ...line, "stroke-width": 6 }),
     el("path", { d: "M386 492 L414 492 L408 514 L428 640 L400 676 L372 640 L392 514 Z", fill: "#d6f26a", ...line, "stroke-width": 6 }),
