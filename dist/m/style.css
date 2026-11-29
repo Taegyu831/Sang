@@ -59,6 +59,7 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .how-words h3 { font-size: 23px; font-weight: 900; line-height: 1.4; }
 .how-words p { font-size: 15px; font-weight: 400; line-height: 1.75; }
 .how-words p strong { font-weight: 900; background: linear-gradient(var(--lime), var(--lime)) no-repeat 0 92% / calc(clamp(0, calc((var(--q) - 0.6) * 2.6), 1) * 100%) 32%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.how-words p.how-foot { padding-left: 0.8em; text-indent: -0.8em; font-size: 12.5px; color: color-mix(in srgb, var(--ink) 72%, transparent); }
 .how-start { width: 100%; margin-top: 8px; padding: 16px; border-radius: 99px; background: var(--ink); color: var(--rim); font-size: 18px; font-weight: 900; box-shadow: var(--shadow); }
 .how-dot { opacity: clamp(0, calc((var(--p) * 40 - var(--i)) * 0.3), 1); }
 .how-pop { --o: clamp(0, calc((var(--p) - 0.08 - var(--i) * 0.12) * 4.5), 1); opacity: var(--o); transform: translateY(calc((1 - var(--o)) * 22px)); }
