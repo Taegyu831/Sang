@@ -110,6 +110,18 @@ export const FRAMES = {
     (a, b) => `${a} 같은 면과 더불어 ${josa(b, "이", "가")} 있을 수 있어요.`,
     (a, b) => `${a}도, ${b}도 엿보일 수 있어요.`,
   ],
+  // what a part says about work is mostly a result ("성공", "재물운"), not a temperament, so it has its
+  // own wordings: "있는 편" fits a person's manner and reads wrong after these.
+  workOne: [
+    (a) => `${josa(a, "이", "가")} 보일 수 있어요.`,
+    (a) => `${josa(a, "을", "를")} 기대해 볼 수 있어요.`,
+    (a) => `${josa(a, "이", "가")} 따라올 수 있어요.`,
+  ],
+  workTwo: [
+    (a, b) => `${josa(a, "과", "와")} ${josa(b, "이", "가")} 함께 보일 수 있어요.`,
+    (a, b) => `${josa(a, "과", "와")} ${josa(b, "을", "를")} 함께 기대해 볼 수 있어요.`,
+    (a, b) => `${a}도, ${b}도 따라올 수 있어요.`,
+  ],
   minus: [
     (a) => `${josa(a, "은", "는")} 조금 살펴볼 필요가 있어 보여요.`,
     (a) => `${josa(a, "은", "는")} 한 번쯤 챙겨 보면 좋겠어요.`,
@@ -191,10 +203,10 @@ export function answer(reading, topic, who, random = Math.random) {
   const word = (key) => draw(reading, key, FRAMES[key], random);
   const seen = (p) => frame("seen", mark(p.name).replace(/^⟦(?:살짝 |꽤 )/, "⟦"));
   /** One or two things read from a part. */
-  const told = (p, k) => {
+  const told = (p, k, [one, two]) => {
     const [a, b] = p.items;
     const lead = k ? `${word("also")} ` : "";
-    return `${lead}${seen(p)} ${b ? frame("two", mark(a), mark(b)) : frame("one", mark(a))}`;
+    return `${lead}${seen(p)} ${b ? frame(two, mark(a), mark(b)) : frame(one, mark(a))}`;
   };
   const minus = (p) => `${word("but")} ${seen(p)} ${frame("minus", mark(p.items[0]))}`;
   const caution = () => {
@@ -202,12 +214,13 @@ export function answer(reading, topic, who, random = Math.random) {
     const what = c?.items[0] ?? say.watch;
     return what ? frame("watch", mark(what)) : frame("balance");
   };
-  const body = (fields, minusFields, from = read) => {
+  /** Says what the parts have for these fields and returns the parts that were spoken about. */
+  const body = (fields, minusFields, from = read, wordings = ["one", "two"]) => {
     const plus = pick(from, fields, 2, used);
-    plus.forEach((p, i) => lines.push(told(p, i)));
+    plus.forEach((p, i) => lines.push(told(p, i, wordings)));
     const low = minusFields ? pick(from, minusFields, 1, used)[0] : null;
     if (low) lines.push(minus(low));
-    return plus.length + (low ? 1 : 0);
+    return low ? [...plus, low] : plus;
   };
   if (topic === "self") {
     lines.push(frame("self", who, mark(reading.who)));
@@ -215,13 +228,15 @@ export function answer(reading, topic, who, random = Math.random) {
     lines.push(caution());
   } else if (topic === "work") {
     lines.push(frame("work", who, soften(say.work)));
-    if (!body(["work"], ["workMinus"])) body(["traits"]);
-    const strength = [...used][0];
+    const spoken = body(["work"], ["workMinus"], read, ["workOne", "workTwo"]);
+    if (!spoken.length) spoken.push(...body(["traits"]));
+    // the advice names a temperament of a part just spoken about: that is something one can put to use
+    const strength = spoken.map((p) => p.facets.traits?.[0]).find(Boolean);
     lines.push(strength ? frame("strength", mark(strength)) : frame("ownWay"));
   } else if (topic === "love") {
     lines.push(frame("love", who, soften(say.love)));
     // Without anything about people the temperament is told, from other parts than the first topic uses.
-    if (!body(["people"], ["peopleMinus"])) body(["traits"], null, read.length > 3 ? read.slice(2) : read);
+    if (!body(["people"], ["peopleMinus"]).length) body(["traits"], null, read.length > 3 ? read.slice(2) : read);
     lines.push(say.watch ? frame("watch", mark(say.watch)) : frame("pace"));
   } else if (topic === "time") {
     lines.push(frame("time", who, soften(say.stage)));

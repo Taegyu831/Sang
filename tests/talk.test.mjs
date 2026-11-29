@@ -82,3 +82,14 @@ test("the first sentence comes from the two parts that stand out and keeps its o
   const plain = readingFor(face({}), 20, content); // nothing stands out: the kind of person speaks
   assert.equal(plain.headline, `${plain.say.adn} 사람`);
 });
+
+test("work results get their own wordings and the advice names a temperament", () => {
+  const values = Object.fromEntries(Object.entries(CALIBRATION).map(([k, c]) => [k, c.center]));
+  values.eyeSize = CALIBRATION.eyeSize.center - 2.2 * CALIBRATION.eyeSize.scale;
+  for (let i = 0; i < 40; i++) {
+    const text = answer(readingFor(values, 20, content), "work", "가").lines.join(" ");
+    assert.ok(!/성공⟧(이|을) (있는|살릴|앞세워|통하는)/.test(text), text);
+    assert.ok(!text.includes("있는 편일 수"), text);
+    assert.ok(text.includes("⟦이성적인 판단⟧"), text);
+  }
+});
