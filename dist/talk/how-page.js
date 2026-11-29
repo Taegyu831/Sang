@@ -27,9 +27,7 @@ export function howSections(start) {
       turn(h("h3", "", s.title), 1),
       ...s.lines.map((l, k) => turn(rich("p", "", l), k + 2)));
     if (i === STEPS.length - 1) {
-      const go = button("how-start", start, "내 관상 보기");
-      go.dataset.label = go.textContent; // the second face of the button, shown on hover
-      words.append(turn(go, s.lines.length + 2));
+      words.append(turn(button("how-start", start, "내 관상 보기"), s.lines.length + 2));
     }
     // the large pale number behind a step; the side notes have none
     const ghost = s.aside ? [] : [h("span", "how-ghost", String(no))];

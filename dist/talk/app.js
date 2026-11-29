@@ -78,9 +78,7 @@ function build() {
   const title = h("h1", "", h("span", "", "내 얼굴"), h("span", "mark", "읽어 보기"));
   const code = h("img", ""); code.src = new URL("./qr-phone.svg", import.meta.url).href; code.alt = "휴대폰 버전 QR 코드";
   const phone = h("div", "to-phone", code, h("p", "", h("b", "", "모바일로"), h("span", "", "카메라로 QR을 찍어 보세요")));
-  const go = button("cta", () => notice(), "내 관상 보기");
-  go.dataset.label = go.textContent; // the second face of the button, shown on hover
-  const cover = h("div", "cover", h("p", "team", "이음 | IUM"), ...floaters, h("div", "cover-mid", title, go), phone);
+  const cover = h("div", "cover", h("p", "team", "이음 | IUM"), ...floaters, h("div", "cover-mid", title, button("cta", () => notice(), "내 관상 보기")), phone);
   // shown for a moment on an empty page, between the start screen and the first question
   const notes = h("div", "notice", ...["약 3분이면 돼요", "얼굴 사진은 저장되지 않아요", "얼굴 비율 숫자는 이름 없이 통계로 모아요"].map((t, i) => { const p = h("p", "", t); p.style.setProperty("--i", i); return p; }));
   notes.addEventListener("click", () => skip());
