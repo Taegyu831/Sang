@@ -182,7 +182,7 @@ function askName(ctx) {
     const row = h("div", "name-row", h("span", "", "저는"), input, tail, send);
     // for whoever would rather not type: one press, and he picks a name
     const any = button("name-any", () => finish(anyName()), "아무 이름으로 불러 주세요");
-    const form = h("form", "name-form", row, h("p", "name-note", "이름은 저장하지 않아요"), any);
+    const form = h("form", "name-form", any, row, h("p", "name-note", "이름은 저장하지 않아요"));
     let typed = performance.now(); let done = false;
     input.addEventListener("input", () => {
       typed = performance.now(); form.classList.remove("is-empty");
