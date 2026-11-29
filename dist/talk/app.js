@@ -397,7 +397,9 @@ async function menu() {
   master.pose("listen");
   const first = !visitor.heard.length;
   say(ctx, first ? draw(visitor.reading, "chat-ask", CHAT.ask)(visitor.name) : draw(visitor.reading, "chat-more", CHAT.more), { hold: null });
-  const chosen = choose(ctx, left.map((t) => [t.ask, t.id]), { idle: T.menuIdle, className: "orbit" });
+  // the small tag on the one question that ends in a generated picture, when one is on its way
+  const pictured = visitor.couple && !visitor.couple.shown;
+  const chosen = choose(ctx, left.map((t) => [t.ask, t.id, t.id === "bond" && pictured ? "has-ai" : ""]), { idle: T.menuIdle, className: "orbit" });
   // the way out once more, under the questions: the one in the top corner is easy to miss
   ui.choices.append(button("enough-low", () => ending(), "이제 충분해요"));
   const id = await chosen;
