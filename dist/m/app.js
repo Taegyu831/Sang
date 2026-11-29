@@ -129,7 +129,7 @@ async function shoot() {
         since ||= performance.now();
         if (performance.now() - since > 1200 && shown !== code && TROUBLE[code]) { shown = code; words.textContent = TROUBLE[code]; cue.warn(code); }
       },
-      progress(p) { glass.style.setProperty("--p", p); },
+      progress(p) { glass.style.setProperty("--p", p); glass.classList.toggle("is-full", p >= 1); },
     }, { limits: LIMITS, camera: CAMERA, widest: true });
     if (!face || !alive()) return;
     visitor.face = face;

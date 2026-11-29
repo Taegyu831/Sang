@@ -90,6 +90,8 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .camera .bubble { min-height: 84px; width: 100%; display: flex; align-items: center; justify-content: center; margin: 0 0 12px; }
 /* the whole camera picture in its own shape: nothing is cut off, so it does not look zoomed in */
 .glass { --p: 0; position: relative; padding: 7px; border-radius: 34px; background: conic-gradient(var(--lime) calc(var(--p) * 360deg), var(--ink) 0); box-shadow: var(--shadow); flex: none; }
+/* a full ring is one plain colour: the gradient leaves a hairline where it meets itself (Safari) */
+.glass.is-full { background: var(--lime); }
 .glass video { display: block; width: min(82vw, 360px, 44svh); height: auto; min-height: 200px; border-radius: 28px; transform: scaleX(-1); background: var(--ink); }
 .oval { position: absolute; left: 50%; top: 47%; width: 46%; aspect-ratio: 3 / 4; max-height: 90%; translate: -50% -50%; border: 3px dashed var(--white); border-radius: 50%; }
 .cue { position: absolute; inset: 0; pointer-events: none; }
