@@ -1,4 +1,4 @@
-import { FACETS, VARIANTS } from "../dist/facets.js";
+import { FACETS, VARIANTS, OPPOSITES } from "../dist/facets.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -55,7 +55,22 @@ test("one visitor hears each wording once before any comes again", () => {
   const reading = readingFor(Object.fromEntries(Object.entries(CALIBRATION).map(([k, c]) => [k, c.center + c.scale * 2])), 20, content);
   const said = [0, 1, 2, 3].map(() => answer(reading, "work", "가").lines[0]);
   assert.equal(new Set(said).size, FRAMES.work.length);
-  assert.ok(FRAMES.watch.every((f) => /^(그래서|그러니)/.test(f("x"))));
+  assert.ok([...FRAMES.watch, ...FRAMES.near, ...FRAMES.pace].every((f) => /^(그래서|그러니)/.test(f("x", "y"))));
+});
+
+test("one visit never hears both of a pair of opposites, and the shared table is left as it was", () => {
+  const before = JSON.stringify(FACETS);
+  let seed = 3;
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 400; i += 1) {
+    const values = Object.fromEntries(Object.entries(CALIBRATION).map(([k, c]) => [k, c.center + (random() - 0.5) * 7 * c.scale]));
+    const reading = readingFor(values, 20, content, random);
+    const marks = TOPICS.filter((t) => t.id !== "bond").flatMap((t) => [...answer(reading, t.id, "가", random).lines.join(" ").matchAll(/⟦([^⟧]+)⟧/g)].map((m) => m[1]));
+    for (const [a, b] of OPPOSITES) assert.ok(!(marks.includes(a) && marks.includes(b)), `${a} / ${b}: ${marks.join()}`);
+    const watch = profileOf(reading).rows.find(([label]) => label === "살펴볼 점");
+    if (watch) assert.ok(answer(reading, "self", "가").lines.at(-1).includes(`⟦${watch[1]}⟧`), watch[1]);
+  }
+  assert.equal(JSON.stringify(FACETS), before);
 });
 
 test("the card describes the visitor from the readings", () => {

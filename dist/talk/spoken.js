@@ -6,7 +6,7 @@
 import { readParts, classifyFaceShape } from "../parts.js";
 import { composeStory, sayingsOf } from "../story.js";
 import { extrasOf } from "../extras.js";
-import { facetsOf, entryKey, VARIANTS } from "../facets.js";
+import { facetsOf, entryKey, VARIANTS, opposed } from "../facets.js";
 import { leadOf } from "./lead.js";
 
 // ARTIFICIAL: names for a visitor who would rather not type one (the team's earlier nickname list).
@@ -39,6 +39,19 @@ function worded(part, random) {
   return { ...facets, ...Object.fromEntries(drawn) };
 }
 
+/** Takes out of the parts any word that is the opposite of one told before it. */
+function agreeing(parts, first) {
+  const kept = [...first];
+  for (const p of parts) {
+    // a copy: the part's readings are the shared table itself
+    p.facets = Object.fromEntries(Object.entries(p.facets).map(([field, words]) => [field, words.filter((w) => !opposed(w, kept) && kept.push(w))]));
+  }
+}
+// cautions about the people close by end in looking after them
+const NEAR = ["가까운 사이에서 자주 부딪히는 면", "가까운 사이에서 잘 굽히지 않는 면"];
+// said of a manner, "따라올" and "기대해 볼" read wrong: these are only seen or felt
+const MANNERS = ["소신을 지키며 일하는 신중함", "작은 것까지 챙기는 꼼꼼함", "야무지게 끝맺는 마무리 힘", "섬세하게 다듬는 일 솜씨", "발표에서 돋보이는 말솜씨", "말로 사람을 움직이는 힘", "면접에서 돋보이는 깔끔한 인상"];
+
 /** Everything needed to answer any question about one face. */
 export function readingFor(values, age, content, random = Math.random) {
   const parts = readParts(values, content);
@@ -55,6 +68,7 @@ export function readingFor(values, age, content, random = Math.random) {
   // The same parts are explained first, so that the reasons follow from the sentence.
   const named = new Set(lead?.parts.map((p) => p.name));
   const reasons = [...read.filter((p) => named.has(p.name)), ...read.filter((p) => !named.has(p.name))];
+  agreeing(reasons, lead?.said.map((x) => x.word) ?? []);
   return { read, reasons, said: lead?.said ?? [], who, say, poles: story.poles, headline: `${who} 사람` };
 }
 
@@ -133,6 +147,14 @@ export const FRAMES = {
     (a, b) => `${josa(a, "과", "와")} ${josa(b, "을", "를")} 함께 기대해 볼 수 있어요.`,
     (a, b) => `${a}도, ${b}도 따라올 수 있어요.`,
   ],
+  mannerOne: [
+    (a) => `${josa(a, "이", "가")} 보일 수 있어요.`,
+    (a) => `${josa(a, "이", "가")} 느껴질 수 있어요.`,
+  ],
+  mannerTwo: [
+    (a, b) => `${josa(a, "과", "와")} ${josa(b, "이", "가")} 함께 보일 수 있어요.`,
+    (a, b) => `${a}도, ${b}도 느껴질 수 있어요.`,
+  ],
   // what a part says about people is also mostly a thing that may come ("사람을 끄는 매력"), like work above
   loveOne: [
     (a) => `${josa(a, "이", "가")} 보일 수 있어요.`,
@@ -151,10 +173,13 @@ export const FRAMES = {
   ],
   // advice sentences start with 그래서 or 그러니: the page sets them apart by that word
   watch: [
-    (x) => `그래서 ${x}만 한 번씩 살펴 주면 좋을 수 있어요.`,
-    (x) => `그러니 ${x}만 가끔 돌아보면 좋을 수 있어요.`,
-    (x) => `그래서 ${x}만큼은 미리 챙겨 두면 좋을 수 있어요.`,
-    (x) => `그러니 ${x} 하나만 기억해 두면 좋을 수 있어요.`,
+    (part, x) => `그래서 ${part}에서 읽은 ${josa(x, "은", "는")} 가끔 살펴 주면 좋을 수 있어요.`,
+    (part, x) => `그러니 ${part}에서 읽은 ${x}도 한 번씩 돌아보면 좋을 수 있어요.`,
+    (part, x) => `그래서 ${part}에서 읽은 ${josa(x, "은", "는")} 미리 알아 두면 좋을 수 있어요.`,
+  ],
+  near: [
+    (part, x) => `그래서 ${part}에서 읽은 ${josa(x, "을", "를")} 생각해, 곁의 사람들을 한 번 더 신경 써서 챙겨 주면 좋을 수 있어요.`,
+    (part, x) => `그러니 ${part}에서 읽은 ${josa(x, "이", "가")} 있다면, 곁의 사람들을 더 살뜰히 챙겨 주면 좋을 수 있어요.`,
   ],
   balance: [
     () => "그래서 지금의 균형을 편하게 지켜 가면 좋을 수 있어요.",
@@ -172,8 +197,8 @@ export const FRAMES = {
     () => "그러니 내 방식대로 해 볼 수 있는 곳을 찾으면 좋을 수 있어요.",
   ],
   pace: [
-    () => "그래서 상대의 속도도 함께 살피면 좋을 수 있어요.",
-    () => "그러니 상대의 걸음에도 한 번 맞춰 보면 좋을 수 있어요.",
+    () => "그래서 상대의 속도를 잘 살펴 맞춰 갈 수 있으면 좋아요.",
+    () => "그러니 상대의 속도를 잘 살펴 주며 함께 맞춰 가면 좋을 수 있어요.",
   ],
   period: [
     (label, a) => `${label}에는 ${josa(a, "이", "가")} 따를 수 있어요.`,
@@ -232,6 +257,9 @@ function toldOf(reading, topic, used) {
   return { parts: pick(rest, ["traits"], 2, used), low, wordings: ["one", "two"] };
 }
 
+/** The one thing to watch that the first subject ends on. */
+const cautionOf = (reading, used = new Set()) => pick(reading.reasons, ["caution"], 1, used)[0] ?? null;
+
 /** The answer to one topic: sentences to say, and a few words for the notebook. */
 export function answer(reading, topic, who, random = Math.random) {
   const { read, say } = reading;
@@ -244,13 +272,15 @@ export function answer(reading, topic, who, random = Math.random) {
   const told = (p, k, [one, two]) => {
     const [a, b] = p.items;
     const lead = k ? `${word("also")} ` : "";
-    return `${lead}${seen(p)} ${b ? frame(two, mark(a), mark(b)) : frame(one, mark(a))}`;
+    const manner = one === "workOne" && p.items.some((x) => MANNERS.includes(x));
+    return `${lead}${seen(p)} ${b ? frame(manner ? "mannerTwo" : two, mark(a), mark(b)) : frame(manner ? "mannerOne" : one, mark(a))}`;
   };
   const minus = (p) => `${word("but")} ${seen(p)} ${frame("minus", mark(p.items[0]))}`;
   const caution = () => {
-    const c = pick(read, ["caution"], 1, used)[0];
-    const what = c?.items[0] ?? say.watch;
-    return what ? frame("watch", mark(what)) : frame("balance");
+    const c = cautionOf(reading, used);
+    if (!c) return frame("balance");
+    const part = mark(c.name.replace(/^(?:살짝|꽤) /, ""));
+    return frame(NEAR.includes(c.items[0]) ? "near" : "watch", part, mark(c.items[0]));
   };
   /** Says what the parts have for these fields and returns the parts that were spoken about. */
   const body = (fields, minusFields, from = read, wordings = ["one", "two"]) => {
@@ -284,7 +314,7 @@ export function answer(reading, topic, who, random = Math.random) {
     // the opening and the first thing read are one breath
     if (lines.length) lines[0] = `${frame(topic)} ${lines[0]}`;
     else lines.push(`${frame(topic)} ${who}님은 ${soften(say[SUBJECTS[topic].plain])}`);
-    if (topic === "love") lines.push(say.watch ? frame("watch", mark(say.watch)) : frame("pace"));
+    if (topic === "love") lines.push(frame("pace"));
     else {
       // the advice names a temperament of a part just spoken about: that is something one can put to
       // use. Not one the first subject has said already (its two words and what it added to them).
@@ -329,7 +359,7 @@ export function profileOf(reading) {
     ["사랑할 때", heard("love")],
     ["흐름", soften(say.stage)],
     ["잘 맞는 사람", `${say.fit.desc} 사람`],
-    ["살펴볼 점", say.watch],
+    ["살펴볼 점", cautionOf(reading)?.items[0]],
   ].filter(([, text]) => text);
   return { headline: reading.headline, traits, rows };
 }

@@ -532,7 +532,7 @@ async function booth(ctx, image) {
   // keys count only after a moment, so that presses meant for the reading do not close the picture
   keys = (k) => { if (isNext(k) && performance.now() - began > 2000) done = true; };
   master.pose("cheer");
-  say(ctx, "짜잔! 잘 어울리죠? 휴대폰으로 찍어 가세요.", { hold: null });
+  say(ctx, "짜잔! 잘 어울리죠?", { hold: null });
   while (!done && (HOLD || performance.now() - began < T.photoIdle)) if (!(await ctx.wait(200))) return false;
   return true;
 }

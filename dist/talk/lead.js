@@ -3,7 +3,7 @@
 // (story.js): the sum behind the kinds sits close to its limit for many faces, so one person got a
 // different sentence on every capture (five captures in a row: four sentences; this way: one).
 import { GROUPS, FACE_GROUP, josa } from "../parts.js";
-import { facetsOf } from "../facets.js";
+import { facetsOf, opposed } from "../facets.js";
 
 // ARTIFICIAL. How much of a value's difference between people survives a second capture of the same
 // person (0..1), estimated from the 61 records of 2026-11-29 grouped by likeness (an estimate: the
@@ -37,7 +37,7 @@ export function leadOf(cards, order) {
   const said = []; // which part each word of the sentence came from, in the order of the sentence
   for (const c of parts) {
     // a wording that is itself "A과 B" would read badly next to "과"
-    const word = facetsOf(c).traits.find((t) => !words.includes(t) && !/[과와] /.test(t));
+    const word = facetsOf(c).traits.find((t) => !words.includes(t) && !/[과와] /.test(t) && !opposed(t, words));
     if (word) { words.push(word); said.push({ name: c.name, word }); }
   }
   if (!words.length) return null;
