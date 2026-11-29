@@ -27,7 +27,7 @@ const collectParam = params.get("collect");
 const COLLECT_ENDPOINT = collectParam === "off" ? "" : collectParam || DEFAULT_COLLECT_ENDPOINT;
 // ARTIFICIAL: the readings themselves go quicker than the small talk (ms; `stay` per letter after
 // a sentence has been typed).
-const READ = { gesture: 700, write: 18, type: 28, after: 600, stay: 40 };
+const READ = { gesture: 700, write: 18, type: 28, after: 600, stay: 40, guard: 1200 };
 const NAME_MAX = 10;
 const isNext = (k) => [" ", "Enter", "ArrowDown", "ArrowRight"].includes(k); // "go on"
 // ARTIFICIAL: wordings of the small talk around the readings; one is drawn each time.
@@ -102,7 +102,7 @@ function enter(name) {
   stopCamera();
   how?.close(true);
   stage.dataset.scene = name;
-  ui.book.classList.remove("closing");
+  ui.book.classList.remove("closing", "is-read");
   ui.card.className = "card";
   ui.choices.replaceChildren(); ui.card.replaceChildren();
   ui.cue.clear();
@@ -410,6 +410,10 @@ async function read(id) {
   const { lines } = answer(visitor.reading, topic.id, visitor.name);
   visitor.heard.push(topic.id);
   heading(topic.note);
+  // only where a picture goes with this reading: it marks the one thing here that a generative AI makes
+  // (the readings themselves are prewritten), so the mark names the picture
+  const pictured = topic.id === "bond" && visitor.couple && !visitor.couple.shown;
+  if (pictured) ui.book.querySelector("h3").after(h("span", "ai-mark", "AI 사진"));
   master.pose("push");
   if (!(await say(ctx, `${topic.note}, ${draw(visitor.reading, "chat-good", CHAT.good)}`, { hold: 350, type: READ.type }))) return;
   const gestures = ["think", "sky", "focus", "think", "sky"];
@@ -425,8 +429,27 @@ async function read(id) {
     master.pose(i === lines.length - 1 ? "peek" : i % 2 ? "push" : "listen");
     if (!(await say(ctx, line, { hold: READ.after + strip(line).length * READ.stay, type: READ.type }))) return;
   }
+  const left = TOPICS.some((t) => !visitor.heard.includes(t.id));
+  const picture = topic.id === "bond" && visitor.couple && !visitor.couple.shown;
+  if (!(await readOn(ctx, picture ? "인연 사진 볼래요" : left ? "다른 것도 볼래요" : "마지막 한마디 들을래요"))) return;
   if (topic.id === "bond" && !(await couplePicture(ctx))) return;
   menu();
+}
+/** A reading stays on the page until the visitor asks to go on, so that nobody is carried away in the
+ *  middle of it. The notebook can be scrolled back meanwhile. False when this part is over. */
+async function readOn(ctx, label) {
+  ui.book.classList.add("is-read");
+  ui.book.scrollTop = ui.book.scrollHeight;
+  let go = false;
+  const chosen = choose(ctx, [[label, true]], { idle: T.menuIdle, className: "onward" });
+  const press = () => ui.choices.querySelector(".choice")?.click();
+  const began = performance.now();
+  // presses that were hurrying the last sentence must not also leave the page
+  skip = () => { if (performance.now() - began > READ.guard) press(); };
+  chosen.then(() => { go = true; });
+  while (!go) if (!(await ctx.wait(80))) return false;
+  ui.book.classList.remove("is-read");
+  return ctx.alive();
 }
 async function ending() {
   const ctx = enter("end");

@@ -91,6 +91,14 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .orbit .choice:nth-child(odd) kbd { background: var(--lime); color: var(--ink); }
 .orbit .choice:hover { scale: 1.07; }
 .orbit .p0 { left: 108rem; top: 33rem; } .orbit .p1 { left: 142rem; top: 45rem; } .orbit .p2 { left: 106rem; top: 57rem; } .orbit .p3 { left: 140rem; top: 69rem; } .orbit .p4 { left: 110rem; top: 81rem; }
+/* the one button under a finished reading; the notebook gives it room and can be scrolled back */
+.choices.onward { top: auto; bottom: 3rem; left: 120rem; right: 24rem; }
+.choices.onward .choice { justify-content: center; min-height: 9rem; background: var(--ink); color: var(--rim); }
+.choices.onward .choice:hover { background: var(--lime); color: var(--ink); }
+.choices.onward .choice kbd { display: none; }
+.book.is-read { height: 77rem; overflow-y: auto; scrollbar-width: none; }
+.ai-mark { display: none; position: absolute; right: 0; top: 1.4rem; padding: 0.3rem 1.3rem; border-radius: 99rem; border: 0.25rem solid var(--green-soft); font-size: 1.8rem; font-weight: 700; color: var(--green-soft); }
+[data-scene="read"] .ai-mark { display: block; }
 .enough-low { pointer-events: auto; position: absolute; left: 134rem; top: 92.5rem; padding: 1.5rem 4.2rem; border-radius: 99rem; border: 0.5rem solid var(--rim); background: #c4561f; color: var(--rim); box-shadow: var(--shadow); font-size: 3rem; font-weight: 900; white-space: nowrap; animation: arrive 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) 0.45s backwards; }
 .enough-low:hover { scale: 1.07; }
 .scene:has(.orbit .choice) .book ul { opacity: 0; } /* a clean page while a question is picked */
