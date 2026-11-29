@@ -262,9 +262,9 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .how-words p { font-size: 3.1rem; font-weight: 400; line-height: 1.7; }
 .how-words p strong { font-weight: 900; background: linear-gradient(var(--lime), var(--lime)) no-repeat 0 92% / calc(clamp(0, calc((var(--q) - 0.55) * 2.4), 1) * 100%) 32%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .how-start { align-self: flex-start; margin-top: 1rem; padding: 2.2rem 6rem; border-radius: 99rem; background: var(--ink); color: var(--paper); font-size: 3.4rem; font-weight: 600; }
-/* "내 관상 보기" on hover: a bold lime face wipes over the dark one from the left (and back) */
+/* "내 관상 보기" on hover: the same colours in bold wipe over from the left (and back) */
 .cta, .how-start { position: relative; }
-.cta::after, .how-start::after { content: attr(data-label); position: absolute; inset: -1px; display: grid; place-items: center; border-radius: inherit; background: var(--lime); color: var(--ink); font-weight: 900; clip-path: inset(0 100% 0 0); transition: clip-path 0.55s cubic-bezier(0.65, 0, 0.35, 1); pointer-events: none; }
+.cta::after, .how-start::after { content: attr(data-label); position: absolute; inset: -1px; display: grid; place-items: center; border-radius: inherit; background: var(--ink); color: var(--paper); font-weight: 900; clip-path: inset(0 100% 0 0); transition: clip-path 0.55s cubic-bezier(0.65, 0, 0.35, 1); pointer-events: none; }
 .cta:hover::after, .cta:focus-visible::after, .how-start:hover::after, .how-start:focus-visible::after { clip-path: inset(0 0 0 0); }
 /* the words on the left stand a little further in */
 .how-step.flip .how-words { position: relative; left: 8rem; }
