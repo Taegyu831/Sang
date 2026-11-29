@@ -107,7 +107,15 @@ test("people readings are not told as a manner, and the work opening does not re
   for (let i = 0; i < 40; i++) {
     const love = answer(readingFor(values, 20, content), "love", "가").lines.join(" ");
     assert.ok(!love.includes("사람을 끄는 매력⟧ 같은 면") && !love.includes("사람을 끄는 매력⟧이 있는 편"), love);
-    assert.ok(!answer(readingFor(values, 20, content), "work", "가").lines[0].includes("일에서는"));
+    // work and love start at once with what a part says, under an opening that names only the subject
+    const reading = readingFor(values, 20, content);
+    for (const topic of ["work", "love"]) {
+      const first = answer(reading, topic, "가").lines[0];
+      assert.ok(!first.includes(reading.say[topic].slice(0, 12)) && /을 |를 /.test(first), first);
+    }
+    const rows = Object.fromEntries(profileOf(reading).rows);
+    const heard = answer(reading, "love", "가").lines.join(" ");
+    assert.ok(rows["사랑할 때"].split(", ").every((w) => heard.includes(`⟦${w}⟧`)), `${rows["사랑할 때"]} / ${heard}`);
   }
 });
 

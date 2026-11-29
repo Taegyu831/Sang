@@ -91,18 +91,9 @@ export const FRAMES = {
     (a) => `${a}도 있을 수 있어요.`,
     (a) => `${a}도 엿보일 수 있어요.`,
   ],
-  work: [
-    (who, s) => `돈과 일을 볼게요. ${who}님은 ${s}`,
-    (who, s) => `일 이야기를 해 볼게요. ${who}님은 ${s}`,
-    (who, s) => `이번엔 돈과 일이에요. ${who}님은 ${s}`,
-    (who, s) => `먼저 일 이야기예요. ${who}님은 ${s}`,
-  ],
-  love: [
-    (who, s) => `${who}님은 사랑에서는 ${s}`,
-    (who, s) => `사랑 쪽을 보면, ${who}님은 ${s}`,
-    (who, s) => `사람 만나는 모습을 보면, ${who}님은 ${s}`,
-    (who, s) => `마음 이야기를 해 볼게요. ${who}님은 ${s}`,
-  ],
+  // the openings of work and love name only the subject: what is said comes from the parts that follow
+  work: [() => "돈과 일을 볼게요.", () => "일 이야기를 해 볼게요.", () => "이번엔 돈과 일이에요.", () => "일과 재물을 짚어 볼게요."],
+  love: [() => "사랑 쪽을 볼게요.", () => "마음 이야기를 해 볼게요.", () => "사람 만나는 모습을 볼게요.", () => "이번엔 사람과 사랑이에요."],
   time: [
     (who, s) => `${who}님은 흐름으로 보면 ${s}`,
     (who, s) => `시기를 짚어 보면, ${who}님은 ${s}`,
@@ -224,6 +215,23 @@ export function draw(reading, key, list, random = Math.random) {
   return bags[key].splice(Math.min(bags[key].length - 1, Math.floor(random() * bags[key].length)), 1)[0];
 }
 
+// where each subject finds its words in a part's readings, and the sentence for a face that has none
+const SUBJECTS = {
+  work: { plus: ["work"], minus: ["workMinus"], wordings: ["workOne", "workTwo"], plain: "work" },
+  love: { plus: ["people"], minus: ["peopleMinus"], wordings: ["loveOne", "loveTwo"], plain: "love" },
+};
+/** The parts a subject speaks about, the two of the first sentence first. A face whose parts say
+ *  nothing about it is told by the temperament of other parts than the first topic explains. */
+function toldOf(reading, topic, used) {
+  const { plus, minus, wordings } = SUBJECTS[topic];
+  const parts = pick(reading.reasons, plus, 2, used);
+  const low = pick(reading.reasons, minus, 1, used)[0] ?? null;
+  if (parts.length) return { parts, low, wordings };
+  const rest = reading.reasons.length > 3 ? reading.reasons.slice(2) : reading.reasons;
+  // something good is always said before anything to watch
+  return { parts: pick(rest, ["traits"], 2, used), low, wordings: ["one", "two"] };
+}
+
 /** The answer to one topic: sentences to say, and a few words for the notebook. */
 export function answer(reading, topic, who, random = Math.random) {
   const { read, say } = reading;
@@ -269,18 +277,19 @@ export function answer(reading, topic, who, random = Math.random) {
     if (explained < 2) pick(reading.reasons.filter((r) => !reading.said.some((s) => s.name === r.name)), ["traits"], 2 - explained, used)
       .forEach((p, i) => lines.push(told(p, i + explained, ["one", "two"])));
     lines.push(caution());
-  } else if (topic === "work") {
-    lines.push(frame("work", who, soften(say.work)));
-    const spoken = body(["work"], ["workMinus"], read, ["workOne", "workTwo"]);
-    if (!spoken.length) spoken.push(...body(["traits"]));
-    // the advice names a temperament of a part just spoken about: that is something one can put to use
-    const strength = spoken.map((p) => p.facets.traits?.[0]).find(Boolean);
-    lines.push(strength ? frame("strength", mark(strength)) : frame("ownWay"));
-  } else if (topic === "love") {
-    lines.push(frame("love", who, soften(say.love)));
-    // Without anything about people the temperament is told, from other parts than the first topic uses.
-    if (!body(["people"], ["peopleMinus"], read, ["loveOne", "loveTwo"]).length) body(["traits"], null, read.length > 3 ? read.slice(2) : read);
-    lines.push(say.watch ? frame("watch", mark(say.watch)) : frame("pace"));
+  } else if (SUBJECTS[topic]) {
+    const { parts, low, wordings } = toldOf(reading, topic, used);
+    parts.forEach((p, i) => lines.push(told(p, i, wordings)));
+    if (low) lines.push(minus(low));
+    // the opening and the first thing read are one breath
+    if (lines.length) lines[0] = `${frame(topic)} ${lines[0]}`;
+    else lines.push(`${frame(topic)} ${who}님은 ${soften(say[SUBJECTS[topic].plain])}`);
+    if (topic === "love") lines.push(say.watch ? frame("watch", mark(say.watch)) : frame("pace"));
+    else {
+      // the advice names a temperament of a part just spoken about: that is something one can put to use
+      const strength = [...parts, ...(low ? [low] : [])].map((p) => p.facets.traits?.[0]).find(Boolean);
+      lines.push(strength ? frame("strength", mark(strength)) : frame("ownWay"));
+    }
   } else if (topic === "time") {
     lines.push(frame("time", who, soften(say.stage)));
     let any = 0;
@@ -309,10 +318,12 @@ export function profileOf(reading) {
   const { reasons, say } = reading;
   const traits = [...new Set(reasons.flatMap((p) => p.facets.traits ?? []))].slice(0, 5);
   const parts = reasons.slice(0, 3).map((p) => p.name.replace(/^(?:살짝|꽤) /, ""));
+  // the card says what was heard: the good things read from the parts, or the plain sentence
+  const heard = (topic) => toldOf(reading, topic, new Set()).parts.flatMap((p) => p.items).join(", ") || soften(say[SUBJECTS[topic].plain]);
   const rows = [
     ["눈에 띄는 곳", parts.join(", ")],
-    ["일할 때", soften(say.work)],
-    ["사랑할 때", soften(say.love)],
+    ["일할 때", heard("work")],
+    ["사랑할 때", heard("love")],
     ["흐름", soften(say.stage)],
     ["잘 맞는 사람", `${say.fit.desc} 사람`],
     ["살펴볼 점", say.watch],
