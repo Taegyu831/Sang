@@ -97,7 +97,7 @@ test("work results get their own wordings and the advice names a temperament", (
     const text = answer(readingFor(values, 20, content), "work", "가").lines.join(" ");
     assert.ok(!/성공⟧(이|을) (있는|살릴|앞세워|통하는)/.test(text), text);
     assert.ok(!text.includes("있는 편일 수"), text);
-    assert.ok(text.includes("⟦이성적인 판단⟧"), text);
+    assert.ok(text.includes("⟦끈기⟧"), text); // the first two of this part's traits are said by the first subject
   }
 });
 

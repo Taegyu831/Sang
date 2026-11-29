@@ -286,8 +286,11 @@ export function answer(reading, topic, who, random = Math.random) {
     else lines.push(`${frame(topic)} ${who}님은 ${soften(say[SUBJECTS[topic].plain])}`);
     if (topic === "love") lines.push(say.watch ? frame("watch", mark(say.watch)) : frame("pace"));
     else {
-      // the advice names a temperament of a part just spoken about: that is something one can put to use
-      const strength = [...parts, ...(low ? [low] : [])].map((p) => p.facets.traits?.[0]).find(Boolean);
+      // the advice names a temperament of a part just spoken about: that is something one can put to
+      // use. Not one the first subject has said already (its two words and what it added to them).
+      const first = new Set(reading.said.map((s) => s.word));
+      for (const { name } of reading.said) first.add(reading.reasons.find((r) => r.name === name)?.facets.traits.find((t) => !first.has(t)));
+      const strength = [...parts, ...(low ? [low] : [])].flatMap((p) => p.facets.traits ?? []).find((t) => !first.has(t));
       lines.push(strength ? frame("strength", mark(strength)) : frame("ownWay"));
     }
   } else if (topic === "time") {
