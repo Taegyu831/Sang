@@ -6,7 +6,7 @@
 // ARTIFICIAL: layout, words and the limits below. For development: ?collect=off, ?sample=1.
 import { h, button, sampleFace, photoCard } from "../talk/kit.js";
 import { createCharacter } from "../talk/character.js";
-import { HOW_TITLE, HOW_LEAD, HOW_PROMISE, STEPS } from "../talk/how.js";
+import { howSections, followScroll } from "../talk/how-page.js";
 import { captureFace, stopCamera, prepare, createCue, ASKS, TROUBLE } from "../talk/capture-room.js";
 import { TOPICS, answer, readingFor, profileOf, anyName } from "../talk/spoken.js";
 import { CLOSING_QUOTE, CLOSING_SPOKEN } from "../closing.js";
@@ -25,6 +25,7 @@ let content = null;
 let visitor = { age: null, gender: null, name: "", face: null };
 let run = 0;
 let watcher = null;
+let unfollow = () => {}; // stops the explanation following the scroll
 
 const marked = (tag, className, text) => {
   const node = h(tag, className);
@@ -36,8 +37,8 @@ const stageOf = (className) => h("div", `stage ${className}`, h("div", "dot"), h
 function show(...nodes) {
   run += 1;
   watcher?.disconnect();
+  unfollow(); unfollow = () => {};
   stopCamera();
-  document.documentElement.classList.remove("one-page");
   page.replaceChildren(...nodes);
   master.desk(727);
   scrollTo(0, 0);
@@ -45,30 +46,18 @@ function show(...nodes) {
 
 function start() {
   visitor = { age: null, gender: null, name: "", face: null };
+  const how = h("section", "how", ...howSections(ask)); // how a reading is made, below
   show(h("section", "cover",
     h("p", "team", "이음 | IUM"),
     h("h1", "", h("span", "", "내 얼굴"), " ", h("span", "mark", "읽어 보기")),
     stageOf("big"),
     button("cta", ask, "내 관상 보기"),
     h("ul", "notes", ...["약 3분이면 돼요", "얼굴 사진은 저장되지 않아요", "얼굴 비율 숫자는 이름 없이 통계로 모아요"].map((t) => h("li", "", t))),
-    button("to-how", () => page.querySelector(".how").scrollIntoView({ behavior: "smooth" }), h("span", "", "어떻게 재나요?"), h("i", ""))), howSection());
-  document.documentElement.classList.add("one-page"); // each scroll rests on a whole page
-  reveal(".how-step > *");
+    button("to-how", () => how.scrollIntoView({ behavior: "smooth" }), h("span", "", "어떻게 재나요?"), h("i", ""))), how);
+  unfollow = followScroll(how);
   master.pose("hello");
 }
 
-/** In the explanation the marked words are plain bold, without the readings' highlighter. */
-const bold = (node) => { for (const em of node.querySelectorAll("em")) em.replaceWith(h("strong", "", em.textContent)); return node; };
-/** How a reading is made, below the start screen. */
-function howSection() {
-  const steps = STEPS.map((s, i) => {
-    const art = h("div", "how-art"); art.innerHTML = s.art(); // our own drawing, from talk/how.js
-    const no = STEPS.slice(0, i + 1).filter((x) => !x.aside).length;
-    return h("article", "how-step", h("b", s.aside ? "how-no aside" : "how-no", s.aside ? "잠깐!" : String(no)), h("h3", "", s.title), art, ...s.lines.map((l) => bold(marked("p", "", l))));
-  });
-  steps.at(-1).append(button("cta", ask, "내 관상 보기"));
-  return h("section", "how", h("article", "how-step how-intro", h("h2", "", HOW_TITLE), bold(marked("p", "how-lead", HOW_LEAD)), bold(marked("p", "how-promise", HOW_PROMISE)), h("p", "how-down", "↓")), ...steps);
-}
 /** Each piece comes up as it enters the screen. */
 function reveal(selector) {
   watcher = new IntersectionObserver((entries) => {
