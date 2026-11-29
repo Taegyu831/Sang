@@ -20,7 +20,8 @@ export const FACETS = {
   "eyeGap.high": { traits: ["넓은 마음", "사람을 받아 주는 너그러움", "느긋함"], work: ["복이 많은 재물운"], caution: ["돈을 헤프게 쓰는 버릇"] },
   "eyeGap.low": { traits: ["예민한 감정", "집중력", "섬세함", "눈앞의 일을 먼저 챙기는 성향"], caution: ["부부 사이의 다툼"] },
   "eyeSize.high": { traits: ["풍부한 감수성", "솔직한 표현", "사교성"], caution: ["빨리 내는 싫증", "유혹에 약한 면"] },
-  "eyeSize.low": { traits: ["이성적인 판단", "신중함", "끈기", "대기만성의 기질"], people: ["적게 사귀고 깊이 사귀는 관계"] },
+  // work: parts.json eyeSize low ("건실하고 대기만성형이며 주로 자수성가합니다", n=1), wording chosen by the team 2026-11-29.
+  "eyeSize.low": { traits: ["이성적인 판단", "신중함", "끈기", "대기만성의 기질"], work: ["차곡차곡 스스로 일구는 성공"], people: ["적게 사귀고 깊이 사귀는 관계"] },
   "eyeOpen.high": { traits: ["명랑함", "예리한 감각", "따뜻함"], caution: ["분위기에 약한 면"] },
   "eyeOpen.low": { traits: ["진중함", "강한 책임감", "통찰력"], people: ["좁고 깊은 인간관계"] },
   "eyeTilt.high": { traits: ["강한 자존심", "의지", "승부욕", "실행력"], caution: ["남과 부딪히기 쉬운 성격"] },
