@@ -131,7 +131,7 @@ export const FRAMES = {
     (a, b) => `${josa(a, "과", "와")} ${josa(b, "을", "를")} 함께 기대해 볼 수 있어요.`,
     (a, b) => `${a}도, ${b}도 따라올 수 있어요.`,
   ],
-  // what a part says about people is also mostly a thing that may come ("많은 인기"), like work above
+  // what a part says about people is also mostly a thing that may come ("사람을 끄는 매력"), like work above
   loveOne: [
     (a) => `${josa(a, "이", "가")} 보일 수 있어요.`,
     (a) => `${josa(a, "이", "가")} 따라올 수 있어요.`,
