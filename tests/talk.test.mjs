@@ -100,7 +100,7 @@ test("people readings are not told as a manner, and the work opening does not re
   values.mouthLift = CALIBRATION.mouthLift.center + 2.2 * CALIBRATION.mouthLift.scale;
   for (let i = 0; i < 40; i++) {
     const love = answer(readingFor(values, 20, content), "love", "가").lines.join(" ");
-    assert.ok(!love.includes("많은 인기⟧ 같은 면") && !love.includes("많은 인기⟧이 있는 편"), love);
+    assert.ok(!love.includes("사람을 끄는 매력⟧ 같은 면") && !love.includes("사람을 끄는 매력⟧이 있는 편"), love);
     assert.ok(!answer(readingFor(values, 20, content), "work", "가").lines[0].includes("일에서는"));
   }
 });
