@@ -15,7 +15,7 @@ export const CLOSING_QUOTE = {
 // the same as the written notes above when either one is changed.
 // The first line is said while the saying appears; the others are also written under it, one by one.
 export const CLOSING_SPOKEN = [
-  `마지막으로 아끼는 글귀 하나 드릴게요.`,
+  `마지막으로 해드리고 싶은 말이 하나 있어요.`,
   `${CLOSING_QUOTE.source}에 나오는 말이에요.`,
   "동양철학에서 좋은 운은 단순한 재수가 아니에요.",
   "좋은 기운이 왔을 때 내 것으로 만들 만큼\n⟦준비되어 있다⟧는 뜻이죠.", // \n: where the last page breaks the line

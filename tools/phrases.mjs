@@ -15,7 +15,7 @@ const words = (...fields) => [...new Set(Object.entries(FACETS).flatMap(([key, f
 const every = (frames, list, ...more) => list.flatMap((w) => frames.map((f) => say(f, w, ...more)));
 
 section("인연: 편한 상대", Object.values(BOND).flatMap(([easy]) => FRAMES.bondFit.map((f) => say(f, "(성격 말)", "○○", easy))));
-section("인연: 힘든 순간과 대처", Object.values(BOND).flatMap(([, rough, kind]) => FRAMES.bondRough.map((f, i) => `${say(f, rough)} ${say(FRAMES.bondAdvice[i], INSTEAD[kind])}`)));
+section("인연: 힘든 순간과 대처", Object.values(BOND).flatMap(([, rough, kind]) => FRAMES.bondRough.map((f, i) => `${say(f, "(부위)", rough)} ${say(FRAMES.bondAdvice[i], INSTEAD[kind])}`)));
 section("성격 말: 첫 문장 아래", every(FRAMES.too, words("traits")));
 section("성격 말: 한 가지씩", every(FRAMES.one, words("traits")));
 section("조언: 강점", every(FRAMES.strength, words("traits").filter((w) => !["여린 마음", "예민한 감정"].includes(w))));

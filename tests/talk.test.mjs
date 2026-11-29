@@ -86,6 +86,7 @@ test("every part that can be named has a partner, and the card names the one tha
   const [easy, , , face, trait] = BOND["mouthLift.low"];
   assert.equal(fit, `${easy} 사람 · ${FACES[face].ko}`);
   assert.deepEqual(partnerFaceOf(reading), { key: face, name: FACES[face].ko, trait });
+  assert.ok(reading.said.some(({ name }) => said.includes(`⟦${name.replace(/^(?:살짝|꽤) /, "")}⟧`) && /보면, ⟦/.test(said)), said); // the hard moment names its part
   // every partner's face is one the picture knows, and its word is one the readings give that part
   for (const [key, [, , , part, word]] of Object.entries(BOND)) assert.ok(FACES[part] && [...(FACETS[part].traits ?? []), ...(FACETS[part].people ?? [])].includes(word), `${key} ${part} ${word}`);
   assert.ok(said.includes(`⟦${BOND["mouthLift.low"][0]}⟧`) && said.includes(`⟦${BOND["mouthLift.low"][1]}⟧`), said);

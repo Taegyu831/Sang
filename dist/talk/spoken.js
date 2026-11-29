@@ -228,7 +228,11 @@ export const FRAMES = {
     (word, who, x) => `${josa(word, "이", "가")} 돋보이는 ${who}님은 ${x} 사람을 만나면 편할 수 있어요.`,
     (word, who, x) => `${josa(word, "이", "가")} 돋보이는 ${who}님 곁에는 ${x} 사람이 잘 어울릴 수 있어요.`,
   ],
-  bondRough: [(x) => `반대로 ${x}는 힘들어질 수 있어요.`, (x) => `다만 ${x}는 마음이 지칠 수 있어요.`],
+  // the hard moment comes from the second standing-out part, so that part is named first
+  bondRough: [
+    (part, x) => `그런데 ${josa(part, "을", "를")} 보면, ${x}는 힘들어질 수 있어요.`,
+    (part, x) => `다만 ${josa(part, "을", "를")} 보면, ${x}는 마음이 지칠 수 있어요.`,
+  ],
   bondAdvice: [(how) => `그러니 그럴 땐 ${how} 좋을 수 있어요.`, (how) => `그래서 그럴 땐 ${how} 도움이 될 수 있어요.`],
   fit: [
     (who, x) => `${who}님은 ${x} 사람과 잘 맞는 분으로 보여요.`,
@@ -274,11 +278,12 @@ function toldOf(reading, topic, used) {
 /** Whom this face would be easy with (from the first of the two parts) and what would be hard (from
  *  the second, or the same one when there is only one). Null when no part stands out. */
 function bondFor(reading) {
-  const found = reading.said.map(({ name, word }) => ({ word, entry: bondOf(reading.reasons.find((r) => r.name === name)?.key ?? "") })).filter((f) => f.entry);
+  const found = reading.said.map(({ name, word }) => ({ name, word, entry: bondOf(reading.reasons.find((r) => r.name === name)?.key ?? "") })).filter((f) => f.entry);
   if (!found.length) return null;
   const [[easy], [, rough, kind]] = [found[0].entry, found.at(-1).entry];
+  const roughPart = found.at(-1).name.replace(/^(?:살짝|꽤) /, "");
   const [, , , face, trait] = found[0].entry;
-  return { word: found[0].word, easy, rough, instead: INSTEAD[kind], face, trait };
+  return { word: found[0].word, easy, rough, roughPart, instead: INSTEAD[kind], face, trait };
 }
 /** "... 사람": the partner as the card and the picture name them. */
 export const fitOf = (reading) => `${bondFor(reading)?.easy ?? reading.say.fit.desc} 사람`;
@@ -367,9 +372,9 @@ export function answer(reading, topic, who, random = Math.random) {
     if (!any) lines.push(frame("evenTime"));
     lines.push(frame("build"));
   } else if (bondFor(reading)) {
-    const { word, easy, rough, instead } = bondFor(reading);
+    const { word, easy, rough, roughPart, instead } = bondFor(reading);
     lines.push(frame("bondFit", mark(word), who, mark(easy)));
-    lines.push(frame("bondRough", mark(rough)));
+    lines.push(frame("bondRough", mark(roughPart), mark(rough)));
     lines.push(frame("bondAdvice", instead));
   } else {
     // a face with nothing standing out: the kind of person
