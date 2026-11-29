@@ -197,10 +197,11 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .booth { position: absolute; z-index: 9; left: 114rem; top: 2.4rem; width: 60rem; height: 103rem; display: none; flex-direction: column; align-items: center; gap: 0.9rem; padding: 2.6rem; border-radius: 4rem; background: var(--ink); color: var(--rim); border: 0.9rem solid var(--rim); box-shadow: 0 2rem 5rem rgba(31, 59, 48, 0.35); text-align: center; }
 [data-scene="photo"] .booth, [data-scene="printing"] .booth { display: flex; animation: arrive 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
 [data-scene="photo"] .book, [data-scene="printing"] .book { display: none; }
-.booth img { width: 50rem; height: 75rem; object-fit: cover; border-radius: 2rem; background: var(--rim); animation: develop 1.6s ease-out backwards; }
+.booth img { width: 47rem; height: 70.5rem; object-fit: cover; border-radius: 2rem; background: var(--rim); animation: develop 1.6s ease-out backwards; }
 @keyframes develop { from { filter: brightness(2.2) saturate(0); opacity: 0.3; } }
 .booth h2 { font-size: 3.4rem; font-weight: 900; margin-top: 0.8rem; }
 .booth .fit { padding: 0.5rem 1.8rem; border-radius: 99rem; background: var(--lime); color: var(--ink); font-size: 2rem; font-weight: 800; }
+.booth .why { font-size: 2.3rem; font-weight: 800; color: var(--lime); }
 .booth .tip { font-size: 1.7rem; opacity: 0.75; }
 .booth .again { margin-top: auto; background: var(--lime); color: var(--ink); }
 .print { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 4rem; font-size: 3.6rem; font-weight: 900; }

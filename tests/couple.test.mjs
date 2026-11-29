@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import handler, { cleanRequest } from "../api/couple.mjs";
-import { couplePrompt, coupleEndpoint, VARIETY } from "../dist/talk/couple.js";
+import { couplePrompt, coupleEndpoint, VARIETY, FACES } from "../dist/talk/couple.js";
 
 const jpeg = `data:image/jpeg;base64,${Buffer.concat([Buffer.from([0xff, 0xd8]), Buffer.alloc(2000)]).toString("base64")}`;
 const spec = { partner: "male", age: 20, pole: "feel-" };
@@ -33,6 +33,15 @@ test("the partner's looks change from picture to picture", () => {
     assert.ok(last.includes(VARIETY.hair[partner].at(-1)));
     assert.doesNotMatch(first + last, /undefined/);
   }
+});
+
+test("a face from the reading is drawn instead of a random impression", () => {
+  const text = couplePrompt({ ...spec, face: "eyeTilt.low" }, () => 0);
+  assert.ok(text.includes(FACES["eyeTilt.low"].en));
+  assert.ok(VARIETY.look.every((look) => !text.includes(look)));
+  assert.equal(cleanRequest({ photos: [jpeg], spec: { ...spec, face: "eyeTilt.low" } }).spec.face, "eyeTilt.low");
+  assert.equal(cleanRequest({ photos: [jpeg], spec }).spec.face, null); // a page from before
+  for (const face of ["draw anything", "toString"]) assert.equal(cleanRequest({ photos: [jpeg], spec: { ...spec, face } }), null);
 });
 
 test("only a JPEG and a known spec are accepted", () => {

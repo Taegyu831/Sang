@@ -9,6 +9,7 @@ import { extrasOf } from "../extras.js";
 import { facetsOf, entryKey, VARIANTS, opposed } from "../facets.js";
 import { leadOf } from "./lead.js";
 import { bondOf, INSTEAD } from "./bond.js";
+import { FACES } from "./couple.js";
 
 // ARTIFICIAL: names for a visitor who would rather not type one (the team's earlier nickname list).
 export const NICKNAMES = ["새벽빛 고래", "다정한 은하", "느긋한 민들레", "반짝이는 조약돌", "수줍은 파도", "용감한 책갈피", "포근한 눈송이", "고요한 등대", "산뜻한 자두", "꿈꾸는 우체통", "말간 초승달", "씩씩한 도토리", "설레는 오솔길", "따스한 모닥불", "총총한 별사탕", "나른한 구름", "단단한 솔방울", "해맑은 물수제비"];
@@ -272,10 +273,17 @@ function bondFor(reading) {
   const found = reading.said.map(({ name, word }) => ({ word, entry: bondOf(reading.reasons.find((r) => r.name === name)?.key ?? "") })).filter((f) => f.entry);
   if (!found.length) return null;
   const [[easy], [, rough, kind]] = [found[0].entry, found.at(-1).entry];
-  return { word: found[0].word, easy, rough, instead: INSTEAD[kind] };
+  const [, , , face, trait] = found[0].entry;
+  return { word: found[0].word, easy, rough, instead: INSTEAD[kind], face, trait };
 }
 /** "... 사람": the partner as the card and the picture name them. */
 export const fitOf = (reading) => `${bondFor(reading)?.easy ?? reading.say.fit.desc} 사람`;
+
+/** The feature the partner's picture shows and the word read from it, or null (nothing stands out). */
+export const partnerFaceOf = (reading) => {
+  const bond = bondFor(reading);
+  return bond ? { key: bond.face, name: FACES[bond.face].ko, trait: bond.trait } : null;
+};
 
 /** The one thing to watch that the first subject ends on. */
 const cautionOf = (reading, used = new Set()) => pick(reading.reasons, ["caution"], 1, used)[0] ?? null;
@@ -385,7 +393,7 @@ export function profileOf(reading) {
     ["일할 때", heard("work")],
     ["사랑할 때", heard("love")],
     ["흐름", soften(say.stage)],
-    ["잘 맞는 사람", fitOf(reading)],
+    ["잘 맞는 사람", [fitOf(reading), partnerFaceOf(reading)?.name].filter(Boolean).join(" · ")],
     ["살펴볼 점", cautionOf(reading)?.items[0]],
   ].filter(([, text]) => text);
   return { headline: reading.headline, traits, rows };

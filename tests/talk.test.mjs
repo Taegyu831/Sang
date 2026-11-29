@@ -1,11 +1,12 @@
 import { BOND, INSTEAD, bondOf } from "../dist/talk/bond.js";
+import { FACES } from "../dist/talk/couple.js";
 import { FACETS, VARIANTS, OPPOSITES } from "../dist/facets.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CALIBRATION } from "../dist/calibration.js";
 import { sayingsOf, POLE_IDS } from "../dist/story.js";
-import { TOPICS, answer, readingFor, soften, josa, FRAMES, profileOf } from "../dist/talk/spoken.js";
+import { TOPICS, answer, readingFor, soften, josa, FRAMES, profileOf, partnerFaceOf } from "../dist/talk/spoken.js";
 
 const content = JSON.parse(readFileSync(new URL("../dist/parts.json", import.meta.url)));
 
@@ -82,7 +83,11 @@ test("every part that can be named has a partner, and the card names the one tha
   const reading = readingFor(values, 20, content);
   const said = answer(reading, "bond", "가").lines.join(" ");
   const fit = Object.fromEntries(profileOf(reading).rows)["잘 맞는 사람"];
-  assert.equal(fit, `${BOND["mouthLift.low"][0]} 사람`);
+  const [easy, , , face, trait] = BOND["mouthLift.low"];
+  assert.equal(fit, `${easy} 사람 · ${FACES[face].ko}`);
+  assert.deepEqual(partnerFaceOf(reading), { key: face, name: FACES[face].ko, trait });
+  // every partner's face is one the picture knows, and its word is one the readings give that part
+  for (const [key, [, , , part, word]] of Object.entries(BOND)) assert.ok(FACES[part] && [...(FACETS[part].traits ?? []), ...(FACETS[part].people ?? [])].includes(word), `${key} ${part} ${word}`);
   assert.ok(said.includes(`⟦${BOND["mouthLift.low"][0]}⟧`) && said.includes(`⟦${BOND["mouthLift.low"][1]}⟧`), said);
 });
 

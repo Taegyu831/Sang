@@ -15,7 +15,7 @@ import { coupleEndpoint, requestCouple } from "./couple.js";
 import { createCharacter } from "./character.js";
 import { createHow } from "./how-view.js";
 import { captureFace, stopCamera, prepare as prepareModel, createCue, ASKS, TROUBLE } from "./capture-room.js";
-import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf } from "./spoken.js";
+import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf, partnerFaceOf } from "./spoken.js";
 import { ROOM } from "./room.js";
 
 // ARTIFICIAL: timings (ms).
@@ -355,7 +355,7 @@ function present() {
 /** Asks for the picture and keeps track of it. */
 function order(partner) {
   const job = { done: false, image: null, stop: new AbortController() };
-  const wanted = { photos: [visitor.face.src, ...(visitor.face.sides ?? [])], partner, age: visitor.age, pole: visitor.reading.say.fit.to ?? null };
+  const wanted = { photos: [visitor.face.src, ...(visitor.face.sides ?? [])], partner, age: visitor.age, pole: visitor.reading.say.fit.to ?? null, face: partnerFaceOf(visitor.reading)?.key ?? null };
   requestCouple(COUPLE_ENDPOINT, wanted, { signal: job.stop.signal })
     .then((image) => { job.image = image; }, (error) => console.warn("no couple picture", error))
     .finally(() => { job.done = true; });
@@ -529,7 +529,8 @@ async function booth(ctx, image) {
   picture.src = image; picture.alt = "AI가 만든 커플 사진";
   let done = false;
   ui.card.className = "booth";
-  ui.card.replaceChildren(picture, h("h2", "", `${visitor.name}님과 잘 맞는 인연`), h("p", "fit", fitOf(visitor.reading)),
+  const face = partnerFaceOf(visitor.reading); // why this face: the feature, the word read from it, the partner
+  ui.card.replaceChildren(picture, h("h2", "", `${visitor.name}님과 잘 맞는 인연`), ...(face ? [h("p", "why", `${face.name} → ${face.trait}`)] : []), h("p", "fit", face ? `→ ${fitOf(visitor.reading)}` : fitOf(visitor.reading)),
     h("p", "tip", "AI가 만든 가상의 사진이에요 · 휴대폰으로 찍어 가세요"), button("again", () => { done = true; }, "다 찍었어요"));
   const began = performance.now();
   // keys count only after a moment, so that presses meant for the reading do not close the picture

@@ -1,8 +1,8 @@
 // Vercel function: the couple picture at the end (dist/talk/couple.js). The page sends the visitor's
-// photos (one to three, only after the visitor chose to) and {partner, age, pole}; the prompt is built
+// photos (one to three, only after the visitor chose to) and {partner, age, pole, face}; the prompt is built
 // here, so the address cannot be used with another prompt. The photos are passed on to OpenAI and not stored or
 // logged here. OPENAI_API_KEY is set in the Vercel project, never in the repo.
-import { couplePrompt, PARTNERS, AGES, MAX_PHOTOS } from "../dist/talk/couple.js";
+import { couplePrompt, PARTNERS, AGES, MAX_PHOTOS, FACES } from "../dist/talk/couple.js";
 
 const ALLOWED_ORIGINS = ["https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
 const MODELS = (process.env.IMAGE_MODEL || "gpt-image-2,gpt-image-1.5,gpt-image-1").split(",").filter(Boolean);
@@ -41,7 +41,9 @@ export function cleanRequest(body) {
   if (images.includes(null)) return null;
   const pole = spec.pole ?? null;
   if (!PARTNERS.includes(spec.partner) || !AGES.includes(Number(spec.age)) || (pole !== null && !POLES.includes(pole))) return null;
-  return { images, spec: { partner: spec.partner, age: Number(spec.age), pole } };
+  const face = spec.face ?? null;
+  if (face !== null && !Object.hasOwn(FACES, face)) return null;
+  return { images, spec: { partner: spec.partner, age: Number(spec.age), pole, face } };
 }
 
 export default async function handler(req, res) {
@@ -59,7 +61,7 @@ export default async function handler(req, res) {
     // sizes and field names only, never the content
     const sent = [req.body?.photos ?? req.body?.photo].flat().map((p) => (typeof p === "string" ? `${p.slice(0, 23)} ${p.length}` : typeof p));
     console.warn(`refused: fields ${Object.keys(req.body ?? {})} photos ${JSON.stringify(sent)} spec ${JSON.stringify(req.body?.spec)}`.slice(0, 600));
-    return res.status(400).json({ error: "send {photos: [jpeg data URL, ...], spec: {partner, age, pole}}" });
+    return res.status(400).json({ error: "send {photos: [jpeg data URL, ...], spec: {partner, age, pole, face}}" });
   }
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (tooMany(ip)) return res.status(429).json({ error: "too many requests" });

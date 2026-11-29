@@ -44,17 +44,35 @@ export const VARIETY = {
   backdrop: ["a plain white backdrop", "a pale pink backdrop", "a sky blue backdrop", "a warm beige backdrop", "a soft grey backdrop", "a pale yellow curtain backdrop"],
   pose: ["both making a V sign", "making a heart shape together with one hand each", "each making a small finger heart", "cupping their own chins with their hands like a flower", "leaning their heads together", "laughing and looking at the camera with a thumbs up", "one resting a hand lightly on the other's shoulder"],
 };
+// The one feature of the partner's face that follows the reading (bond.js says which): the name
+// shown beside the picture, and the words for the image model. ARTIFICIAL: the English wording.
+export const FACES = {
+  "eyeTilt.low": { ko: "처진 눈꼬리", en: "eyes whose outer corners clearly turn downward" },
+  "eyeGap.high": { ko: "넓은 눈 사이", en: "noticeably widely spaced eyes" },
+  "eyeSize.high": { ko: "큰 눈", en: "noticeably large eyes" },
+  "eyeOpen.high": { ko: "동그란 눈", en: "round, wide open eyes" },
+  "eyeOpen.low": { ko: "가늘고 긴 눈", en: "long, narrow eyes" },
+  "chin.high": { ko: "둥근 턱끝", en: "a clearly rounded, broad chin" },
+  "chin.low": { ko: "뾰족한 턱끝", en: "a clearly pointed chin" },
+  "jaw.high": { ko: "각진 턱", en: "a clearly wide, angular jaw" },
+  "mouthLift.high": { ko: "올라간 입꼬리", en: "mouth corners that clearly turn upward" },
+  "mouthFace.high": { ko: "큰 입", en: "a noticeably wide mouth" },
+  "lipFull.high": { ko: "도톰한 입술", en: "noticeably full lips" },
+};
 const draw = (list, random) => list[Math.min(list.length - 1, Math.floor(random() * list.length))];
 
-/** The prompt. `pole` is the kind of person who fits (story.js sayingsOf().fit.to), or null.
+/** The prompt. `face` is the feature that follows the reading (a key of FACES), or null: then the
+ *  whole impression is drawn at random. `pole` colours the expression only when there is no face.
  *  ARTIFICIAL: light, framing and everything in VARIETY. */
-export function couplePrompt({ partner, age = 20, pole = null, shots = 1 }, random = Math.random) {
+export function couplePrompt({ partner, age = 20, pole = null, face = null, shots = 1 }, random = Math.random) {
   const decade = AGES.includes(age) ? age : 20;
   const gender = partner === "male" ? "male" : "female";
   const person = gender === "male" ? "man" : "woman";
   const own = (name) => draw(VARIETY[name], random);
   const mine = (name) => draw(VARIETY[name][gender], random);
-  const looks = [`${mine("hair")} with ${mine("bangs")}`, own("color"), own("look"), own("skin")];
+  const feature = FACES[face]?.en;
+  const looks = [`${mine("hair")} with ${mine("bangs")}`, own("color"), feature ? `${feature} (this feature must be easy to see)` : own("look"), own("skin")];
+  const presence = feature ? "a warm, kind, relaxed expression with eyes open" : MOOD[pole] ?? "a balanced, pleasant, warm expression";
   return [
     "Make one natural, candid photograph taken in a Korean self photo booth, showing two adults who are a couple.",
     shots > 1
@@ -62,7 +80,7 @@ export function couplePrompt({ partner, age = 20, pole = null, shots = 1 }, rand
       : "The first person is the person in the input photo.",
     "Keep their face, facial features, face shape, hairstyle, glasses and skin tone faithful and clearly recognisable. Do not beautify them or change who they are.",
     "Everything described for the second person belongs to the second person only. Never give the first person glasses, bangs, a hair colour or anything else that is not in the input photo.",
-    `The second person is an invented, fictional Korean ${person} in their ${decade}s, not a real individual and not a celebrity, an ordinary-looking person with their own distinct face, whose face and hair are clearly different from the first person's. Looks: ${looks.join("; ")}. The second person never wears glasses or any eyewear. Wearing ${own("clothes")}. Presence: ${MOOD[pole] ?? "a balanced, pleasant, warm expression"}.`,
+    `The second person is an invented, fictional Korean ${person} in their ${decade}s, not a real individual and not a celebrity, an ordinary-looking person with their own distinct face, whose face and hair are clearly different from the first person's. Looks: ${looks.join("; ")}. The second person never wears glasses or any eyewear. Wearing ${own("clothes")}. Presence: ${presence}.`,
     `They sit close side by side facing the camera with relaxed happy smiles, ${own("pose")}.`,
     `Soft even flash light, ${own("backdrop")}, framed from the chest up, vertical picture, realistic skin texture, modest everyday clothes.`,
     "Wholesome and non-sexual. No text, no logo, no frame, no watermark.",
@@ -70,7 +88,7 @@ export function couplePrompt({ partner, age = 20, pole = null, shots = 1 }, rand
 }
 
 /** Resolves to the picture as a data URL, or throws. */
-export async function requestCouple(endpoint, { photos, partner, age, pole }, { signal, timeoutMs = 180000 } = {}) {
+export async function requestCouple(endpoint, { photos, partner, age, pole, face }, { signal, timeoutMs = 180000 } = {}) {
   const timer = new AbortController();
   const stop = () => timer.abort();
   const id = setTimeout(stop, timeoutMs);
@@ -79,7 +97,7 @@ export async function requestCouple(endpoint, { photos, partner, age, pole }, { 
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ photos, spec: { partner, age, pole } }),
+      body: JSON.stringify({ photos, spec: { partner, age, pole, face } }),
       signal: timer.signal,
     });
     if (!response.ok) throw new Error(`couple relay answered ${response.status}`);
