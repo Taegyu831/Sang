@@ -1,3 +1,4 @@
+import { FACETS, VARIANTS } from "../dist/facets.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -42,7 +43,7 @@ test("only the wording changes: the kept words are the same whichever wording is
     const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     const values = Object.fromEntries(Object.entries(CALIBRATION).map(([k, c]) => [k, c.center + (random() - 0.5) * 6 * c.scale]));
     for (const t of TOPICS) {
-      const marks = (pick) => { const { lines, memo } = answer(readingFor(values, 20, content), t.id, "가", pick); return JSON.stringify([memo, lines.join(" ").match(/⟦[^⟧]+⟧/g), lines.length]); };
+      const marks = (pick) => { const { lines, memo } = answer(readingFor(values, 20, content, () => 0), t.id, "가", pick); return JSON.stringify([memo, lines.join(" ").match(/⟦[^⟧]+⟧/g), lines.length]); };
       const first = marks(() => 0);
       assert.equal(marks(() => 0.999999), first);
       assert.equal(marks(random), first);
@@ -102,4 +103,22 @@ test("people readings are not told as a manner, and the work opening does not re
     assert.ok(!love.includes("많은 인기⟧ 같은 면") && !love.includes("많은 인기⟧이 있는 편"), love);
     assert.ok(!answer(readingFor(values, 20, content), "work", "가").lines[0].includes("일에서는"));
   }
+});
+
+test("every wording of a work reading can be drawn, and a visit keeps the one it drew", () => {
+  for (const [key, fields] of Object.entries(VARIANTS)) {
+    for (const [field, words] of Object.entries(fields)) assert.equal(FACETS[key][field][0], words[0], key);
+  }
+  const values = Object.fromEntries(Object.entries(CALIBRATION).map(([k, c]) => [k, c.center]));
+  values.mouthFace = CALIBRATION.mouthFace.center - 2.5 * CALIBRATION.mouthFace.scale;
+  const heard = new Set();
+  for (const r of [0, 0.5, 0.99]) {
+    const reading = readingFor(values, 20, content, () => r);
+    const say = () => VARIANTS["mouthFace.low"].work.filter((w) => answer(reading, "work", "가").lines.join(" ").includes(w));
+    const first = say();
+    assert.equal(first.length, 1);
+    assert.deepEqual(say(), first);
+    heard.add(first[0]);
+  }
+  assert.equal(heard.size, 3);
 });

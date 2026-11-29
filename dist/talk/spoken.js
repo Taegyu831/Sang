@@ -6,7 +6,7 @@
 import { readParts, classifyFaceShape } from "../parts.js";
 import { composeStory, sayingsOf } from "../story.js";
 import { extrasOf } from "../extras.js";
-import { facetsOf } from "../facets.js";
+import { facetsOf, entryKey, VARIANTS } from "../facets.js";
 import { leadOf } from "./lead.js";
 
 // ARTIFICIAL: names for a visitor who would rather not type one (the team's earlier nickname list).
@@ -30,13 +30,22 @@ const mark = (text) => `⟦${text}⟧`;
 const ENDINGS = [[/쪽입니다\./g, "쪽으로 보여요."], [/편입니다\./g, "편으로 보여요."], [/됩니다\./g, "돼요."], [/쉽습니다\./g, "쉬워요."], [/닫힙니다\./g, "닫혀요."], [/길어집니다\./g, "길어져요."], [/또렷해집니다\./g, "또렷해져요."]];
 export const soften = (text) => ENDINGS.reduce((t, [from, to]) => t.replace(from, to), text);
 
+/** The part's readings with one wording drawn for the ones that have several (kept for the whole visit). */
+function worded(part, random) {
+  const facets = facetsOf(part);
+  const several = facets && VARIANTS[entryKey(part)];
+  if (!several) return facets;
+  const drawn = Object.entries(several).map(([field, words]) => [field, [words[Math.floor(random() * words.length)]]]);
+  return { ...facets, ...Object.fromEntries(drawn) };
+}
+
 /** Everything needed to answer any question about one face. */
-export function readingFor(values, age, content) {
+export function readingFor(values, age, content, random = Math.random) {
   const parts = readParts(values, content);
   const extras = extrasOf(values, parts.all, age);
   const story = composeStory(parts.all, classifyFaceShape(values), extras, { alone: true });
   // The standing-out parts first; only parts that lean one way have readings of their own.
-  const told = (p) => ({ name: p.name, part: p.part, facets: facetsOf(p) });
+  const told = (p) => ({ name: p.name, part: p.part, facets: worded(p, random) });
   const read = [...parts.top, ...parts.rest].filter((p) => p.dir !== "middle").map(told).filter((p) => p.facets);
   const say = sayingsOf(story.poles);
   // who this is comes from the two parts that stand out (lead.js); work, love, time and the match
