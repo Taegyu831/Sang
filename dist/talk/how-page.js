@@ -33,7 +33,7 @@ export function howSections(start) {
     // the large pale number behind a step; the side notes have none
     const ghost = s.aside ? [] : [h("span", "how-ghost", String(no))];
     ghost[0]?.setAttribute("aria-hidden", "true");
-    return scrubbed(`how-step${i % 2 ? " flip" : ""}${s.aside ? " note" : ""}`, ...ghost, art, words);
+    return scrubbed(`how-step${i % 2 ? " flip" : ""}${s.aside ? " note" : ""}${s.wide ? " wide" : ""}`, ...ghost, art, words);
   });
   return [opening, ...steps];
 }

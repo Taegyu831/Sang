@@ -86,10 +86,11 @@ export const STEPS = [
   },
   {
     title: "고개가 조금 틀어져도 괜찮아요",
+    wide: true, // a wider box for the words, so the title stays on one line
     lines: [
       "사진 한 장만 보지 않고, ⟦세 방향에서 여러 번⟧ 재요.",
       "카메라 화면은 평면이라 고개가 틀어지면 길이가 달라 보여요. 그래서 ⟦틀어진 정도를 계산해 정면에서 본 값으로 고치고⟧, 정면, 왼쪽, 오른쪽의 값을 평균 내요.",
-      "* 너무 돌렸거나, 웃거나, 눈을 감은 순간은 빼요. 돌리지 않으면 정면 장면만 써요. 고친 값에도 오차는 남아요.",
+      "* 너무 돌렸거나, 웃거나, 눈을 감은 순간은 빼요.\n돌리지 않으면 정면 장면만 써요. 고친 값에도 오차는 남아요.",
     ],
     // three views, each set straight, flow into one value
     art: () => svg(`${["왼쪽", "정면", "오른쪽"].map((name, i) => pop(i, `${face(80 + i * 120, 82, 0.68, { turn: (i - 1) * 0.75 })}${text(80 + i * 120, 162, name, { size: 16 })}`)).join("")}
