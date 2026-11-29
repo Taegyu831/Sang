@@ -7,6 +7,7 @@ import { readParts, classifyFaceShape } from "../parts.js";
 import { composeStory, sayingsOf } from "../story.js";
 import { extrasOf } from "../extras.js";
 import { facetsOf } from "../facets.js";
+import { leadOf } from "./lead.js";
 
 // ARTIFICIAL: names for a visitor who would rather not type one (the team's earlier nickname list).
 export const NICKNAMES = ["새벽빛 고래", "다정한 은하", "느긋한 민들레", "반짝이는 조약돌", "수줍은 파도", "용감한 책갈피", "포근한 눈송이", "고요한 등대", "산뜻한 자두", "꿈꾸는 우체통", "말간 초승달", "씩씩한 도토리", "설레는 오솔길", "따스한 모닥불", "총총한 별사탕", "나른한 구름", "단단한 솔방울", "해맑은 물수제비"];
@@ -35,8 +36,17 @@ export function readingFor(values, age, content) {
   const extras = extrasOf(values, parts.all, age);
   const story = composeStory(parts.all, classifyFaceShape(values), extras, { alone: true });
   // The standing-out parts first; only parts that lean one way have readings of their own.
-  const read = [...parts.top, ...parts.rest].filter((p) => p.dir !== "middle").map((p) => ({ name: p.name, part: p.part, facets: facetsOf(p) })).filter((p) => p.facets);
-  return { read, say: sayingsOf(story.poles), poles: story.poles, headline: story.headline };
+  const told = (p) => ({ name: p.name, part: p.part, facets: facetsOf(p) });
+  const read = [...parts.top, ...parts.rest].filter((p) => p.dir !== "middle").map(told).filter((p) => p.facets);
+  const say = sayingsOf(story.poles);
+  // who this is comes from the two parts that stand out (lead.js); work, love, time and the match
+  // still come from the kind of person. A face with nothing standing out keeps the kind's words.
+  const lead = leadOf(parts.all, content.cards.map((c) => c.id));
+  const who = lead?.phrase ?? say.adn;
+  // The same parts are explained first, so that the reasons follow from the sentence.
+  const named = new Set(lead?.parts.map((p) => p.name));
+  const reasons = [...read.filter((p) => named.has(p.name)), ...read.filter((p) => !named.has(p.name))];
+  return { read, reasons, who, say, poles: story.poles, headline: `${who} 사람` };
 }
 
 /** Parts that have something for these fields, with what they say there. */
@@ -200,8 +210,8 @@ export function answer(reading, topic, who, random = Math.random) {
     return plus.length + (low ? 1 : 0);
   };
   if (topic === "self") {
-    lines.push(frame("self", who, mark(say.adn)));
-    body(["traits"]);
+    lines.push(frame("self", who, mark(reading.who)));
+    body(["traits"], null, reading.reasons);
     lines.push(caution());
   } else if (topic === "work") {
     lines.push(frame("work", who, soften(say.work)));
@@ -231,15 +241,16 @@ export function answer(reading, topic, who, random = Math.random) {
     lines.push(frame("start"));
   }
   const memo = topic === "bond" ? [`찰떡: ${say.fit.desc} 사람`, `조심: ${say.clash.desc} 사람`] : [...lines.join(" ").matchAll(/⟦([^⟧]+)⟧/g)].map((m) => m[1]).slice(0, 4);
-  if (topic === "self") memo[0] = `${say.adn} 사람`;
+  if (topic === "self") memo[0] = reading.headline;
   return { lines, memo };
 }
 
 /** What the card says about the visitor: the same readings as the answers, gathered on one page. */
 export function profileOf(reading) {
-  const { read, say } = reading;
-  const traits = [...new Set(read.flatMap((p) => p.facets.traits ?? []))].slice(0, 5);
-  const parts = read.slice(0, 3).map((p) => p.name.replace(/^(?:살짝|꽤) /, ""));
+  // the headline's parts come first, so that the tags and the list under it bear it out
+  const { reasons, say } = reading;
+  const traits = [...new Set(reasons.flatMap((p) => p.facets.traits ?? []))].slice(0, 5);
+  const parts = reasons.slice(0, 3).map((p) => p.name.replace(/^(?:살짝|꽤) /, ""));
   const rows = [
     ["눈에 띄는 곳", parts.join(", ")],
     ["일할 때", soften(say.work)],
@@ -248,5 +259,5 @@ export function profileOf(reading) {
     ["잘 맞는 사람", `${say.fit.desc} 사람`],
     ["살펴볼 점", say.watch],
   ].filter(([, text]) => text);
-  return { headline: `${say.adn} 사람`, traits, rows };
+  return { headline: reading.headline, traits, rows };
 }

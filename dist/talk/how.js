@@ -115,13 +115,15 @@ export const STEPS = [
     art: () => svg(`${["큰 눈", "넓은 콧방울", "큰 입"].map((name, i) => `${pop(i * 2, `${box(22, 46 + i * 82, 148, 52, WHITE, 26, `stroke="${INK}" stroke-width="4"`)}${text(96, 79 + i * 82, name)}`)}${pop(i * 2 + 1, `${arrow(188, 72 + i * 82, 34)}${box(244, 46 + i * 82, 138, 52, LIME, 26)}${text(313, 79 + i * 82, ["풍부한 감수성", "재물 그릇", "행동력"][i], { size: 16 })}`)}`).join("")}`),
   },
   {
-    title: "성향으로 묶어서 말해요",
+    title: "두드러진 두 곳으로 말을 시작해요",
     lines: [
-      "부위의 풀이를 ⟦네 갈래(밀고 나감, 어울림, 감성, 꾸준함)⟧에 더해 보고, 보통보다 가장 두드러진 쪽으로 ⟦'어떤 사람'⟧인지 정해요. 일, 사랑, 시기, 인연 이야기가 여기에 맞춰져요.",
+      "'어떤 사람'인지 말하는 ⟦첫 문장⟧은, 눈에 띄면서 ⟦촬영마다 덜 흔들리는 두 부위⟧의 풀이로 만들어요. 그리고 그 두 곳부터 까닭을 설명해요.",
+      "일, 사랑, 시기, 인연 이야기는 부위의 풀이를 ⟦네 갈래(밀고 나감, 어울림, 감성, 꾸준함)⟧에 더해 보고, 가장 두드러진 쪽에 맞춰요.",
       "문장은 ⟦미리 써 둔 것⟧을 골라 이어 붙여요. 말투는 몇 가지 중에서 무작위로 골라요. 풀이를 ⟦AI가 지어내지 않아요⟧.",
     ],
-    art: () => svg(`${[["밀고 나감", 118], ["어울림", 196], ["감성", 150], ["꾸준함", 62]].map(([name, w], i) => `${text(106, 56 + i * 44, name, { anchor: "end" })}${box(122, 38 + i * 44, 240, 24, WHITE, 12)}<rect class="how-bar" style="--i:${i}" x="122" y="${38 + i * 44}" width="${w}" height="24" rx="12" fill="${i === 1 ? LIME : GREEN}"/>`).join("")}
-      ${pop(5, `<path d="M200 216 v24 m-10 -10 l10 10 l10 -10" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${box(66, 248, 268, 42, INK, 21)}${text(200, 275, "사람 사이에서 어울리는 사람", { fill: WHITE })}`)}`),
+    art: () => svg(`${[["처진 입꼬리", "강한 신념"], ["넓은 광대", "야망"]].map(([part, word], i) => `${pop(i, `${box(30 + i * 180, 28, 160, 50, WHITE, 25, `stroke="${INK}" stroke-width="4"`)}${text(110 + i * 180, 60, part)}`)}${pop(i + 2, `<path d="M${110 + i * 180} 90 v24 m-10 -10 l10 10 l10 -10" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${box(40 + i * 180, 126, 140, 46, LIME, 23)}${text(110 + i * 180, 155, word)}`)}`).join("")}
+      ${pop(4, `<path d="M200 188 v24 m-10 -10 l10 10 l10 -10" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`)}
+      ${pop(5, `${box(28, 226, 344, 56, INK, 28)}${text(200, 261, "강한 신념과 야망이 먼저 보이는 사람", { fill: WHITE })}`)}`),
   },
   {
     title: "이것만은 알아 두세요",
