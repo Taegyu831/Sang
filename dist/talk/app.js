@@ -418,7 +418,7 @@ async function read(id) {
   // only where a picture goes with this reading: it marks the one thing here that a generative AI makes
   // (the readings themselves are prewritten), so the mark names the picture
   const pictured = topic.id === "bond" && visitor.couple && !visitor.couple.shown;
-  if (pictured) ui.book.querySelector("h3").after(h("span", "ai-mark", "AI 사진"));
+  if (pictured) ui.book.querySelector("h3").append(h("span", "ai-mark", "AI 사진")); // beside the title
   master.pose("push");
   if (!(await say(ctx, `${topic.note}, ${draw(visitor.reading, "chat-good", CHAT.good)}`, { hold: 350, type: READ.type }))) return;
   const gestures = ["think", "sky", "focus", "think", "sky"];
