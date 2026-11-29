@@ -72,9 +72,9 @@ export const FRAMES = {
     (who, x) => `첫눈에 ${who}님은 ${x} 분처럼 보여요.`,
   ],
   work: [
-    (who, s) => `${who}님은 일에서는 ${s}`,
-    (who, s) => `일 쪽을 보면, ${who}님은 ${s}`,
-    (who, s) => `일하는 모습을 그려 보면, ${who}님은 ${s}`,
+    (who, s) => `돈과 일을 볼게요. ${who}님은 ${s}`,
+    (who, s) => `일 이야기를 해 볼게요. ${who}님은 ${s}`,
+    (who, s) => `이번엔 돈과 일이에요. ${who}님은 ${s}`,
     (who, s) => `먼저 일 이야기예요. ${who}님은 ${s}`,
   ],
   love: [
@@ -105,9 +105,9 @@ export const FRAMES = {
     (a) => `${josa(a, "이", "가")} 있는 편일 수 있어요.`,
   ],
   two: [
-    (a, b) => `${a} 같은 면이 있을 수 있고, ${b} 쪽으로 기우는 경향이 있을 수 있어요.`,
+    (a, b) => `${josa(a, "이", "가")} 보이고, ${b}도 함께 느껴질 수 있어요.`,
     (a, b) => `${josa(a, "과", "와")} ${josa(b, "이", "가")} 함께 보일 수 있어요.`,
-    (a, b) => `${a} 같은 면과 더불어 ${josa(b, "이", "가")} 있을 수 있어요.`,
+    (a, b) => `${josa(a, "과", "와")} 더불어 ${josa(b, "이", "가")} 있을 수 있어요.`,
     (a, b) => `${a}도, ${b}도 엿보일 수 있어요.`,
   ],
   // what a part says about work is mostly a result ("성공", "재물운"), not a temperament, so it has its
@@ -120,6 +120,16 @@ export const FRAMES = {
   workTwo: [
     (a, b) => `${josa(a, "과", "와")} ${josa(b, "이", "가")} 함께 보일 수 있어요.`,
     (a, b) => `${josa(a, "과", "와")} ${josa(b, "을", "를")} 함께 기대해 볼 수 있어요.`,
+    (a, b) => `${a}도, ${b}도 따라올 수 있어요.`,
+  ],
+  // what a part says about people is also mostly a thing that may come ("많은 인기"), like work above
+  loveOne: [
+    (a) => `${josa(a, "이", "가")} 보일 수 있어요.`,
+    (a) => `${josa(a, "이", "가")} 따라올 수 있어요.`,
+    (a) => `${josa(a, "이", "가")} 느껴질 수 있어요.`,
+  ],
+  loveTwo: [
+    (a, b) => `${josa(a, "과", "와")} ${josa(b, "이", "가")} 함께 보일 수 있어요.`,
     (a, b) => `${a}도, ${b}도 따라올 수 있어요.`,
   ],
   minus: [
@@ -236,7 +246,7 @@ export function answer(reading, topic, who, random = Math.random) {
   } else if (topic === "love") {
     lines.push(frame("love", who, soften(say.love)));
     // Without anything about people the temperament is told, from other parts than the first topic uses.
-    if (!body(["people"], ["peopleMinus"]).length) body(["traits"], null, read.length > 3 ? read.slice(2) : read);
+    if (!body(["people"], ["peopleMinus"], read, ["loveOne", "loveTwo"]).length) body(["traits"], null, read.length > 3 ? read.slice(2) : read);
     lines.push(say.watch ? frame("watch", mark(say.watch)) : frame("pace"));
   } else if (topic === "time") {
     lines.push(frame("time", who, soften(say.stage)));
