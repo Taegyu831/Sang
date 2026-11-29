@@ -244,7 +244,6 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 /* the opening: the nearer a line, the faster it leaves */
 .how-hero { --out: min(0, calc(var(--d) + 0.07)); min-height: 86vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.6rem; padding-top: 8vh; text-align: center; opacity: calc(1 + var(--out) * 1.2); }
 .how-hero h2 { font-size: 13rem; font-weight: 900; letter-spacing: -0.04em; line-height: 1.25; padding: 0 0.2em; border-radius: 0.2em; background: var(--lime); transform: translateY(calc(var(--out) * -8rem)) scale(calc(1 - var(--out) * 0.55)); }
-.how-hero .how-lead { font-size: 3.8rem; font-weight: 500; transform: translateY(calc(var(--out) * -22rem)); }
 .how-hero .how-promise { max-width: 150rem; padding: 1.8rem 4.6rem; border-radius: 99rem; background: var(--ink); color: var(--rim); font-size: 3.2rem; transform: translateY(calc(var(--out) * -32rem)); }
 .how-hero .how-promise strong { color: var(--lime); }
 .how-hero .how-down { font-size: 4.4rem; font-weight: 900; color: var(--green); animation: nudge 0.75s ease-in-out infinite alternate; transform: translateY(calc(var(--out) * -36rem)); }

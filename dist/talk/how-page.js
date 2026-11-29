@@ -7,7 +7,7 @@
 // The values glide after the scroll. How each thing looks is in the two stylesheets.
 // ARTIFICIAL: every distance and speed here and in the stylesheets.
 import { h, button } from "./kit.js";
-import { HOW_TITLE, HOW_LEAD, HOW_PROMISE, STEPS } from "./how.js";
+import { HOW_TITLE, HOW_PROMISE, STEPS } from "./how.js";
 
 /** A line from how.js: the words between ⟦ ⟧ in bold. */
 const rich = (tag, className, text) => h(tag, className, ...text.split(/⟦|⟧/).map((chunk, i) => (i % 2 ? h("strong", "", chunk) : chunk)));
@@ -17,7 +17,7 @@ const scrubbed = (className, ...children) => { const node = h("section", classNa
 
 /** The sections, top to bottom. `start` is run by the button at the end. */
 export function howSections(start) {
-  const opening = scrubbed("how-hero", h("h2", "", HOW_TITLE), rich("p", "how-lead", HOW_LEAD), rich("p", "how-promise", HOW_PROMISE), h("p", "how-down", "↓"));
+  const opening = scrubbed("how-hero", h("h2", "", HOW_TITLE), rich("p", "how-promise", HOW_PROMISE), h("p", "how-down", "↓"));
   let no = 0;
   const steps = STEPS.map((s, i) => {
     if (!s.aside) no += 1;

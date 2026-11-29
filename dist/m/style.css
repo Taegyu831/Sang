@@ -42,7 +42,6 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 [data-scrub] { --p: 0; --q: 0; --d: 0; position: relative; }
 .how-hero { min-height: 78svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 40px 20px 0; text-align: center; }
 .how-hero h2 { font-size: 34px; font-weight: 900; padding: 0 0.2em; border-radius: 0.2em; background: var(--lime); transform: translateY(calc(var(--d) * -20px)) scale(calc(1 - var(--d) * 0.4)); }
-.how-lead { font-weight: 500; transform: translateY(calc(var(--d) * -60px)); }
 .how-promise { padding: 14px 18px; border-radius: 22px; background: var(--ink); color: var(--rim); font-weight: 500; transform: translateY(calc(var(--d) * -92px)); }
 .how-promise strong { color: var(--lime); }
 .how-down { color: var(--green); font-size: 22px; font-weight: 900; animation: nudge 0.75s ease-in-out infinite alternate; }

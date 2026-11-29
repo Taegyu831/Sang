@@ -38,7 +38,6 @@ const measure = (x1, y1, x2, y2, color) => {
 };
 
 export const HOW_TITLE = "어떻게 재나요?";
-export const HOW_LEAD = "카메라에 비친 얼굴이 풀이 문장이 되기까지, ⟦일곱 걸음⟧이에요.";
 
 // Said on the first page too: whoever opens this must not take it for a chatbot's answer.
 export const HOW_PROMISE = "AI 챗봇에게 사진을 보여 주고 받은 답이 아니라, 재는 과정부터 ⟦직접 구현한 풀이⟧예요.";
