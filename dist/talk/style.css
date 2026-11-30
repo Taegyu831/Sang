@@ -350,3 +350,6 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .choices.partner h2 em { background: linear-gradient(transparent 55%, var(--lime) 55% 94%, transparent 94%); }
 .partner-sub { font-size: 2.8rem; font-weight: 600; margin-bottom: 1.4rem; }
 .partner-free { justify-self: center; margin-top: 0.6rem; padding: 1.2rem 3rem; border-radius: 99rem; background: var(--lime-soft); font-size: 2.8rem; font-weight: 900; white-space: nowrap; }
+[data-scene="read"] .book li { position: relative; }
+[data-scene="read"] .book:not(.is-read) li.now::before { content: ""; position: absolute; left: -3rem; top: 0.6rem; bottom: 0.6rem; width: 1rem; border-radius: 1rem; background: var(--green); }
+[data-scene="read"] .book { left: 101rem; padding-left: 3rem; } /* room for the bar: the page clips what hangs outside it */
