@@ -5,7 +5,7 @@ import { getPoints, computeFrontFeatures, vertical } from "../features.js";
 import { estimatePose, frontalizePoints } from "../pose.js";
 import { applyPoseResidual, POSE_RESIDUAL, RESIDUAL_VERSION } from "../residual.js";
 import { CALIBRATION } from "../calibration.js";
-import { StableCapture, PoseCompare, COMPARE_STEPS, compareDeltas, relaxer, tierOptions } from "../capture.js";
+import { StableCapture, PoseCompare, COMPARE_STEPS, compareDeltas, relaxer, tierOptions, troubleVoice } from "../capture.js";
 import { openCameraStream } from "../camera.js";
 import { h, cropFace } from "./kit.js";
 
@@ -19,6 +19,8 @@ const MIN_AT_LIMIT = 15; // ARTIFICIAL: ... if at least this many frames were us
 // ARTIFICIAL: how straight the picture shown and the baseline face have to be. The pitch follows
 // the limit in force (before, 12 degrees: a looser capture could fill its ring and never end).
 const STRAIGHT_YAW = 8; const LAST_STRAIGHT_YAW = 16;
+const DARK = 60; // ARTIFICIAL: mean brightness (0..255) under which a face not found is called dark
+const HOLD_AFTER_MS = 3000; // ARTIFICIAL: this long at the last step before "그대로 계세요"
 const SIDE_YAW = 16; // ARTIFICIAL: the head angle (degrees) preferred for the side pictures
 /** What the character says at each step: [pose, words, step number]. */
 export const ASKS = {
@@ -31,7 +33,11 @@ export const ASKS = {
 };
 // The app's capture guidance (capture.js GUIDANCE), in the character's own voice.
 export const TROUBLE = {
-  none: "어라, 얼굴이 안 보여요. 화면 가운데에 앉아 주세요.",
+  none: "얼굴을 아직 못 알아봤어요. 앞머리나 안경을 살짝 치우고 정면을 봐 주세요.",
+  dark: "얼굴이 어둡게 보여요. 밝은 쪽을 봐 주세요.",
+  "move-left": "화살표 방향으로 조금만 옮겨 주세요.",
+  "move-right": "화살표 방향으로 조금만 옮겨 주세요.",
+  hold: "좋아요, 그대로 잠깐만 계세요.",
   far: "조금만 더 가까이 와 주실래요?",
   near: "어이쿠, 가까워요. 조금만 뒤로 가 주세요.",
   "off-center": "얼굴이 화면 한가운데 오게 앉아 주세요.",
@@ -48,7 +54,7 @@ export const TROUBLE = {
 // only the camera must not miss them. The picture is mirrored, so "left" is the left of the screen.
 const CUES = { front: "정면 보기", left: "왼쪽으로 살짝", right: "오른쪽으로 살짝", done: "다시 정면으로", clench: "턱에 힘 꽉!", smile: "활짝 웃기!" };
 const TROUBLE_CUES = {
-  none: "얼굴을 보여 주세요", far: "조금 더 가까이", near: "조금만 뒤로", "off-center": "화면 가운데로",
+  none: "정면 보여 주기", dark: "밝은 쪽 보기", "move-left": "← 조금 옮기기", "move-right": "조금 옮기기 →", hold: "그대로", far: "조금 더 가까이", near: "조금만 뒤로", "off-center": "화면 가운데로",
   yaw: "조금만 돌아오기", "pitch-up": "턱 살짝 당기기", "pitch-down": "고개 살짝 들기", roll: "고개 바로 세우기",
   smile: "지금은 무표정", "mouth-open": "입 다물기", frown: "미간 힘 빼기", blink: "눈을 편하게 뜨기",
 };
@@ -120,7 +126,23 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
     canvas.getContext("2d").drawImage(video, 0, 0);
     return canvas;
   };
-  const ask = (id) => { if (asked !== id) { asked = id; on.stage(id); } };
+  let askedAt = 0;
+  const ask = (id) => { if (asked !== id) { asked = id; askedAt = performance.now(); on.stage(id); } };
+  const voice = troubleVoice();
+  const tell = (t, code) => on.trouble(voice(t, code));
+  const small = Object.assign(document.createElement("canvas"), { width: 32, height: 18 });
+  const eye = small.getContext("2d", { willReadFrequently: true });
+  let light = 255; let lookedAt = -1000;
+  /** The mean brightness of the picture, looked at twice a second. */
+  const brightness = (t) => {
+    if (t - lookedAt < 500) return light;
+    lookedAt = t;
+    eye.drawImage(video, 0, 0, 32, 18);
+    const d = eye.getImageData(0, 0, 32, 18).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    return (light = sum / (d.length / 4));
+  };
 
   while (alive()) {
     await new Promise((r) => requestAnimationFrame(r));
@@ -134,7 +156,7 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
       landmarker = await model("CPU"); onCpu = true; continue;
     }
     const found = result.faceLandmarks?.[0];
-    if (!found) { on.trouble("none"); continue; }
+    if (!found) { tell(t, brightness(t) < DARK ? "dark" : "none"); continue; }
     const blend = Object.fromEntries((result.faceBlendshapes?.[0]?.categories ?? []).map((c) => [c.categoryName, c.score]));
     const raw = getPoints(found, video.videoWidth, video.videoHeight);
     const pose = estimatePose(raw);
@@ -147,6 +169,7 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
     }
 
     if (compare) {
+      tell(t, null);
       on.trouble(null);
       compare.add({ values, blend, pose, t });
       if (!compare.finished(t)) continue;
@@ -159,7 +182,7 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
     const centerOffset = Math.abs(raw.noseTip.x / video.videoWidth - 0.5);
     const verdict = capture.assess({ pose, blend, faceFill, centerOffset });
     if (verdict.ok) {
-      on.trouble(null);
+      tell(t, asked === "done" && t - askedAt > HOLD_AFTER_MS ? "hold" : null);
       const fix = Object.fromEntries(Object.keys(POSE_RESIDUAL).filter((k) => Number.isFinite(frontal[k]) && Number.isFinite(values[k])).map((k) => [k, frontal[k] - values[k]]));
       capture.add(values, verdict.weight, pose, t, faceFill, fix);
       const straight = Math.abs(pose.yaw) < (tier > 1 ? LAST_STRAIGHT_YAW : STRAIGHT_YAW) && Math.abs(pose.pitch) <= Math.max(12, capture.options.maxPitch);
@@ -175,7 +198,11 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
       }
       ask(capture.zoneTimedOut ? "done" : capture.nextZone ?? "done");
       on.progress(capture.progress);
-    } else if (verdict.reason) on.trouble(verdict.reason);
+    } else {
+      // the picture is shown as a mirror: a face on the left of the camera's frame is on the right
+      const reason = verdict.reason === "off-center" ? (raw.noseTip.x < video.videoWidth / 2 ? "move-left" : "move-right") : verdict.reason;
+      tell(t, reason);
+    }
     const late = (tier > 1 || t - began > HARD_LIMIT_MS) && capture.frames.length >= MIN_AT_LIMIT;
     if ((capture.isDone(CALIBRATION) || late) && best) {
       on.progress(1);

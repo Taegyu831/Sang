@@ -120,14 +120,13 @@ async function shoot() {
   const line = (id) => { const [pose, text] = ASKS[id]; master.pose(pose); words.textContent = text; cue.ask(id); };
   const offer = (text) => { words.textContent = text; cue.clear(); out.replaceChildren(button("cta", shoot, "다시 해 보기"), button("plain", start, "처음으로")); };
   const late = setTimeout(() => { if (alive() && !visitor.face) out.replaceChildren(button("plain", shoot, "다시 해 보기"), button("plain", start, "처음으로")); }, 60000);
-  let current = null; let since = 0; let shown = null;
+  let current = null; let shown = null;
   try {
     const face = params.get("sample") === "1" ? sampleFace() : await captureFace(video, alive, {
       stage(id) { current = id; shown = null; line(id); },
       trouble(code) {
-        if (!code) { since = 0; if (shown && current) { shown = null; line(current); } return; }
-        since ||= performance.now();
-        if (performance.now() - since > 1200 && shown !== code && TROUBLE[code]) { shown = code; words.textContent = TROUBLE[code]; cue.warn(code); }
+        if (!TROUBLE[code]) { if (shown && current) { shown = null; line(current); } return; }
+        if (shown !== code) { shown = code; words.textContent = TROUBLE[code]; cue.warn(code); }
       },
       progress(p) { glass.style.setProperty("--p", p); glass.classList.toggle("is-full", p >= 1); },
     }, { limits: LIMITS, camera: CAMERA, widest: true });

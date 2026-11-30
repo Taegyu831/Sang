@@ -306,7 +306,7 @@ async function shoot() {
   master.pose("focus");
   say(ctx, "자, 얼굴을 찬찬히 살펴볼게요.", { hold: null });
   ui.mirror.style.setProperty("--p", 0); ui.mirror.classList.remove("is-full"); // not the last visitor's full ring
-  let current = null; let troubleAt = 0; let shown = null;
+  let current = null; let shown = null;
   const line = (id) => { const [pose, text, dot] = ASKS[id]; master.pose(pose); ui.cue.ask(id); [...ui.dots.children].forEach((d, i) => { d.classList.toggle("is-on", i === dot); d.classList.toggle("is-done", i < dot); }); say(ctx, text, { hold: null }); };
   const wayOut = async () => {
     const again = await choose(ctx, [["다시 해 볼게요", true], ["처음으로", false]], { className: "stuck" });
@@ -318,11 +318,10 @@ async function shoot() {
   try {
     const face = await captureFace(ui.video, ctx.alive, {
       stage(id) { current = id; shown = null; line(id); },
-      // A problem is spoken only when it lasts, so that the words do not flicker.
+      // The reason is already smoothed (capture.js troubleVoice): what is said is what holds now.
       trouble(code) {
-        if (!code) { troubleAt = 0; if (shown && current) { shown = null; line(current); } return; }
-        troubleAt ||= performance.now();
-        if (performance.now() - troubleAt > 1200 && shown !== code && TROUBLE[code]) { shown = code; ui.cue.warn(code); say(ctx, TROUBLE[code], { hold: null }); }
+        if (!TROUBLE[code]) { if (shown && current) { shown = null; line(current); } return; }
+        if (shown !== code) { shown = code; ui.cue.warn(code); say(ctx, TROUBLE[code], { hold: null }); }
       },
       progress(p) { ui.mirror.style.setProperty("--p", p); ui.mirror.classList.toggle("is-full", p >= 1); },
     });

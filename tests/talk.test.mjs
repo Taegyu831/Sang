@@ -1,4 +1,4 @@
-import { StableCapture, relaxer, tierOptions, RELAX } from "../dist/capture.js";
+import { StableCapture, relaxer, tierOptions, RELAX, troubleVoice, VOICE } from "../dist/capture.js";
 import { BOND, INSTEAD, bondOf } from "../dist/talk/bond.js";
 import { FACES } from "../dist/talk/couple.js";
 import { FACETS, VARIANTS, OPPOSITES } from "../dist/facets.js";
@@ -231,4 +231,14 @@ test("a capture that does not come along loosens by itself", () => {
   assert.equal(capture.assess(frame).reason, "far");
   Object.assign(capture.options, tierOptions(2));
   assert.equal(capture.assess(frame).ok, true);
+});
+
+test("what is said about a capture follows what is happening now", () => {
+  const voice = troubleVoice();
+  const run = (from, to, code) => { let said; for (let t = from; t <= to; t += 50) said = voice(t, code); return said; };
+  assert.equal(run(0, 900, "none"), null);
+  assert.equal(run(950, 2000, "none"), "none");
+  assert.equal(run(2050, 4000, "blink"), "blink"); // the old words do not stay
+  assert.equal(voice(4050, "far"), "blink"); // one odd frame changes nothing
+  assert.equal(run(4100, 4100 + VOICE.holdMs + VOICE.windowMs, null), null);
 });

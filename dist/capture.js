@@ -76,6 +76,26 @@ export function relaxer() {
   };
 }
 
+// What is said about a capture follows what is happening now (2026-11-30: "얼굴이 안 보여요" stayed
+// on the screen after the face had been found). ARTIFICIAL, both: the reason most of the frames of
+// the last second had is said, and it is not changed more often than every holdMs.
+export const VOICE = { windowMs: 1000, holdMs: 1200 };
+/** Call with every frame's time and reason (null: nothing wrong); returns the reason to show. */
+export function troubleVoice() {
+  let seen = []; let shown = null; let first = null; let changed = null;
+  return (t, code) => {
+    first ??= t;
+    seen.push([t, code ?? null]);
+    while (seen[0][0] < t - VOICE.windowMs) seen.shift();
+    if (t - first < VOICE.windowMs) return shown;
+    const count = new Map();
+    for (const [, c] of seen) count.set(c, (count.get(c) ?? 0) + 1);
+    const most = [...count].sort((a, b) => b[1] - a[1])[0][0];
+    if (most !== shown && (changed === null || t - changed >= VOICE.holdMs)) { shown = most; changed = t; }
+    return shown;
+  };
+}
+
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const mean2 = (a, b) => (a + b) / 2;
 
