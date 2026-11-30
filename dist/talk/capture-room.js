@@ -5,7 +5,7 @@ import { getPoints, computeFrontFeatures, vertical } from "../features.js";
 import { estimatePose, frontalizePoints } from "../pose.js";
 import { applyPoseResidual, POSE_RESIDUAL, RESIDUAL_VERSION } from "../residual.js";
 import { CALIBRATION } from "../calibration.js";
-import { StableCapture, PoseCompare, COMPARE_STEPS, compareDeltas, relaxer, tierOptions, troubleVoice, attemptTally, centreSquare, fromSquare } from "../capture.js";
+import { StableCapture, PoseCompare, COMPARE_STEPS, compareDeltas, relaxer, tierOptions, troubleVoice, attemptTally, centreSquare, fromSquare, easedFace, RELAX } from "../capture.js";
 import { openCameraStream } from "../camera.js";
 import { h, cropFace } from "./kit.js";
 
@@ -135,7 +135,8 @@ async function run(video, alive, on, { limits: own, camera, widest = false }, ta
   const canvas = document.createElement("canvas");
   let compare = null; let compareIndex = 0; const compared = {}; let base = null;
   let best = null; let asked = null; let began = null;
-  // a page that gives its own limits (the phone) keeps them and its own ending
+  // a page that gives its own limits (the phone) keeps them and its own ending; only the eyes and
+  // the expression are eased there too, as late as on the desk
   const relax = own ? null : relaxer(); let tier = 0;
   const turned = {}; // the best picture of each head turn
   const square = document.createElement("canvas"); const squared = square.getContext("2d");
@@ -198,6 +199,8 @@ async function run(video, alive, on, { limits: own, camera, widest = false }, ta
       const now = relax(t, capture.added);
       if (now > tier) { tier = now; Object.assign(capture.options, tierOptions(tier)); }
       tally.set.tier = tier;
+    } else if (own && !compare && !tier && t - began >= RELAX.lastMs) {
+      tier = 2; tally.set.tier = tier; Object.assign(capture.options, easedFace(capture.options));
     }
 
     if (compare) {
@@ -218,7 +221,7 @@ async function run(video, alive, on, { limits: own, camera, widest = false }, ta
       tell(t, asked === "done" && t - askedAt > HOLD_AFTER_MS ? "hold" : null);
       const fix = Object.fromEntries(Object.keys(POSE_RESIDUAL).filter((k) => Number.isFinite(frontal[k]) && Number.isFinite(values[k])).map((k) => [k, frontal[k] - values[k]]));
       capture.add(values, verdict.weight, pose, t, faceFill, fix);
-      const straight = Math.abs(pose.yaw) < (tier > 1 ? LAST_STRAIGHT_YAW : STRAIGHT_YAW) && Math.abs(pose.pitch) <= Math.max(12, capture.options.maxPitch);
+      const straight = Math.abs(pose.yaw) < (relax && tier > 1 ? LAST_STRAIGHT_YAW : STRAIGHT_YAW) && Math.abs(pose.pitch) <= Math.max(12, capture.options.maxPitch);
       if (straight && verdict.weight > (best?.weight ?? 0)) {
         best = { weight: verdict.weight, shot: cropFace(picture(), { found, values }) };
       }
@@ -238,7 +241,7 @@ async function run(video, alive, on, { limits: own, camera, widest = false }, ta
       tell(t, reason);
     }
     Object.assign(tally.set, { used: capture.added, progress: Math.round(capture.progress * 100) / 100, straight: best ? 1 : 0 });
-    const late = (tier > 1 || t - began > HARD_LIMIT_MS) && capture.frames.length >= MIN_AT_LIMIT;
+    const late = ((relax && tier > 1) || t - began > HARD_LIMIT_MS) && capture.frames.length >= MIN_AT_LIMIT;
     if ((capture.isDone(CALIBRATION) || late) && best) {
       on.progress(1);
       base = capture.frontEstimate();

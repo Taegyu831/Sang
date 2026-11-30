@@ -1,4 +1,4 @@
-import { StableCapture, relaxer, tierOptions, RELAX, troubleVoice, VOICE, centreSquare, fromSquare } from "../dist/capture.js";
+import { StableCapture, relaxer, tierOptions, RELAX, troubleVoice, VOICE, centreSquare, fromSquare, easedFace } from "../dist/capture.js";
 import { BOND, INSTEAD, bondOf } from "../dist/talk/bond.js";
 import { FACES } from "../dist/talk/couple.js";
 import { FACETS, VARIANTS, OPPOSITES } from "../dist/facets.js";
@@ -258,4 +258,11 @@ test("at the end the eyes and the expression no longer hold a capture back", () 
   assert.equal(capture.assess(frame).reason, "blink");
   Object.assign(capture.options, tierOptions(2));
   assert.equal(capture.assess(frame).ok, true);
+});
+
+test("the phone keeps its framing and eases only the eyes and the expression", () => {
+  const capture = new StableCapture({ minFaceFill: 0.2 });
+  Object.assign(capture.options, easedFace(capture.options));
+  assert.equal(capture.options.minFaceFill, 0.2);
+  assert.deepEqual(capture.options.limits, { smile: 0.6, jawOpen: 0.12, blink: 0.8, frown: 0.6 });
 });

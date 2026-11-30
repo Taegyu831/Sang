@@ -65,6 +65,9 @@ export function tierOptions(tier) {
   const last = tier > 1;
   return { maxPitch, maxRoll, maxCenterOffset, maxFaceFill, limits: last ? { ...limits, ...RELAX.lastLimits } : limits, minFaceFill: last ? RELAX.lastMinFaceFill : minFaceFill };
 }
+/** The last tier's eyes and expression alone, over the options of a running capture (the phone,
+ *  which keeps its own face size and framing). */
+export const easedFace = (options) => ({ limits: { ...options.limits, ...RELAX.lastLimits } });
 /** Watches one capture: call with the time and the number of frames taken so far; returns the tier. */
 export function relaxer() {
   let tier = 0; let first = null; let from = null; let had = 0;
