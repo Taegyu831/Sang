@@ -353,3 +353,12 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 [data-scene="read"] .book li { position: relative; }
 [data-scene="read"] .book:not(.is-read) li.now::before { content: ""; position: absolute; left: -3rem; top: 0.6rem; bottom: 0.6rem; width: 1rem; border-radius: 1rem; background: var(--green); }
 [data-scene="read"] .book { left: 101rem; padding-left: 3rem; } /* room for the bar: the page clips what hangs outside it */
+/* The start title is set in our own font on every machine: the exhibition PC has no Apple font, and
+   the lime block was cut for one, so there the words sat low in it (measured 35 above, 12 below). */
+.cover h1 { font-family: "Plex Sans KR", sans-serif; }
+.cover h1 .mark { padding: 0.052em 0.21em 0.09em 0.19em; }
+/* the phone card, a size smaller */
+.to-phone { gap: 1.8rem; padding: 1.1rem 3rem 1.1rem 1.1rem; border-radius: 2.2rem; }
+.to-phone img { width: 13.2rem; height: 13.2rem; border-radius: 1.3rem; }
+.to-phone b { font-size: 2.4rem; }
+.to-phone span { font-size: 1.8rem; }
