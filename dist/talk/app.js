@@ -636,28 +636,20 @@ async function card(ctx) {
     // two cards to flip between: the reading and the couple picture (with its QR code)
     const sticker = takeHome(job);
     const pages = [h("div", "page on", ...note), h("div", "page shot", ...photoParts(job), h("p", "tip", job.take ? "AI가 만든 가상의 사진이에요 · QR로 사진을 받을 수 있어요" : "AI가 만든 가상의 사진이에요 · 휴대폰으로 찍어 가세요"), ...(sticker ? [sticker] : []))];
-    const dots = pages.map(() => h("i", ""));
     let at = 0;
-    const flip = (to) => {
-      to = (to + pages.length) % pages.length;
-      if (to === at) return;
-      pages[at].classList.remove("on"); pages[to].classList.add("on");
-      pages[to].classList.toggle("from-left", to < at);
-      at = to;
-      dots.forEach((d, i) => d.classList.toggle("on", i === at));
+    const hint = h("p", "hint", "");
+    const label = ["관상 노트를", "AI 인연 사진을"];
+    const show = () => {
+      pages.forEach((page, i) => page.classList.toggle("back", i !== at));
+      hint.textContent = `뒤에 있는 카드를 누르면 ${label[1 - at]} 볼 수 있어요`;
     };
-    dots[0].classList.add("on");
+    const swap = () => { at = 1 - at; show(); };
+    pages.forEach((page, i) => { page.onclick = () => { if (i !== at) swap(); }; });
+    show();
     ui.card.className = "card deck";
-    ui.card.replaceChildren(h("div", "pages", ...pages),
-      h("div", "flip", button("arrow", () => flip(at - 1), "◀"), h("span", "dots", ...dots), button("arrow", () => flip(at + 1), "▶")),
-      button("again", () => poll(), "마치기"));
-    // drag or swipe sideways to flip
-    let x0 = null;
-    ui.card.onpointerdown = (e) => { x0 = e.clientX; };
-    ui.card.onpointerup = (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 60) flip(at + (e.clientX < x0 ? 1 : -1)); x0 = null; };
+    ui.card.replaceChildren(h("div", "pages", ...pages), hint, button("again", () => poll(), "마치기"));
     keys = (k) => {
-      if (k === "ArrowLeft") flip(at - 1);
-      else if (k === "ArrowRight") flip(at + 1);
+      if (k === "ArrowLeft" || k === "ArrowRight") swap();
       else if ((k === " " || k === "Enter" || k === "ArrowDown") && late()) poll();
     };
   }

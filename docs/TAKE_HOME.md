@@ -23,3 +23,6 @@ Vercel 프로젝트 Settings > Environment Variables 에 두 개를 추가하고
 
 ## 외부 코드
 - `dist/vendor/qrcode/qrcode.mjs`: qrcode-generator 1.4.4 (MIT). npm 압축 파일의 sha512가 레지스트리 값과 같은 것을 확인했고, 마지막 줄(`export default`)만 더했다. 외부 통신 코드 없음.
+
+## 마지막 화면 카드 (2026-12-01 바꿈)
+화살표와 점 대신, 카드 두 장(관상 노트, AI 사진)을 겹쳐 둔다. 뒤 카드는 오른쪽 위로 살짝 보이며 어둡고, 누르면 앞으로 나오고 앞 카드는 뒤로 간다. 좌우 방향키도 같은 동작. 사진을 못 받은 손님에게는 예전처럼 카드 한 장.
