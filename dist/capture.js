@@ -46,6 +46,36 @@ export const CAPTURE = {
   zoneTimeoutFrames: 450,
 };
 
+// A capture that does not come along loosens its limits by itself (2026-11-30: a visitor could
+// not be measured at all). Tier 0: the limits the capture started with; tier 1: the ones above;
+// tier 2: also a face further from the camera, and the capture ends with what it has.
+// ARTIFICIAL, all of them.
+export const RELAX = {
+  windowMs: 12000, // tier 1 when this long brought fewer usable frames than ...
+  minFrames: 15,
+  lastMs: 30000, // tier 2 this long after a face was first seen
+  lastMinFaceFill: 0.28,
+};
+/** The options of a tier, to lay over a running capture. */
+export function tierOptions(tier) {
+  if (!tier) return {};
+  const { maxPitch, maxRoll, maxCenterOffset, minFaceFill, maxFaceFill, limits } = CAPTURE;
+  return { maxPitch, maxRoll, maxCenterOffset, maxFaceFill, limits, minFaceFill: tier > 1 ? RELAX.lastMinFaceFill : minFaceFill };
+}
+/** Watches one capture: call with the time and the number of frames taken so far; returns the tier. */
+export function relaxer() {
+  let tier = 0; let first = null; let from = null; let had = 0;
+  return (t, added) => {
+    if (first === null) { first = t; from = t; had = added; }
+    if (t - from >= RELAX.windowMs) {
+      if (added - had < RELAX.minFrames) tier = Math.max(tier, 1);
+      from = t; had = added;
+    }
+    if (t - first >= RELAX.lastMs) tier = 2;
+    return tier;
+  };
+}
+
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const mean2 = (a, b) => (a + b) / 2;
 

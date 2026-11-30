@@ -5,16 +5,20 @@ import { getPoints, computeFrontFeatures, vertical } from "../features.js";
 import { estimatePose, frontalizePoints } from "../pose.js";
 import { applyPoseResidual, POSE_RESIDUAL, RESIDUAL_VERSION } from "../residual.js";
 import { CALIBRATION } from "../calibration.js";
-import { StableCapture, PoseCompare, COMPARE_STEPS, compareDeltas } from "../capture.js";
+import { StableCapture, PoseCompare, COMPARE_STEPS, compareDeltas, relaxer, tierOptions } from "../capture.js";
 import { openCameraStream } from "../camera.js";
 import { h, cropFace } from "./kit.js";
 
 const VENDOR = new URL("../vendor/mediapipe/", import.meta.url).href;
-// The same limits as app-v3.js captureOptions(); ?strict=0 gives the loose ones back.
+// The same limits as app-v3.js captureOptions(); ?strict=0 gives the loose ones back. Either way a
+// capture that does not come along loosens further by itself (capture.js RELAX).
 const STRICT = { maxPitch: 8, maxRoll: 15, maxCenterOffset: 0.12, minFaceFill: 0.36, maxFaceFill: 0.55, limits: { smile: 0.2, jawOpen: 0.08, blink: 0.4, frown: 0.25 } };
 const limits = () => (new URLSearchParams(location.search).get("strict") === "0" ? {} : STRICT);
 const HARD_LIMIT_MS = 40000; // ARTIFICIAL: after this long the capture finishes with what it has
 const MIN_AT_LIMIT = 15; // ARTIFICIAL: ... if at least this many frames were usable
+// ARTIFICIAL: how straight the picture shown and the baseline face have to be. The pitch follows
+// the limit in force (before, 12 degrees: a looser capture could fill its ring and never end).
+const STRAIGHT_YAW = 8; const LAST_STRAIGHT_YAW = 16;
 const SIDE_YAW = 16; // ARTIFICIAL: the head angle (degrees) preferred for the side pictures
 /** What the character says at each step: [pose, words, step number]. */
 export const ASKS = {
@@ -38,6 +42,7 @@ export const TROUBLE = {
   smile: "웃는 건 이따가요. 지금은 편한 무표정으로 부탁해요.",
   "mouth-open": "입은 편하게 다물어 주세요.",
   frown: "미간에 힘 빼고, 편안하게요.",
+  blink: "눈을 편하게 떠 주세요.",
 };
 // The same instructions in a few words, shown on the camera picture itself: someone who watches
 // only the camera must not miss them. The picture is mirrored, so "left" is the left of the screen.
@@ -45,7 +50,7 @@ const CUES = { front: "정면 보기", left: "왼쪽으로 살짝", right: "오�
 const TROUBLE_CUES = {
   none: "얼굴을 보여 주세요", far: "조금 더 가까이", near: "조금만 뒤로", "off-center": "화면 가운데로",
   yaw: "조금만 돌아오기", "pitch-up": "턱 살짝 당기기", "pitch-down": "고개 살짝 들기", roll: "고개 바로 세우기",
-  smile: "지금은 무표정", "mouth-open": "입 다물기", frown: "미간 힘 빼기",
+  smile: "지금은 무표정", "mouth-open": "입 다물기", frown: "미간 힘 빼기", blink: "눈을 편하게 뜨기",
 };
 const CHEVRONS = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="under" d="M8 8 L20 20 L8 32 M22 8 L34 20 L22 32"/><path d="M8 8 L20 20 L8 32 M22 8 L34 20 L22 32"/></svg>';
 /** The words and arrows over the camera picture: ask(step), warn(trouble code), clear(). The
@@ -107,6 +112,8 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
   const canvas = document.createElement("canvas");
   let compare = null; let compareIndex = 0; const compared = {}; let base = null;
   let best = null; let asked = null; let began = null;
+  // a page that gives its own limits (the phone) keeps them and its own ending
+  const relax = own ? null : relaxer(); let tier = 0;
   const turned = {}; // the best picture of each head turn
   const picture = () => {
     canvas.width = video.videoWidth; canvas.height = video.videoHeight;
@@ -134,6 +141,10 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
     const frontal = computeFrontFeatures(frontalizePoints(raw, pose));
     const values = applyPoseResidual(frontal, pose);
     began ??= t;
+    if (relax && !compare) {
+      const now = relax(t, capture.added);
+      if (now > tier) { tier = now; Object.assign(capture.options, tierOptions(tier)); }
+    }
 
     if (compare) {
       on.trouble(null);
@@ -151,7 +162,7 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
       on.trouble(null);
       const fix = Object.fromEntries(Object.keys(POSE_RESIDUAL).filter((k) => Number.isFinite(frontal[k]) && Number.isFinite(values[k])).map((k) => [k, frontal[k] - values[k]]));
       capture.add(values, verdict.weight, pose, t, faceFill, fix);
-      const straight = Math.abs(pose.yaw) < 8 && Math.abs(pose.pitch) < 12;
+      const straight = Math.abs(pose.yaw) < (tier > 1 ? LAST_STRAIGHT_YAW : STRAIGHT_YAW) && Math.abs(pose.pitch) <= Math.max(12, capture.options.maxPitch);
       if (straight && verdict.weight > (best?.weight ?? 0)) {
         best = { weight: verdict.weight, shot: cropFace(picture(), { found, values }) };
       }
@@ -165,7 +176,7 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
       ask(capture.zoneTimedOut ? "done" : capture.nextZone ?? "done");
       on.progress(capture.progress);
     } else if (verdict.reason) on.trouble(verdict.reason);
-    const late = t - began > HARD_LIMIT_MS && capture.frames.length >= MIN_AT_LIMIT;
+    const late = (tier > 1 || t - began > HARD_LIMIT_MS) && capture.frames.length >= MIN_AT_LIMIT;
     if ((capture.isDone(CALIBRATION) || late) && best) {
       on.progress(1);
       base = capture.frontEstimate();
@@ -178,6 +189,6 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
   if (!alive() || !best) return null;
   const snap = capture.snapshot(CALIBRATION);
   const confidence = Math.round(60 * snap.stability + 40 * Math.max(0, Math.min(1, snap.totalWeight / capture.options.targetWeight)));
-  const measurement = { ...snap.values, ...compareDeltas(base, compared.clench, compared.smile), ...snap.context, residOn: 1, residVersion: RESIDUAL_VERSION, confidence, frames: snap.frames, stability: snap.stability, coverage: snap.coverage };
+  const measurement = { ...snap.values, ...compareDeltas(base, compared.clench, compared.smile), ...snap.context, residOn: 1, residVersion: RESIDUAL_VERSION, captureTier: tier, confidence, frames: snap.frames, stability: snap.stability, coverage: snap.coverage };
   return { ...best.shot, values: measurement, sides: [turned.left?.src, turned.right?.src].filter(Boolean) };
 }

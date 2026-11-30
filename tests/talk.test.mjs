@@ -1,3 +1,4 @@
+import { StableCapture, relaxer, tierOptions, RELAX } from "../dist/capture.js";
 import { BOND, INSTEAD, bondOf } from "../dist/talk/bond.js";
 import { FACES } from "../dist/talk/couple.js";
 import { FACETS, VARIANTS, OPPOSITES } from "../dist/facets.js";
@@ -210,4 +211,24 @@ test("work and love carry on from one part of the first sentence and add another
       assert.equal(new Set(reading.order[topic]).size, reading.reasons.length);
     }
   }
+});
+
+test("a capture that does not come along loosens by itself", () => {
+  const stuck = relaxer();
+  assert.equal(stuck(0, 0), 0);
+  assert.equal(stuck(RELAX.windowMs - 1, 0), 0);
+  assert.equal(stuck(RELAX.windowMs, 3), 1);
+  assert.equal(stuck(RELAX.lastMs, 4), 2);
+  const going = relaxer();
+  going(0, 0);
+  assert.equal(going(RELAX.windowMs, 40), 0);
+  assert.equal(going(2 * RELAX.windowMs, 41), 1);
+  // a face a little far and a head a little tipped: refused at first, taken later
+  const capture = new StableCapture({ maxPitch: 8, minFaceFill: 0.36 });
+  const frame = { pose: { yaw: 0, pitch: -15, roll: 0 }, blend: {}, faceFill: 0.3, centerOffset: 0.05 };
+  assert.equal(capture.assess(frame).ok, false);
+  Object.assign(capture.options, tierOptions(1));
+  assert.equal(capture.assess(frame).reason, "far");
+  Object.assign(capture.options, tierOptions(2));
+  assert.equal(capture.assess(frame).ok, true);
 });
