@@ -31,12 +31,12 @@
 const finite = Number.isFinite;
 
 // 2026-11-30: center moved from the stand-in -0.27 to the mean of the measured people
-// (about 46 on the last run) (docs/READING_ENGINE.md "기준값 다시 계산").
+// (about 47 on the last run) (docs/READING_ENGINE.md "기준값 다시 계산").
 export const STOP_RULES = {
   // ARTIFICIAL. See note 1 above.
   evenWithin: 0.12,
   // ARTIFICIAL. See note 4 above. Gap (middle - lower) / mean taken as "equal".
-  center: -0.194,
+  center: -0.193,
 };
 
 /**
