@@ -22,7 +22,7 @@ import { SAY, CHAT as HOT_CHAT, CLOSING as HOT_CLOSING, greet } from "./hot-line
 import { ROOM } from "./room.js";
 
 // ARTIFICIAL: timings (ms).
-const T = { type: 20, after: 450, perChar: 30, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, pollIdle: 30000, pollThanks: 2500, printTalk: 11000, notice: 3200, closingGap: 1200, closingRead: 3500 };
+const T = { type: 20, after: 450, perChar: 30, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, pollIdle: 30000, pollThanks: 2500, printTalk: 11000, notice: 3200, closingGap: 1200 };
 
 const params = new URLSearchParams(location.search);
 const DEV = params.get("dev") === "1";
@@ -533,9 +533,16 @@ async function ending() {
     ui.book.querySelector("li.now")?.classList.remove("now");
     ui.book.querySelector("ul").append(marked("li", i >= words.length - 2 ? "key now" : "now", line));
     if (!(await say(ctx, line, { hold: null, type: READ.type }))) return;
-    const rest = i === words.length - 1 ? T.closingRead : T.closingGap - (performance.now() - began);
-    if (!(await pause(ctx, HOLD && i === Number(params.get("at") ?? 99) ? 1e9 : rest))) return;
+    if (i === words.length - 1) break;
+    if (!(await pause(ctx, HOLD && i === Number(params.get("at") ?? 99) ? 1e9 : T.closingGap - (performance.now() - began)))) return;
   }
+  // The last words stay until the visitor presses. A press meant to hurry them does not count (guard),
+  // and an empty chair goes on to the card after endIdle (ARTIFICIAL).
+  skip = () => {};
+  if (!(await ctx.wait(READ.guard))) return;
+  ui.book.append(h("p", "go-on", mood.hot ? "다 들었으면 화면 눌러 ▼" : "화면을 누르면 넘어가요 ▼"));
+  ui.book.scrollTop = ui.book.scrollHeight;
+  if (!(await pause(ctx, HOLD ? 1e9 : T.endIdle))) return;
   job?.stop.abort();
   card(ctx);
 }

@@ -19,7 +19,7 @@
 //  5. The sentences about each form's character are from popular readings, not the text.
 import { zScore } from "./calibration.js";
 
-export const FOREHEAD_OVER_JAW = { center: 6.03, scale: 2.37 };
+export const FOREHEAD_OVER_JAW = { center: 5.81, scale: 2.53 };
 export const OHAENG_RULES = { tuBase: 1.6, tuDiffWeight: 0.5, mixWithin: 0.3 };
 
 export const FORMS = {

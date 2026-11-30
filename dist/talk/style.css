@@ -368,3 +368,5 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .to-phone span { font-size: 1.8rem; }
 /* the "go on" arrow stands under the sentence: in the corner it lay over the last letter */
 [data-scene="ask"] .more, [data-scene="end"] .more { right: auto; left: 50%; translate: -50% 0; bottom: -3rem; }
+/* the closing words wait for a press */
+.book .go-on { align-self: center; margin-top: 3.6rem; font-size: 2.6rem; font-weight: 900; color: var(--green); white-space: nowrap; animation: hop 0.9s ease-in-out infinite; }
