@@ -11,6 +11,7 @@ import { captureFace, stopCamera, prepare, createCue, ASKS, TROUBLE } from "../t
 import { TOPICS, answer, readingFor, profileOf, anyName } from "../talk/spoken.js";
 import { CLOSING_QUOTE, CLOSING_SPOKEN } from "../closing.js";
 import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement } from "../collect.js";
+import { DEFAULT_LOG_ENDPOINT, logAttempt } from "../attempt-log.js";
 
 // A phone is held upright and at arm's length: the face is smaller in the picture than at the desk.
 const LIMITS = { minFaceFill: 0.2, maxFaceFill: 0.85, maxCenterOffset: 0.25 };
@@ -52,7 +53,7 @@ function start() {
     h("h1", "", h("span", "", "내 얼굴"), " ", h("span", "mark", "읽어 보기")),
     stageOf("big"),
     button("cta", ask, "내 관상 보기"),
-    h("ul", "notes", ...["약 3분이면 돼요", "얼굴 사진은 저장되지 않아요", "얼굴 비율 숫자는 이름 없이 통계로 모아요"].map((t) => h("li", "", t))),
+    h("ul", "notes", ...["약 3분이면 돼요", "얼굴 사진은 저장되지 않아요", "얼굴 비율 숫자와 촬영 상태는 이름 없이 모아요"].map((t) => h("li", "", t))),
     button("to-how", () => how.scrollIntoView({ behavior: "smooth" }), h("span", "", "어떻게 재나요?"), h("i", ""))), how);
   unfollow = followScroll(how);
   master.pose("hello");
@@ -129,6 +130,7 @@ async function shoot() {
         if (shown !== code) { shown = code; words.textContent = TROUBLE[code]; cue.warn(code); }
       },
       progress(p) { glass.style.setProperty("--p", p); glass.classList.toggle("is-full", p >= 1); },
+      report(summary) { logAttempt("m", summary, params.get("collect") === "off" ? "" : DEFAULT_LOG_ENDPOINT).catch(() => {}); },
     }, { limits: LIMITS, camera: CAMERA, widest: true });
     if (!face || !alive()) return;
     visitor.face = face;

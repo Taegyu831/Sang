@@ -5,7 +5,7 @@ import { getPoints, computeFrontFeatures, vertical } from "../features.js";
 import { estimatePose, frontalizePoints } from "../pose.js";
 import { applyPoseResidual, POSE_RESIDUAL, RESIDUAL_VERSION } from "../residual.js";
 import { CALIBRATION } from "../calibration.js";
-import { StableCapture, PoseCompare, COMPARE_STEPS, compareDeltas, relaxer, tierOptions, troubleVoice } from "../capture.js";
+import { StableCapture, PoseCompare, COMPARE_STEPS, compareDeltas, relaxer, tierOptions, troubleVoice, attemptTally } from "../capture.js";
 import { openCameraStream } from "../camera.js";
 import { h, cropFace } from "./kit.js";
 
@@ -103,9 +103,25 @@ async function zoomOut(opened) {
  * Runs the whole capture. on.stage(id) when a new thing is asked for ("front", "left", "right",
  * "done", "clench", "smile"), on.trouble(code | null) while the picture cannot be used,
  * on.progress(0..1). Returns the face to show with its values and `sides` (one picture from each
- * head turn, for the couple picture), or null when the scene ended.
+ * head turn, for the couple picture), or null when the scene ended. on.report(summary), if given,
+ * is told how the attempt went, however it ended.
  */
-export async function captureFace(video, alive, on, { limits: own, camera, widest = false } = {}) {
+export async function captureFace(video, alive, on, options = {}) {
+  const tally = attemptTally(); const began = performance.now();
+  let outcome = "left";
+  try {
+    const face = await run(video, alive, on, options, tally);
+    if (face) outcome = "done";
+    return face;
+  } catch (error) {
+    outcome = "error"; tally.set.error = String(error?.name ?? "Error").replace(/[^A-Za-z]/g, "") || "Error";
+    throw error;
+  } finally {
+    on.report?.(tally.summary(outcome, (performance.now() - began) / 1000));
+  }
+}
+
+async function run(video, alive, on, { limits: own, camera, widest = false }, tally) {
   stopCamera();
   const opened = await openCameraStream(camera ?? { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" });
   if (widest) await zoomOut(opened);
@@ -127,7 +143,7 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
     return canvas;
   };
   let askedAt = 0;
-  const ask = (id) => { if (asked !== id) { asked = id; askedAt = performance.now(); on.stage(id); } };
+  const ask = (id) => { if (asked !== id) { asked = id; tally.set.stage = id; askedAt = performance.now(); on.stage(id); } };
   const voice = troubleVoice();
   const tell = (t, code) => on.trouble(voice(t, code));
   const small = Object.assign(document.createElement("canvas"), { width: 32, height: 18 });
@@ -156,21 +172,25 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
       landmarker = await model("CPU"); onCpu = true; continue;
     }
     const found = result.faceLandmarks?.[0];
-    if (!found) { tell(t, brightness(t) < DARK ? "dark" : "none"); continue; }
+    tally.note({ light: brightness(t) });
+    Object.assign(tally.set, { width: video.videoWidth, height: video.videoHeight });
+    if (!found) { const why = brightness(t) < DARK ? "dark" : "none"; tally.frame(why); tell(t, why); continue; }
     const blend = Object.fromEntries((result.faceBlendshapes?.[0]?.categories ?? []).map((c) => [c.categoryName, c.score]));
     const raw = getPoints(found, video.videoWidth, video.videoHeight);
     const pose = estimatePose(raw);
     const frontal = computeFrontFeatures(frontalizePoints(raw, pose));
     const values = applyPoseResidual(frontal, pose);
     began ??= t;
+    tally.face({ pitch: pose.pitch, yaw: Math.abs(pose.yaw), roll: Math.abs(pose.roll), fill: vertical(raw.meshTop, raw.chin) / video.videoHeight });
     if (relax && !compare) {
       const now = relax(t, capture.added);
       if (now > tier) { tier = now; Object.assign(capture.options, tierOptions(tier)); }
+      tally.set.tier = tier;
     }
 
     if (compare) {
+      tally.frame(null);
       tell(t, null);
-      on.trouble(null);
       compare.add({ values, blend, pose, t });
       if (!compare.finished(t)) continue;
       compared[compare.step.id] = compare.result();
@@ -182,6 +202,7 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
     const centerOffset = Math.abs(raw.noseTip.x / video.videoWidth - 0.5);
     const verdict = capture.assess({ pose, blend, faceFill, centerOffset });
     if (verdict.ok) {
+      tally.frame(null);
       tell(t, asked === "done" && t - askedAt > HOLD_AFTER_MS ? "hold" : null);
       const fix = Object.fromEntries(Object.keys(POSE_RESIDUAL).filter((k) => Number.isFinite(frontal[k]) && Number.isFinite(values[k])).map((k) => [k, frontal[k] - values[k]]));
       capture.add(values, verdict.weight, pose, t, faceFill, fix);
@@ -201,8 +222,10 @@ export async function captureFace(video, alive, on, { limits: own, camera, wides
     } else {
       // the picture is shown as a mirror: a face on the left of the camera's frame is on the right
       const reason = verdict.reason === "off-center" ? (raw.noseTip.x < video.videoWidth / 2 ? "move-left" : "move-right") : verdict.reason;
+      tally.frame(reason ?? "weak");
       tell(t, reason);
     }
+    Object.assign(tally.set, { used: capture.added, progress: Math.round(capture.progress * 100) / 100, straight: best ? 1 : 0 });
     const late = (tier > 1 || t - began > HARD_LIMIT_MS) && capture.frames.length >= MIN_AT_LIMIT;
     if ((capture.isDone(CALIBRATION) || late) && best) {
       on.progress(1);

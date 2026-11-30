@@ -11,6 +11,7 @@
 import { h, button, sampleFace, photoCard } from "./kit.js";
 import { CLOSING_QUOTE, CLOSING_SPOKEN } from "../closing.js";
 import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement, flushQueue } from "../collect.js";
+import { DEFAULT_LOG_ENDPOINT, logAttempt, flushLogs } from "../attempt-log.js";
 import { coupleEndpoint, requestCouple } from "./couple.js";
 import { createCharacter } from "./character.js";
 import { createHow } from "./how-view.js";
@@ -26,6 +27,7 @@ const DEV = params.get("dev") === "1";
 const HOLD = DEV && params.has("hold");
 const collectParam = params.get("collect");
 const COLLECT_ENDPOINT = collectParam === "off" ? "" : collectParam || DEFAULT_COLLECT_ENDPOINT;
+const LOG_ENDPOINT = collectParam === "off" || DEV ? "" : DEFAULT_LOG_ENDPOINT; // how each capture went
 // ARTIFICIAL: the readings themselves go quicker than the small talk (ms; `stay` per letter after
 // a sentence has been typed).
 const READ = { gesture: 700, write: 18, type: 28, after: 600, stay: 40, guard: 1200 };
@@ -72,7 +74,7 @@ function build() {
   const card = h("div", "card");
   const enough = button("enough", () => ending(), "이제 충분해요");
   const table = h("div", "table");
-  const promise = h("p", "promise", "얼굴 사진과 영상은 저장되지 않아요 · 비율 숫자는 이름 없이 통계로 모아요");
+  const promise = h("p", "promise", "얼굴 사진과 영상은 저장되지 않아요 · 비율 숫자와 촬영 상태는 이름 없이 모아요");
   // The start screen covers the whole window until the button is pressed.
   // A QR code in its corner opens the phone version (dist/m); the picture is in talk/qr-phone.svg.
   const floaters = ["성격", "재물", "전성기", "첫인상", "연애", "인연"].map((w, i) => h("span", `float f${i}`, w));
@@ -81,7 +83,7 @@ function build() {
   const phone = h("div", "to-phone", code, h("p", "", h("b", "", "모바일로"), h("span", "", "카메라로 QR을 찍어 보세요")));
   const cover = h("div", "cover", h("p", "team", "이음 | IUM"), ...floaters, h("div", "cover-mid", title, button("cta", () => notice(), "내 관상 보기")), phone);
   // shown for a moment on an empty page, between the start screen and the first question
-  const notes = h("div", "notice", ...["약 3분이면 돼요", "얼굴 사진은 저장되지 않아요", "얼굴 비율 숫자는 이름 없이 통계로 모아요"].map((t, i) => { const p = h("p", "", t); p.style.setProperty("--i", i); return p; }));
+  const notes = h("div", "notice", ...["약 3분이면 돼요", "얼굴 사진은 저장되지 않아요", "얼굴 비율 숫자와 촬영 상태는 이름 없이 모아요"].map((t, i) => { const p = h("p", "", t); p.style.setProperty("--i", i); return p; }));
   notes.addEventListener("click", () => skip());
   document.body.append(cover, notes);
   how = createHow({ cover, start: () => notice() });
@@ -324,6 +326,7 @@ async function shoot() {
         if (shown !== code) { shown = code; ui.cue.warn(code); say(ctx, TROUBLE[code], { hold: null }); }
       },
       progress(p) { ui.mirror.style.setProperty("--p", p); ui.mirror.classList.toggle("is-full", p >= 1); },
+      report(summary) { logAttempt("pc", summary, LOG_ENDPOINT).catch(() => {}); },
     });
     if (!face || !ctx.alive()) return;
     visitor.face = face;
@@ -590,6 +593,10 @@ prepareModel().catch((error) => console.warn("the measuring model will be loaded
 if (COLLECT_ENDPOINT) {
   flushQueue(COLLECT_ENDPOINT).catch(() => {});
   addEventListener("online", () => flushQueue(COLLECT_ENDPOINT).catch(() => {}));
+}
+if (LOG_ENDPOINT) {
+  flushLogs(LOG_ENDPOINT).catch(() => {});
+  addEventListener("online", () => flushLogs(LOG_ENDPOINT).catch(() => {}));
 }
 // Offline cache (sw.js). On https only; on localhost it is off unless ?sw=on.
 if ("serviceWorker" in navigator && (location.protocol === "https:" || params.get("sw") === "on")) {

@@ -96,6 +96,23 @@ export function troubleVoice() {
   };
 }
 
+/** Counts one capture attempt for the log (attempt-log.js): frames, reasons, how big and how
+ *  turned the faces found were, how bright the picture was. */
+export function attemptTally() {
+  const reasons = {}; const sums = {}; const counts = {};
+  let frames = 0; let found = 0;
+  return {
+    set: {},
+    frame(reason) { frames += 1; if (reason) reasons[reason] = (reasons[reason] ?? 0) + 1; },
+    face(measures) { found += 1; this.note(measures); },
+    note(measures) { for (const [k, v] of Object.entries(measures)) if (Number.isFinite(v)) { sums[k] = (sums[k] ?? 0) + v; counts[k] = (counts[k] ?? 0) + 1; } },
+    summary(outcome, seconds) {
+      const means = Object.fromEntries(Object.keys(sums).map((k) => [k, Math.round((sums[k] / counts[k]) * 1000) / 1000]));
+      return { ...means, ...this.set, outcome, seconds: Math.round(seconds * 10) / 10, frames, found, reasons };
+    },
+  };
+}
+
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const mean2 = (a, b) => (a + b) / 2;
 
