@@ -21,6 +21,7 @@ section("성격 말: 한 가지씩", every(FRAMES.one, words("traits")));
 section("일: 강점 말하기", words("traits").filter((w) => !["여린 마음", "예민한 감정"].includes(w)).flatMap((w) => FRAMES.seeAlso.map((f) => say(f, "(부위)", w))));
 section("성격: 살펴볼 점 말하기", words("caution").flatMap((w) => FRAMES.watch.map((f) => say(f, "(부위)", w))));
 section("조언 줄", [...FRAMES.watchAdvice, ...FRAMES.nearAdvice, ...FRAMES.strengthAdvice].map((f) => say(f)));
+section("앞 문장과 이어지지 않는 마지막 조언", [...FRAMES.balance, ...FRAMES.ownWay, ...FRAMES.pace, ...FRAMES.build, ...FRAMES.start].map((f) => say(f)));
 section("일과 재물", every(FRAMES.workOne, words("work")));
 section("사랑", [...every(FRAMES.loveOne, words("people").filter((w) => !LOVE_MANNERS.includes(w))), ...every(FRAMES.mannerOne, words("people").filter((w) => LOVE_MANNERS.includes(w)))]);
 section("조심스럽게 말하는 것", every(FRAMES.minus, words("workMinus", "peopleMinus", "earlyMinus", "midMinus", "lateMinus")));

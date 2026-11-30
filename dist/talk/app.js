@@ -229,8 +229,8 @@ function showSaying() {
   ui.book.replaceChildren(...lines, h("ul", ""));
 }
 /** Writes a line on the page, letter by letter. */
-async function write(ctx, line, step = 30, hurry = () => false) {
-  const li = h("li", /^(그래서|그러니)/.test(line) ? "advice" : "");
+async function write(ctx, line, step = 30, hurry = () => false, closing = false) {
+  const li = h("li", closing ? "advice" : ""); // the line an answer ends on is set apart
   ui.book.querySelector("ul").append(li);
   const whole = strip(line);
   for (let i = 2; i < whole.length + 2 && !hurry(); i += 2) {
@@ -430,7 +430,7 @@ async function read(id) {
     skip = () => { hurry = true; };
     for (let spent = 0; spent < READ.gesture && !hurry; spent += 80) if (!(await ctx.wait(80))) return;
     master.pose("write");
-    if (!(await write(ctx, line, READ.write, () => hurry))) return;
+    if (!(await write(ctx, line, READ.write, () => hurry, i === lines.length - 1))) return;
     master.pose(i === lines.length - 1 ? "peek" : i % 2 ? "push" : "listen");
     if (!(await say(ctx, line, { hold: READ.after + strip(line).length * READ.stay, type: READ.type }))) return;
   }

@@ -163,7 +163,7 @@ function result() {
     part("peek", `${who}님, 다 봤어요.`, "hello",
       photoCard(visitor.face), h("h2", "", `${who}님은`), h("p", "headline", me.headline), h("div", "tags", ...me.traits.map((t) => h("span", "", t))), h("p", "down", "아래로 내려 보세요 ↓")),
     ...TOPICS.map((topic, i) => part(["think", "write", "listen", "sky", "push"][i], `${topic.note} 이야기예요.`, "topic",
-      h("h2", "", topic.note), ...answer(reading, topic.id, who).lines.map((l) => marked("p", /^(그래서|그러니)/.test(l) ? "say advice" : "say", l)))),
+      h("h2", "", topic.note), ...answer(reading, topic.id, who).lines.map((l, k, all) => marked("p", k === all.length - 1 ? "say advice" : "say", l)))),
     part("listen", CLOSING_SPOKEN[0], "closing",
       h("h2", "", "마지막 한마디"), h("p", "mean", CLOSING_QUOTE.meaning), h("p", "han", CLOSING_QUOTE.han), h("p", "reading", CLOSING_QUOTE.ko),
       ...CLOSING_SPOKEN.slice(1).map((l, i, all) => marked("p", i >= all.length - 2 ? "word key" : "word", l.replace("{name}", () => who)))),

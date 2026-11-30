@@ -57,7 +57,8 @@ test("one visitor hears each wording once before any comes again", () => {
   const reading = readingFor(Object.fromEntries(Object.entries(CALIBRATION).map(([k, c]) => [k, c.center + c.scale * 2])), 20, content);
   const said = [0, 1, 2, 3].map(() => answer(reading, "work", "가").lines[0]);
   assert.equal(new Set(said).size, FRAMES.work.length);
-  assert.ok([...FRAMES.watchAdvice, ...FRAMES.nearAdvice, ...FRAMES.strengthAdvice, ...FRAMES.pace].every((f) => /^(그래서|그러니)/.test(f())));
+  assert.ok([...FRAMES.watchAdvice, ...FRAMES.nearAdvice, ...FRAMES.strengthAdvice].every((f) => /^(그래서|그러니)/.test(f())));
+  assert.ok([...FRAMES.balance, ...FRAMES.ownWay, ...FRAMES.pace, ...FRAMES.build, ...FRAMES.start].every((f) => /^끝으로, /.test(f())));
 });
 
 test("one visit never hears both of a pair of opposites, and the shared table is left as it was", () => {
@@ -169,4 +170,25 @@ test("every wording of a work reading can be drawn, and a visit keeps the one it
     heard.add(first[0]);
   }
   assert.equal(heard.size, 3);
+});
+
+test("그래서 follows only the line it takes up, in every subject", () => {
+  let seed = 11;
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const of = (key, line) => FRAMES[key].some((f) => f() === line);
+  for (let i = 0; i < 1500; i += 1) {
+    const values = Object.fromEntries(Object.entries(CALIBRATION).map(([k, c]) => [k, c.center + (random() - 0.5) * (i % 2 ? 7 : 2) * c.scale]));
+    const reading = readingFor(values, 20, content, random);
+    for (const t of TOPICS) {
+      const { lines } = answer(reading, t.id, "가", random);
+      lines.forEach((line, k) => {
+        if (!/^(그래서|그러니)/.test(line)) return;
+        const before = lines[k - 1] ?? "";
+        assert.equal(k, lines.length - 1, lines.join("\n"));
+        if (of("strengthAdvice", line)) assert.match(before, /^여기에 .+도 보여요\.$/);
+        else if (of("watchAdvice", line) || of("nearAdvice", line)) assert.match(before, /^(한편|그런데) .+(읽혀요|보일 수 있어요)\.$/);
+        else assert.match(before, /^(그런데|다만) .+(힘들어질|지칠) 수 있어요\.$/);
+      });
+    }
+  }
 });

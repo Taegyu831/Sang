@@ -183,7 +183,7 @@ export const FRAMES = {
     (part, x) => `한편 ${part}에서는 ${x}도 읽혀요.`,
     (part, x) => `그런데 ${part}에서는 ${x}도 보일 수 있어요.`,
   ],
-  // advice sentences start with 그래서 or 그러니: the page sets them apart by that word
+  // "그래서" and "그러니" take up the line right before; the page sets the last line of an answer apart
   watchAdvice: [
     () => "그래서 이 점은 가끔 돌아보면 좋을 수 있어요.",
     () => "그러니 이런 면은 한 번씩 살펴보면 좋겠어요.",
@@ -193,10 +193,9 @@ export const FRAMES = {
     () => "그래서 곁의 사람들을 한 번 더 신경 써서 챙겨 주면 좋을 수 있어요.",
     () => "그러니 곁의 사람들을 더 살뜰히 챙겨 주면 좋을 수 있어요.",
   ],
+  // advice that does not follow from the line before it starts with "끝으로" (2026-11-30)
   balance: [
-    () => "그래서 지금의 균형을 편하게 지켜 가면 좋을 수 있어요.",
-    () => "그러니 지금처럼 고르게 가도 좋을 수 있어요.",
-    () => "그래서 내 속도를 믿고 가면 좋을 수 있어요.",
+    () => "끝으로, 지금의 균형을 편하게 지켜 가면 좋을 수 있어요.",
   ],
   // work: the strength is brought up first, then the advice about it
   seeAlso: [(part, a) => `여기에 ${part}에서는 ${a}도 보여요.`],
@@ -205,12 +204,11 @@ export const FRAMES = {
     () => "그러니 이 강점을 쓸 기회가 많은 쪽을 눈여겨보면 좋을 수 있어요.",
   ],
   ownWay: [
-    () => "그래서 내 방식이 통하는 자리를 고르면 좋을 수 있어요.",
-    () => "그러니 내 방식대로 해 볼 수 있는 곳을 찾으면 좋을 수 있어요.",
+    () => "끝으로, 내 방식이 통하는 자리를 고르면 좋을 수 있어요.",
   ],
   pace: [
-    () => "그래서 상대의 속도를 잘 살펴 맞춰 갈 수 있으면 좋아요.",
-    () => "그러니 상대의 속도를 잘 살펴 주며 함께 맞춰 가면 좋을 수 있어요.",
+    () => "끝으로, 상대의 속도를 잘 살펴 맞춰 가면 좋을 수 있어요.",
+    () => "끝으로, 상대의 속도를 살피며 함께 걸어가면 좋을 수 있어요.",
   ],
   period: [
     (label, a) => `${label}에는 ${josa(a, "이", "가")} 따를 수 있어요.`,
@@ -223,10 +221,9 @@ export const FRAMES = {
     () => "특별히 한 때에 쏠리기보다 두루 이어질 수 있어요.",
   ],
   build: [
-    () => "그래서 지금 할 수 있는 것부터 차근차근 쌓아 두면 좋을 수 있어요.",
-    () => "그러니 때를 기다리며 오늘 할 일을 쌓아 두면 좋을 수 있어요.",
-    () => "그래서 서두르기보다 하나씩 준비해 두면 좋을 수 있어요.",
-    () => "그러니 지금의 작은 준비를 이어 가면 좋을 수 있어요.",
+    () => "끝으로, 지금 할 수 있는 것부터 차근차근 쌓아 두면 좋을 수 있어요.",
+    () => "끝으로, 서두르기보다 하나씩 준비해 두면 좋을 수 있어요.",
+    () => "끝으로, 지금의 작은 준비를 이어 가면 좋을 수 있어요.",
   ],
   // 인연 from the two parts of the first sentence (bond.js)
   bondFit: [
@@ -252,9 +249,8 @@ export const FRAMES = {
     (x, why) => `조심할 쪽도 있어요. ${x} 사람과는 엇갈릴 수 있어요. ${why}`,
   ],
   start: [
-    () => "그래서 처음에는 서로의 속도부터 맞춰 보면 좋을 수 있어요.",
-    () => "그러니 초반에는 서로의 걸음을 천천히 맞춰 보면 좋을 수 있어요.",
-    () => "그래서 만나면 서로 편한 빠르기를 먼저 찾아보면 좋을 수 있어요.",
+    () => "끝으로, 처음에는 서로의 속도부터 맞춰 보면 좋을 수 있어요.",
+    () => "끝으로, 초반에는 서로의 걸음을 천천히 맞춰 보면 좋을 수 있어요.",
   ],
 };
 /** One of a list, not the same one again until all were used (per reading, so per visitor). */
@@ -361,14 +357,16 @@ export function answer(reading, topic, who, random = Math.random) {
     // the opening and the first thing read are one breath
     if (lines.length) lines[0] = `${frame(topic)} ${lines[0]}`;
     else lines.push(`${frame(topic)} ${who}님은 ${soften(say[SUBJECTS[topic].plain])}`);
-    if (topic === "love") lines.push(frame("pace"));
-    else {
+    // a thing to watch is already advice: the answer ends on it, with nothing hung after it
+    if (!low && topic === "love") lines.push(frame("pace"));
+    else if (!low) {
       // the advice names a temperament of a part just spoken about: that is something one can put to
       // use. Not one the first subject has said already (its two words and what it added to them).
       const first = new Set(reading.said.map((s) => s.word));
       for (const { name } of reading.said) first.add(reading.reasons.find((r) => r.name === name)?.facets.traits.find((t) => !first.has(t)));
-      const fits = (t) => !first.has(t) && !NOT_STRENGTH.includes(t);
-      const from = [...parts, ...(low ? [low] : [])].find((p) => (p.facets.traits ?? []).some(fits));
+      // nor one said a moment ago: "여기에 ...도 보여요" brings something not heard yet
+      const fits = (t) => !first.has(t) && !used.has(t) && !NOT_STRENGTH.includes(t);
+      const from = parts.find((p) => (p.facets.traits ?? []).some(fits));
       if (from) lines.push(frame("seeAlso", bareName(from), mark(from.facets.traits.find(fits))), frame("strengthAdvice"));
       else lines.push(frame("ownWay"));
     }
