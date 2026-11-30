@@ -5,7 +5,7 @@ import { getPoints, computeFrontFeatures, vertical } from "../features.js";
 import { estimatePose, frontalizePoints } from "../pose.js";
 import { applyPoseResidual, POSE_RESIDUAL, RESIDUAL_VERSION } from "../residual.js";
 import { CALIBRATION } from "../calibration.js";
-import { StableCapture, PoseCompare, COMPARE_STEPS, compareDeltas, relaxer, tierOptions, troubleVoice, attemptTally } from "../capture.js";
+import { StableCapture, PoseCompare, COMPARE_STEPS, compareDeltas, relaxer, tierOptions, troubleVoice, attemptTally, centreSquare, fromSquare } from "../capture.js";
 import { openCameraStream } from "../camera.js";
 import { h, cropFace } from "./kit.js";
 
@@ -81,7 +81,8 @@ async function model(delegate) {
   files ??= await mod.FilesetResolver.forVisionTasks(`${VENDOR}wasm`);
   return mod.FaceLandmarker.createFromOptions(files, {
     baseOptions: { modelAssetPath: `${VENDOR}face_landmarker.task`, delegate }, runningMode: "VIDEO", numFaces: 1,
-    minFaceDetectionConfidence: 0.6, minFacePresenceConfidence: 0.6, minTrackingConfidence: 0.6, outputFaceBlendshapes: true,
+    // the official defaults (0.6 before 2026-11-30): fewer faces missed
+    minFaceDetectionConfidence: 0.5, minFacePresenceConfidence: 0.5, minTrackingConfidence: 0.5, outputFaceBlendshapes: true,
   });
 }
 let loading = null;
@@ -137,6 +138,17 @@ async function run(video, alive, on, { limits: own, camera, widest = false }, ta
   // a page that gives its own limits (the phone) keeps them and its own ending
   const relax = own ? null : relaxer(); let tier = 0;
   const turned = {}; // the best picture of each head turn
+  const square = document.createElement("canvas"); const squared = square.getContext("2d");
+  /** Looks for the face: on the wide screen in the middle square (the phone: the whole picture). */
+  const detect = (t) => {
+    const crop = own ? null : centreSquare(video.videoWidth, video.videoHeight);
+    if (!crop) return landmarker.detectForVideo(video, t);
+    if (square.width !== crop.side) square.width = square.height = crop.side;
+    squared.drawImage(video, crop.x, crop.y, crop.side, crop.side, 0, 0, crop.side, crop.side);
+    tally.set.crop = 1;
+    const seen = landmarker.detectForVideo(square, t);
+    return { ...seen, faceLandmarks: (seen.faceLandmarks ?? []).map((points) => fromSquare(points, crop, video.videoWidth, video.videoHeight)) };
+  };
   const picture = () => {
     canvas.width = video.videoWidth; canvas.height = video.videoHeight;
     canvas.getContext("2d").drawImage(video, 0, 0);
@@ -166,7 +178,7 @@ async function run(video, alive, on, { limits: own, camera, widest = false }, ta
     if (!video.videoWidth) continue;
     const t = performance.now();
     let result;
-    try { result = landmarker.detectForVideo(video, t); } catch (error) {
+    try { result = detect(t); } catch (error) {
       if (onCpu) throw error;
       console.warn("measuring failed, switching to the CPU", error);
       landmarker = await model("CPU"); onCpu = true; continue;

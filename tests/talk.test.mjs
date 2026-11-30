@@ -1,4 +1,4 @@
-import { StableCapture, relaxer, tierOptions, RELAX, troubleVoice, VOICE } from "../dist/capture.js";
+import { StableCapture, relaxer, tierOptions, RELAX, troubleVoice, VOICE, centreSquare, fromSquare } from "../dist/capture.js";
 import { BOND, INSTEAD, bondOf } from "../dist/talk/bond.js";
 import { FACES } from "../dist/talk/couple.js";
 import { FACETS, VARIANTS, OPPOSITES } from "../dist/facets.js";
@@ -241,4 +241,21 @@ test("what is said about a capture follows what is happening now", () => {
   assert.equal(run(2050, 4000, "blink"), "blink"); // the old words do not stay
   assert.equal(voice(4050, "far"), "blink"); // one odd frame changes nothing
   assert.equal(run(4100, 4100 + VOICE.holdMs + VOICE.windowMs, null), null);
+});
+
+test("the face is looked for in the middle square and lands where it was", () => {
+  const crop = centreSquare(1280, 720);
+  assert.deepEqual(crop, { x: 280, y: 0, side: 720 });
+  assert.equal(centreSquare(720, 1280), null);
+  const [p] = fromSquare([{ x: 0.5, y: 0.25, z: 0.1 }], crop, 1280, 720);
+  assert.deepEqual([p.x * 1280, p.y * 720, p.z * 1280].map(Math.round), [640, 180, 72]);
+});
+
+test("at the end the eyes and the expression no longer hold a capture back", () => {
+  const capture = new StableCapture();
+  const frame = { pose: { yaw: 0, pitch: 0, roll: 0 }, blend: { eyeBlinkLeft: 0.7, eyeBlinkRight: 0.7 }, faceFill: 0.5, centerOffset: 0 };
+  Object.assign(capture.options, tierOptions(1));
+  assert.equal(capture.assess(frame).reason, "blink");
+  Object.assign(capture.options, tierOptions(2));
+  assert.equal(capture.assess(frame).ok, true);
 });

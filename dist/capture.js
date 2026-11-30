@@ -55,12 +55,15 @@ export const RELAX = {
   minFrames: 15,
   lastMs: 30000, // tier 2 this long after a face was first seen
   lastMinFaceFill: 0.28,
+  // a face at rest that reads as blinking, smiling or frowning (narrow eyes, glasses) gets through
+  lastLimits: { blink: 0.8, smile: 0.6, frown: 0.6 },
 };
 /** The options of a tier, to lay over a running capture. */
 export function tierOptions(tier) {
   if (!tier) return {};
   const { maxPitch, maxRoll, maxCenterOffset, minFaceFill, maxFaceFill, limits } = CAPTURE;
-  return { maxPitch, maxRoll, maxCenterOffset, maxFaceFill, limits, minFaceFill: tier > 1 ? RELAX.lastMinFaceFill : minFaceFill };
+  const last = tier > 1;
+  return { maxPitch, maxRoll, maxCenterOffset, maxFaceFill, limits: last ? { ...limits, ...RELAX.lastLimits } : limits, minFaceFill: last ? RELAX.lastMinFaceFill : minFaceFill };
 }
 /** Watches one capture: call with the time and the number of frames taken so far; returns the tier. */
 export function relaxer() {
@@ -111,6 +114,18 @@ export function attemptTally() {
       return { ...means, ...this.set, outcome, seconds: Math.round(seconds * 10) / 10, frames, found, reasons };
     },
   };
+}
+
+// The face is looked for in the middle square of a wide picture, the part the round mirror shows:
+// the model sees 128 x 128 pixels, so a face in the square is about 1.8 times as large to it as in
+// the whole 16:9 picture. A tall or square picture is used whole.
+export function centreSquare(width, height) {
+  const side = Math.min(width, height);
+  return width > height ? { x: Math.round((width - side) / 2), y: 0, side } : null;
+}
+/** Points found in the square (0..1 of it), as points of the whole picture. z goes by the width. */
+export function fromSquare(points, { x, y, side }, width, height) {
+  return points.map((p) => ({ ...p, x: (p.x * side + x) / width, y: (p.y * side + y) / height, z: (p.z * side) / width }));
 }
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));

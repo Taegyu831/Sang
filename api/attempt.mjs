@@ -4,7 +4,7 @@
 const ALLOWED_ORIGINS = ["https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
 const OUTCOMES = ["done", "left", "error"];
 const SCREENS = ["pc", "m"];
-const NUMBERS = ["seconds", "frames", "found", "used", "tier", "progress", "straight", "fill", "pitch", "yaw", "roll", "light", "width", "height"];
+const NUMBERS = ["seconds", "frames", "found", "used", "tier", "progress", "straight", "fill", "pitch", "yaw", "roll", "light", "width", "height", "crop"];
 const WORD = /^[A-Za-z][A-Za-z-]{0,30}$/;
 
 const WINDOW_MS = 10 * 60 * 1000;
