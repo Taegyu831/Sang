@@ -131,7 +131,10 @@ function makeArm(side) {
   return { group, set };
 }
 
+let made = 0; // each drawing on a page needs its own name for the desk's clip
+
 export function createCharacter() {
+  const desk = made++ ? `behind-desk-${made}` : "behind-desk";
   // ---- body: coat, shirt, tie ----
   const coat = el("path", { d: "M400 452 C312 452 242 478 238 582 C236 650 242 780 244 884 L556 884 C558 780 564 650 562 582 C558 478 488 452 400 452 Z", fill: COAT, ...line });
   const body = el("g", {}, coat,
@@ -176,9 +179,9 @@ export function createCharacter() {
     el("path", { d: rows, fill: "none", stroke: "#a9bfae", "stroke-width": 4, "stroke-linecap": "round" }));
   const torso = el("g", {}, body, head);
   const cut = el("rect", { x: -600, y: -600, width: 2000, height: 1500 });
-  const behind = el("g", { "clip-path": "url(#behind-desk)" }, torso);
+  const behind = el("g", { "clip-path": `url(#${desk})` }, torso);
   const arms = el("g", {}, left.group, right.group, folded, pen);
-  const root = el("svg", { viewBox: "0 0 800 900", class: "master", "aria-hidden": "true" }, el("clipPath", { id: "behind-desk" }, cut), behind, book, arms);
+  const root = el("svg", { viewBox: "0 0 800 900", class: "master", "aria-hidden": "true" }, el("clipPath", { id: desk }, cut), behind, book, arms);
 
   const now = { ...REST };
   let goal = { ...REST };

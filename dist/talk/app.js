@@ -85,7 +85,9 @@ function build() {
   const title = h("h1", "", h("span", "", "내 얼굴"), h("span", "mark", "읽어 보기"));
   const code = h("img", ""); code.src = new URL("./qr-phone.svg", import.meta.url).href; code.alt = "휴대폰 버전 QR 코드";
   const phone = h("div", "to-phone", code, h("p", "", h("b", "", "모바일로"), h("span", "", "카메라로 QR을 찍어 보세요")));
-  const cover = h("div", "cover", h("p", "team", "이음 | IUM"), ...floaters, h("div", "cover-mid", title, button("cta", () => notice(), "내 관상 보기")), phone);
+  // the grandfather waves from above the title, so that the start screen is not bare
+  const host = createCharacter(); host.desk(900); host.pose("hello"); // 900: the whole drawing, no desk
+  const cover = h("div", "cover", h("p", "team", "이음 | IUM"), ...floaters, h("div", "cover-mid", h("div", "peeker", host.el), title, button("cta", () => notice(), "내 관상 보기")), phone);
   // shown for a moment on an empty page, between the start screen and the first question
   const notes = h("div", "notice", ...["약 3분이면 돼요", "얼굴 사진은 저장되지 않아요", "얼굴 비율 숫자와 촬영 상태는 이름 없이 모아요"].map((t, i) => { const p = h("p", "", t); p.style.setProperty("--i", i); return p; }));
   document.body.append(cover, notes);

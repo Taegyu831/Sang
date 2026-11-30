@@ -162,6 +162,10 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .team { position: absolute; top: 3.2rem; left: 0; right: 0; text-align: center; font-size: 2rem; font-weight: 700; letter-spacing: 0.08em; color: var(--green); }
 .cover h1 { display: flex; align-items: baseline; justify-content: center; gap: 0.26em; white-space: nowrap; font-size: 13rem; line-height: 1.15; font-weight: 900; letter-spacing: -0.04em; }
 .cover h1 span { animation: arrive 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+/* the grandfather in his lime circle above the title; the middle sits lower to give him room */
+.cover-mid { translate: 0 6rem; }
+.peeker { position: absolute; left: 50%; translate: -50% 0; bottom: 100%; margin-bottom: 1.8rem; width: 36rem; height: 29rem; overflow: hidden; border-radius: 18rem 18rem 0 0; background: radial-gradient(circle at 50% 62%, var(--lime) 0 17rem, transparent 17.1rem); pointer-events: none; }
+.peeker svg { width: 34rem; height: 38.25rem; margin: 0 1rem; }
 /* uneven on purpose: Hangul sits low in its line, so this leaves the same room on all four sides */
 .cover h1 .mark { background: var(--lime); padding: 0.14em 0.21em 0 0.19em; border-radius: 0.2em; animation-delay: 0.14s; }
 .to-phone { position: absolute; bottom: 3.4rem; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 2.4rem; padding: 1.4rem 4rem 1.4rem 1.4rem; border-radius: 2.8rem; background: var(--white); box-shadow: 0 1rem 2.4rem rgba(31, 59, 48, 0.18); white-space: nowrap; }
