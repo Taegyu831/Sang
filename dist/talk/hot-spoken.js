@@ -1,8 +1,8 @@
-// The exhibition's readings (talk/spoken.js), or the spicy wording of the same face when the switch
+// The exhibition's readings (spoken.js), or the spicy wording of the same face when the switch
 // is on. Which parts are read, and in what order, is the same in both.
-import * as mild from "../talk/spoken.js";
-import { bondOf } from "../talk/bond.js";
-import { HOT, FRAME, hotOf } from "./lines.js";
+import * as mild from "./spoken.js";
+import { bondOf } from "./bond.js";
+import { HOT, FRAME, hotOf } from "./hot-lines.js";
 
 export const { TOPICS, readingFor, draw, josa, anyName, fitOf, partnerFaceOf } = mild;
 export const mood = { hot: false };

@@ -1,4 +1,4 @@
-// The spicy readings (trial, 2026-11-30, the team lead's idea): the same faces, said bluntly.
+// The spicy readings (2026-11-30, the team lead's idea): the same faces, said bluntly.
 // What each line leans on is in parts.json, mostly the readings the exhibition version left out.
 // ARTIFICIAL: every sentence here is ours, and the sharpening and the jokes are not in any source.
 // Left out on purpose even here: death and lifespan, illness, children, divorce or losing a partner,

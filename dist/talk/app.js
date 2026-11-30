@@ -17,7 +17,8 @@ import { coupleEndpoint, requestCouple } from "./couple.js";
 import { createCharacter } from "./character.js";
 import { createHow } from "./how-view.js";
 import { captureFace, stopCamera, prepare as prepareModel, createCue, ASKS, TROUBLE } from "./capture-room.js";
-import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf, partnerFaceOf } from "./spoken.js";
+import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf, partnerFaceOf, mood } from "./hot-spoken.js";
+import { SAY, CHAT as HOT_CHAT, CLOSING as HOT_CLOSING, greet } from "./hot-lines.js";
 import { ROOM } from "./room.js";
 
 // ARTIFICIAL: timings (ms).
@@ -55,6 +56,21 @@ let content = null;
 const fresh = () => ({ gender: null, age: null, name: null, shared: false, face: null, reading: null, heard: [], partner: "", couple: null });
 let visitor = fresh();
 let master = null;
+let host = null; // the one waving on the start screen
+let toggle = null;
+/** What the master says, in the voice of the switch. */
+const tone = (line) => (mood.hot ? SAY[line] ?? line : line);
+const chatOf = (key) => (mood.hot ? HOT_CHAT : CHAT)[key];
+let switching = 0;
+function setHot(on, instant = false) {
+  mood.hot = on;
+  clearTimeout(switching);
+  document.body.classList.toggle("switching", !instant);
+  switching = setTimeout(() => document.body.classList.remove("switching"), 700);
+  document.body.classList.toggle("hot", on);
+  host?.mood(on, instant); master?.mood(on, instant);
+  toggle?.setAttribute("aria-checked", String(on));
+}
 let ui = null;
 let run = 0;
 let scene = "";
@@ -86,8 +102,11 @@ function build() {
   const code = h("img", ""); code.src = new URL("./qr-phone.svg", import.meta.url).href; code.alt = "휴대폰 버전 QR 코드";
   const phone = h("div", "to-phone", code, h("p", "", h("b", "", "모바일로"), h("span", "", "카메라로 QR을 찍어 보세요")));
   // the grandfather waves from above the title, so that the start screen is not bare
-  const host = createCharacter(); host.desk(900); host.pose("hello"); // 900: the whole drawing, no desk
-  const cover = h("div", "cover", h("p", "team", "이음 | IUM"), ...floaters, h("div", "cover-mid", h("div", "peeker", host.el), title, button("cta", () => notice(), "내 관상 보기")), phone);
+  host = createCharacter(); host.desk(900); host.pose("hello"); // 900: the whole drawing, no desk
+  toggle = button("taste", () => setHot(!mood.hot), "");
+  toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", "false"); toggle.setAttribute("aria-label", "매운맛");
+  toggle.append(h("span", "", "순한맛"), h("i", ""), h("span", "", "매운맛"));
+  const cover = h("div", "cover", h("p", "team", "이음 | IUM"), toggle, ...floaters, h("div", "cover-mid", h("div", "peeker", host.el), title, button("cta", () => notice(), "내 관상 보기")), phone);
   // shown for a moment on an empty page, between the start screen and the first question
   const notes = h("div", "notice", ...["약 3분이면 돼요", "얼굴 사진은 저장되지 않아요", "얼굴 비율 숫자와 촬영 상태는 이름 없이 모아요"].map((t, i) => { const p = h("p", "", t); p.style.setProperty("--i", i); return p; }));
   document.body.append(cover, notes);
@@ -134,6 +153,7 @@ function marked(tag, className, text) {
 /** Speaks one sentence: typed with the mouth moving. A key or click shows it whole, then moves on.
  *  `hold`: how long it stays afterwards; null waits for nothing (a question stays on screen). */
 async function say(ctx, line, { hold, type = T.type } = {}) {
+  line = tone(line);
   const whole = strip(line);
   const mine = ++speech; // a newer sentence silences this one
   let rush = false;
@@ -268,6 +288,7 @@ async function write(ctx, line, step = READ.write, hurry = () => false, closing 
 
 // ---------- the conversation ----------
 function attract() {
+  if (visitor.begun) setHot(false, true); // the next visitor starts with the gentle one
   enter("attract");
   visitor.couple?.stop.abort();
   visitor = fresh();
@@ -287,6 +308,7 @@ async function pause(ctx, ms) {
 /** A moment on an empty page: how long it takes and what happens to the face. */
 async function notice() {
   const ctx = enter("notice");
+  visitor.begun = true;
   if (await pause(ctx, T.notice)) ask();
 }
 async function ask() {
@@ -325,7 +347,7 @@ async function ask() {
     if (!ctx.alive()) return;
   }
   master.pose("peek");
-  if (!(await say(ctx, `알겠어요. ${visitor.name}님, 이제 얼굴을 볼게요.`, { hold: 500 }))) return;
+  if (!(await say(ctx, mood.hot ? greet(visitor.name) : `알겠어요. ${visitor.name}님, 이제 얼굴을 볼게요.`, { hold: 500 }))) return;
   shoot();
 }
 
@@ -408,7 +430,7 @@ async function ponder() {
   prepare();
   heading(`${visitor.name}님의 상`);
   const parts = visitor.reading.read.slice(0, 3);
-  const chat = (key) => draw(visitor.reading, `chat-${key}`, CHAT[key]);
+  const chat = (key) => draw(visitor.reading, `chat-${mood.hot}-${key}`, chatOf(key));
   const mumbles = [chat("look"), ...parts.map((p, i) => chat(["first", "second", "third"][i])(p.part))];
   const gestures = ["sky", "write", "think", "write"];
   for (const [i, text] of mumbles.entries()) {
@@ -428,7 +450,7 @@ async function menu() {
   if (!ui.book.querySelector("h3")) heading(`${visitor.name}님의 상`);
   master.pose("listen");
   const first = !visitor.heard.length;
-  say(ctx, first ? draw(visitor.reading, "chat-ask", CHAT.ask)(visitor.name) : draw(visitor.reading, "chat-more", CHAT.more), { hold: null });
+  say(ctx, first ? draw(visitor.reading, `chat-${mood.hot}-ask`, chatOf("ask"))(visitor.name) : draw(visitor.reading, `chat-${mood.hot}-more`, chatOf("more")), { hold: null });
   // the small tag on the one question that ends in a generated picture, when one is on its way
   const pictured = visitor.couple && !visitor.couple.shown;
   const chosen = choose(ctx, left.map((t) => [t.ask, t.id, t.id === "bond" && pictured ? "has-ai" : ""]), { idle: T.menuIdle, className: "orbit" });
@@ -496,7 +518,7 @@ async function ending() {
     if (!job.done || job.image) if (!(await say(ctx, "가기 전에, 인연 사진부터 보여 드릴게요.", { hold: 500 }))) return;
     if (!(await couplePicture(ctx))) return;
   }
-  const [intro, ...words] = CLOSING_SPOKEN;
+  const [intro, ...words] = mood.hot ? HOT_CLOSING : CLOSING_SPOKEN;
   master.pose("push");
   if (!(await say(ctx, intro, { hold: 400 }))) return;
   showSaying();
@@ -636,6 +658,7 @@ addEventListener("keydown", (event) => {
 });
 const jump = DEV ? params.get("scene") : null;
 if (DEV && params.get("sample") === "1") visitor.face = sampleFace();
+if (DEV && params.get("hot") === "1") setHot(true, true);
 if (jump === "menu") menu();
 else if (jump === "read") { prepare(); read(params.get("topic") ?? "self"); }
 else if (jump === "end") ending();

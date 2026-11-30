@@ -1,3 +1,5 @@
+// His second mood (2026-11-30, the spicy switch): switched on, he takes
+// his glasses off, glares, and taps a folded fan on his palm instead of waving. ARTIFICIAL: all of it.
 // The master: a two-heads-tall bald gentleman with glasses, a moustache and a
 // white coat, simplified from a reference picture the team chose, with an open book on the desk.
 // Arms are two sleeves with a real elbow (shoulder -> elbow -> wrist), so that they bend like arms
@@ -41,6 +43,7 @@ export const POSES = {
   right: { clasp: 0, turn: 1, tilt: 8, dx: 30, ex: 7, brow: 0, smile: 10, ...REST_L, rx: 688, ry: 470, rex: 635, rey: 665 },
   clench: { clasp: 0, open: 0.12, brow: 24, lift: 8, smile: 0, wide: 36, dy: 6, lx: 205, ly: 500, lex: 150, ley: 690, rx: 595, ry: 500, rex: 650, rey: 690 },
   smile: { clasp: 0, happy: 1, brow: -10, lift: -12, smile: 22, wide: 44, gape: 24, tilt: -4, lx: 235, ly: 490, lex: 190, ley: 710, rx: 565, ry: 490, rex: 610, rey: 710 },
+  menace: { clasp: 0, lean: 1.06, tilt: 3, dy: 6, brow: 8, lift: 2, smile: -8, wide: 34, gape: 0, lx: 322, ly: 646, lex: 172, ley: 712, rx: 640, ry: 490, rex: 682, rey: 660 },
   cheer: { clasp: 0, happy: 1, brow: -12, lift: -14, smile: 22, wide: 40, gape: 20, dy: -14, lx: 135, ly: 335, lex: 145, ley: 560, rx: 665, ry: 335, rex: 655, rey: 560 },
 };
 
@@ -158,11 +161,13 @@ export function createCharacter() {
   const glint = (x) => el("path", { d: `M${x - 44} 316 q6 -24 30 -30`, fill: "none", stroke: "#fff", "stroke-width": 9, "stroke-linecap": "round", opacity: 0 });
   const glints = [glint(325), glint(475)];
   const glasses = el("g", {}, rim(325), rim(475), el("path", { d: "M389 308 q11 -12 22 0 M261 306 L208 326 M539 306 L592 326", ...thin, "stroke-width": 10 }), ...glints);
+  const glare = el("path", { d: "M282 292 L364 318 M518 292 L436 318", fill: "none", stroke: INK, "stroke-width": 11, "stroke-linecap": "round", opacity: 0 });
+  const vein = el("path", { d: "M-24 -8 Q-8 -8 -8 -24 M8 -24 Q8 -8 24 -8 M24 8 Q8 8 8 24 M-8 24 Q-8 8 -24 8", fill: "none", stroke: "#c8321e", "stroke-width": 8, "stroke-linecap": "round", opacity: 0 });
   const nose = el("path", { d: "M388 372 Q400 396 416 382", ...thin, "stroke-width": 7 });
   const moustache = el("path", { d: "M400 408 C380 394 346 400 332 432 C356 424 374 434 400 424 C426 434 444 424 468 432 C454 400 420 394 400 408 Z", fill: "#b9b1ad", ...line, "stroke-width": 6 });
   const mouth = el("path", { ...line, "stroke-width": 7, fill: "none" });
-  const face = el("g", {}, ...blush, glasses, ...eyes.flatMap((e) => [e.dot, e.arc]), ...brows, mouth, moustache, nose);
-  const head = el("g", {}, sides, skull, shine, face);
+  const face = el("g", {}, ...blush, glasses, ...eyes.flatMap((e) => [e.dot, e.arc]), glare, ...brows, mouth, moustache, nose);
+  const head = el("g", {}, sides, skull, shine, face, vein);
   // ---- arms and what the hands hold ----
   const left = makeArm(-1); const right = makeArm(1);
   const knuckle = (x, y, turn) => el("ellipse", { cx: x, cy: y, rx: 17, ry: 30, fill: SKIN, ...line, "stroke-width": 6, transform: `rotate(${turn} ${x} ${y})` });
@@ -170,6 +175,11 @@ export function createCharacter() {
     el("path", { d: "M-78 14 C-84 -30 -44 -50 0 -42 C44 -50 84 -30 78 14 C70 46 34 50 0 40 C-34 50 -70 46 -78 14 Z", fill: SKIN, ...line }),
     knuckle(-39, -22, 52), knuckle(39, -22, -52), knuckle(-19, -8, 58), knuckle(19, -8, -58), knuckle(-3, 8, 62));
   const pen = el("g", {}, el("path", { d: "M-6 14 L54 -72", stroke: "#4f8a5f", "stroke-width": 18, "stroke-linecap": "round" }), el("path", { d: "M-6 14 l-12 18", stroke: INK, "stroke-width": 7, "stroke-linecap": "round" }));
+  const fan = el("g", { opacity: 0 },
+    el("path", { d: "M-34 -13 L178 -22 Q190 0 178 22 L-34 13 Z", fill: "#f7efd8", ...line, "stroke-width": 7 }),
+    el("path", { d: "M-20 -4 L172 -9 M-20 5 L172 9", ...thin, "stroke-width": 4 }),
+    el("path", { d: "M-34 -13 L2 -15 L2 15 L-34 13 Z", fill: "#8a3524", ...line, "stroke-width": 6 }));
+  const burst = el("path", { d: "M-34 -30 L-66 -56 M-44 6 L-86 6 M-30 40 L-60 68 M0 -44 L-4 -82", fill: "none", stroke: "#c8321e", "stroke-width": 11, "stroke-linecap": "round", opacity: 0 });
   // The open book on the desk, between the elbows: where the pen writes.
   const rows = [736, 752, 768].flatMap((y, i) => [`M${262 - i * 7} ${y} Q${322 - i * 3} ${y - 9} 382 ${y + 2}`, `M418 ${y + 2} Q${478 + i * 3} ${y - 9} ${538 + i * 7} ${y}`]).join(" ");
   const book = el("g", { class: "desk-book" },
@@ -180,7 +190,7 @@ export function createCharacter() {
   const torso = el("g", {}, body, head);
   const cut = el("rect", { x: -600, y: -600, width: 2000, height: 1500 });
   const behind = el("g", { "clip-path": `url(#${desk})` }, torso);
-  const arms = el("g", {}, left.group, right.group, folded, pen);
+  const arms = el("g", {}, fan, left.group, right.group, folded, pen, burst);
   const root = el("svg", { viewBox: "0 0 800 900", class: "master", "aria-hidden": "true" }, el("clipPath", { id: desk }, cut), behind, book, arms);
 
   const now = { ...REST };
@@ -189,6 +199,10 @@ export function createCharacter() {
   let since = 0;
   let talking = false;
   let blinkAt = 2;
+  let hot = false;
+  let switchedAt = -9;
+  const goalOf = (pose) => ({ ...REST, ...(hot && pose === "hello" ? POSES.menace : POSES[pose]) });
+  const ease = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
   function draw(t) {
     const wave = Math.sin;
     const k = still ? 1 : 0.13;
@@ -213,6 +227,30 @@ export function createCharacter() {
     if (name === "push") { v.gy = age < 0.55 ? 28 : 28 * Math.max(0, 1 - (age - 0.55) * 5); v.ry += v.gy; }
     const talk = talking ? Math.abs(wave(t * 13)) * (0.6 + 0.4 * wave(t * 5.3)) : 0;
     if (talking) { v.dy += wave(t * 7) * 2.5; v.lift -= talk * 3; }
+    // the change of mood takes a little over a second: the hand takes the glasses (or brings them back)
+    const u = still ? 1 : Math.max(0, Math.min(1, (t - switchedAt) / 1.15));
+    const fierce = hot ? ease((u - 0.45) / 0.3) : 1 - ease((u - 0.15) / 0.3);
+    const off = hot ? ease((u - 0.3) / 0.4) : 1 - ease((u - 0.35) / 0.35);
+    if (u < 1) {
+      const w = ease(u / 0.22) * (1 - ease((u - 0.8) / 0.2));
+      const mix = (a, b) => a + (b - a) * w;
+      v.clasp *= 1 - w;
+      v.rx = mix(v.rx, 590 + 130 * off); v.ry = mix(v.ry, 392 + 250 * off); v.rex = mix(v.rex, 690); v.rey = mix(v.rey, 640);
+    }
+    // glare: brows down and in, a hard mouth, narrow eyes
+    v.wink *= 1 - fierce; v.brow += 17 * fierce; v.lift += 15 * fierce; v.open *= 1 - 0.28 * fierce;
+    if (v.happy < 0.5) v.smile += (Math.min(v.smile, -13) - v.smile) * fierce;
+    // the fan: raised slowly, brought down hard on the other palm
+    const armed = name === "hello" && hot && u >= 1;
+    let angle = -118; let hit = 0;
+    if (armed) {
+      const p = t % 1.5;
+      const high = p < 1.0 ? ease(p / 0.75) : p < 1.12 ? 1 - ease((p - 1.0) / 0.1) : 0;
+      v.rx = 462 + 214 * high; v.ry = 604 - 132 * high;
+      angle = 177 + 113 * Math.min(1, high * 2.4); // as it rises it turns up and away from the face
+      hit = p >= 1.1 && p < 1.34 ? 1 - (p - 1.1) / 0.24 : 0;
+      v.dy += hit * 7; v.lift += hit * 4;
+    }
     let blink = 1;
     if (t > blinkAt) { blink = 0.1; if (t > blinkAt + 0.13) blinkAt = t + 2.2 + Math.random() * 2.5; }
 
@@ -225,6 +263,7 @@ export function createCharacter() {
     shine.setAttribute("transform", `translate(${v.turn * 26} ${v.nod * 12})`);
     eyes.forEach((e, i) => {
       const closed = Math.max(v.happy, i === 1 ? v.wink : 0);
+      e.dot.setAttribute("rx", 12 - 2.5 * fierce);
       e.dot.setAttribute("cx", e.x + v.ex); e.dot.setAttribute("cy", 322 + v.ey);
       e.dot.setAttribute("ry", 15 * Math.max(0.12, Math.min(v.open, blink)));
       e.dot.setAttribute("opacity", 1 - closed);
@@ -235,7 +274,13 @@ export function createCharacter() {
       // a positive `brow` pulls the inner ends down: the serious look
       b.setAttribute("transform", `translate(0 ${v.lift}) rotate(${-side * v.brow} ${400 + side * 76} 240)`);
     });
-    glasses.setAttribute("transform", `translate(0 ${v.gy})`);
+    glasses.setAttribute("transform", `translate(${170 * off} ${v.gy + 270 * off}) rotate(${34 * off} 400 322)`);
+    glasses.setAttribute("opacity", 1 - ease((off - 0.7) / 0.3));
+    glare.setAttribute("opacity", fierce);
+    brows.forEach((b) => b.setAttribute("stroke-width", 18 + 7 * fierce));
+    blush.forEach((b) => b.setAttribute("opacity", 0.55 * (1 - fierce)));
+    vein.setAttribute("opacity", fierce);
+    vein.setAttribute("transform", `translate(540 170) scale(${1 + 0.12 * wave(t * 6) + 0.2 * hit})`);
     const flash = name === "focus" ? 0.55 + 0.45 * wave(t * 5) : name === "push" && age > 0.6 && age < 1.3 ? 1 : 0.35;
     glints.forEach((g) => g.setAttribute("opacity", flash));
     const gape = v.gape + talk * 22; const w = v.wide; const y = 456;
@@ -247,6 +292,10 @@ export function createCharacter() {
     folded.setAttribute("transform", `translate(${(v.lx + v.rx) / 2} ${(v.ly + v.ry) / 2 - 22}) scale(1.16)`);
     folded.setAttribute("opacity", together ? 1 : 0);
     pen.setAttribute("transform", `translate(${hold.x} ${hold.y})`); pen.setAttribute("opacity", Math.max(0, v.pen * 2 - 1));
+    fan.setAttribute("transform", `translate(${hold.x} ${hold.y}) rotate(${angle})`);
+    fan.setAttribute("opacity", armed ? 1 : 0);
+    burst.setAttribute("opacity", hit);
+    burst.setAttribute("transform", `translate(292 604) scale(${1.25 - 0.35 * hit})`);
   }
   let shown = false;
   const frame = (ms) => {
@@ -258,7 +307,8 @@ export function createCharacter() {
   return {
     el: root,
     desk(y) { cut.setAttribute("height", y + 600); },
-    pose(next) { if (!POSES[next]) return; name = next; goal = { ...REST, ...POSES[next] }; since = performance.now() / 1000; root.dataset.pose = next; },
+    mood(on, instant = false) { if (on === hot) return; hot = on; goal = goalOf(name); const t = performance.now() / 1000; switchedAt = instant ? -9 : t; since = t; },
+    pose(next) { if (!POSES[next]) return; name = next; goal = goalOf(next); since = performance.now() / 1000; root.dataset.pose = next; },
     talk(on) { talking = on; },
   };
 }

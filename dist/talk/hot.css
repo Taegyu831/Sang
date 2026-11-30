@@ -1,8 +1,8 @@
-/* The spicy trial: the same layout in warmer, redder colours. ARTIFICIAL: every colour here. */
+/* The spicy switch: the same layout in warmer, redder colours. ARTIFICIAL: every colour here. */
 body.hot { --paper: #f7e7df; --ink: #43201b; --lime: #ff9d72; --lime-soft: #ffd2bd; --white: #fff9f5; --green: #a8321c; --green-soft: #c75b40; --rim: #fdf0e9; --shadow: 0 1rem 2.4rem rgba(100, 30, 16, 0.24); }
 body.hot, html:has(body.hot) { background: var(--paper); }
-body, .cover, .scene, .room, .bubble, .table, .cta, .float, .cover h1 .mark, .peeker { transition: background-color 0.5s, color 0.5s, transform 0.6s cubic-bezier(0.2, 1.2, 0.35, 1); }
-.cover { transition: transform 0.8s cubic-bezier(0.7, 0, 0.2, 1), background-color 0.5s; }
+/* colours fade only while the switch is moving, so nothing else's motion is touched */
+body.switching, body.switching .cover, body.switching .cover * { transition: background-color 0.5s, color 0.5s, translate 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) !important; }
 /* the drawings carry their colours in attributes */
 body.hot [fill="#d6f26a"] { fill: #ff9d72; }
 body.hot [fill="#e6f4b4"], body.hot [fill="#e9f6b6"] { fill: #ffd2bd; }
