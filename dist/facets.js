@@ -11,12 +11,12 @@
 export const FACETS = {
   "forehead.high": { traits: ["지적임", "폭넓은 친화력", "강한 생활력"], work: ["학업과 출세운"], early: ["부모의 덕"], caution: ["이상만 좇는 경향"], people: ["여러 사람과 편히 어울리는 품"] },
   "forehead.low": { traits: ["판단력", "깊은 정", "한 분야에 깊이 집중하는 성향"], earlyMinus: ["일찍부터 스스로 해 나가야 하는 점"], work: ["감각을 살리는 예술 쪽 재능"] },
-  "thirds.upperThird.high": { work: ["학업운"], early: ["부모 복", "든든한 뒷받침"], caution: ["다소 부족한 현실 감각"] },
+  "thirds.upperThird.high": { work: ["학업운"], early: ["부모 복", "든든한 뒷받침"], caution: ["현실 감각이 부족할 수 있는 면"] },
   "thirds.upperThird.low": { traits: ["풍부한 감성", "예체능 감각"], earlyMinus: ["오르내림이 있는 흐름"], late: ["스스로 길을 여는 힘"] },
   "thirds.middleThird.high": { work: ["활발한 사회 활동", "이른 자리 잡기"], mid: ["힘이 실리는 운"] },
   "thirds.middleThird.low": { midMinus: ["힘을 더 들여야 할 수 있는 흐름"], early: ["도드라지는 운"], late: ["도드라지는 운"] },
   "thirds.lowerThird.high": { traits: ["강한 인내심", "뛰어난 공감 능력"], late: ["안정된 생활", "든든한 뒷심"] },
-  "thirds.lowerThird.low": { traits: ["순발력", "빠른 결정", "사교성"], caution: ["약한 인내심", "통솔력이 부족할 수 있는 면"], work: ["홍보와 디자인에 맞는 순발력"], peopleMinus: ["빨리 뜨거워졌다 식는 마음"] },
+  "thirds.lowerThird.low": { traits: ["순발력", "빠른 결정", "사교성"], caution: ["인내심이 약해질 수 있는 면", "통솔력이 부족할 수 있는 면"], work: ["홍보와 디자인에 맞는 순발력"], peopleMinus: ["빨리 뜨거워졌다 식는 마음"] },
   "eyeGap.high": { traits: ["넓은 마음", "사람을 받아 주는 너그러움", "느긋함"], work: ["복이 많은 재물운"], caution: ["돈을 헤프게 쓰는 버릇"], people: ["먼저 쉽게 열리는 마음"] },
   "eyeGap.low": { traits: ["예민한 감정", "집중력", "섬세함", "현실을 먼저 챙기는 면"], caution: ["가까운 사이에서 자주 부딪히는 면"], peopleMinus: ["가까운 사이의 잦은 다툼"] },
   "eyeSize.high": { traits: ["풍부한 감수성", "솔직한 표현", "사교성"], caution: ["유혹에 약한 면", "새것에 쉽게 끌려 유혹에 약한 면", "금방 싫증 내는 면"], work: ["넓은 무대에서 펼치는 활동력"], people: ["설렘이 자주 찾아오는 연애운"] },
@@ -26,31 +26,31 @@ export const FACETS = {
   "eyeOpen.high": { traits: ["명랑함", "예리한 감각", "따뜻함"], work: ["부지런함이 불러오는 큰 재물"], caution: ["분위기에 약한 면"] },
   "eyeOpen.low": { traits: ["진중함", "강한 책임감", "통찰력"], people: ["좁고 깊은 인간관계"], work: ["꼼꼼함과 세심함으로 챙기는 재물운"] },
   "eyeTilt.high": { traits: ["강한 자존심", "의지", "승부욕", "실행력"], caution: ["남과 부딪히기 쉬운 성격"], work: ["도전에 강한 사업 감각"] },
-  "eyeTilt.low": { traits: ["많은 정", "온화함", "깊은 배려심"], people: ["좋은 결혼운과 인덕"], caution: ["거절하지 못해 보는 손해"], work: ["돌보고 가르치는 일의 재능"] },
+  "eyeTilt.low": { traits: ["많은 정", "온화함", "깊은 배려심"], people: ["좋은 결혼운과 인덕"], caution: ["거절을 못 해 손해 보기 쉬운 면"], work: ["돌보고 가르치는 일의 재능"] },
   "eyeAsym.high": { traits: ["재치"], peopleMinus: ["가족과 마음을 맞추는 일"], caution: ["겉과 속이 다를 수 있는 면"], work: ["개성을 살리는 창작 재능"] },
   // "재물을 잘 지키는 힘": parts.json noseWidth high ("콧볼이 넓으면 처세술이 뛰어나고 재물을 잘 지킵니다", n=2), told with the vessel wording.
   "noseWidth.high": { traits: ["일을 주도하는 실천력"], work: ["재물을 담는 큰 그릇", "재물을 잘 지키는 힘", "경제 감각"], people: ["통 크게 베풀어 받는 사랑"] },
-  "noseWidth.low": { traits: ["뛰어난 자기 관리"], workMinus: ["재물이 새기 쉬운 흐름"], caution: ["경제적인 소심함"] },
-  "noseLength.high": { traits: ["강한 자존심과 책임감", "기품", "한 우물을 파는 성향"], caution: ["부족한 융통성", "보수적인 태도"], work: ["한 우물을 파서 얻는 신뢰"] },
+  "noseWidth.low": { traits: ["뛰어난 자기 관리"], workMinus: ["재물이 새기 쉬운 흐름"], caution: ["씀씀이에 지나치게 조심스러운 면"] },
+  "noseLength.high": { traits: ["강한 자존심과 책임감", "기품", "한 우물을 파는 성향"], caution: ["융통성이 부족할 수 있는 면", "보수적인 태도"], work: ["한 우물을 파서 얻는 신뢰"] },
   "noseLength.low": { traits: ["융통성", "용기", "몸으로 하는 부지런함"], workMinus: ["재물이 모이기 어려운 흐름"] },
   "mouthFace.high": { traits: ["대담함", "행동력", "결단력"], work: ["큰일을 벌이는 리더십", "좋은 재물운과 장래성"], people: ["주변에 사람이 모이는 호탕함"] },
   "mouthFace.low": { traits: ["여린 마음", "신중함", "꼼꼼함", "성실함", "창의력과 예술성"], work: ["야무지게 끝맺는 마무리 힘"] },
   "lipFull.high": { traits: ["깊은 애정", "넉넉한 정", "꾸준한 노력"], work: ["풍족한 생활"], people: ["정에 푹 빠지는 사랑"] },
   "lipFull.low": { traits: ["명랑함", "순발력", "논리력", "말솜씨"], caution: ["차갑게 따지는 것처럼 보이는 면"], work: ["말로 사람을 움직이는 힘"] },
-  "lipRatio.high": { traits: ["깊은 애정", "감수성", "풍부한 언어 능력"], caution: ["마음이 앞선 참견"], people: ["아낌없이 주는 사랑"] },
-  "lipRatio.low": { traits: ["원하는 것에 솔직한 태도", "타고난 활력"], caution: ["강한 방어심"] },
+  "lipRatio.high": { traits: ["깊은 애정", "감수성", "풍부한 언어 능력"], caution: ["마음이 앞서 참견하기 쉬운 면"], people: ["아낌없이 주는 사랑"] },
+  "lipRatio.low": { traits: ["원하는 것에 솔직한 태도", "타고난 활력"], caution: ["마음의 문을 쉽게 열지 않는 면"] },
   "mouthLift.high": { traits: ["낙천성", "사교성"], people: ["사람을 끄는 매력"], work: ["복이 따르는 밝은 운"], caution: ["씀씀이가 커지기 쉬운 점"] },
   "mouthLift.low": { traits: ["강한 신념", "신중함", "진지함"], caution: ["한번 정하면 잘 굽히지 않는 면"], work: ["소신을 지키며 일하는 신중함"] },
   "philtrum.high": { traits: ["강한 인내심", "느긋함"], work: ["재물이 따르는 복"], late: ["안정된 생활"], people: ["믿음으로 이어지는 부부 사이"] },
-  "philtrum.low": { traits: ["활발함", "애교", "호기심"], caution: ["앞서는 말과 행동", "쉽게 싫증 내는 면"], work: ["변화 속에서 찾는 새 기회"], people: ["빠르게 불붙는 뜨거운 연애"] },
+  "philtrum.low": { traits: ["활발함", "애교", "호기심"], caution: ["말과 행동이 앞서는 면", "쉽게 싫증 내는 면"], work: ["변화 속에서 찾는 새 기회"], people: ["빠르게 불붙는 뜨거운 연애"] },
   "cheek.high": { traits: ["야망", "추진력", "강한 자립심"], people: ["먼저 밀고 나가는 힘"], caution: ["가까운 사이에서 잘 굽히지 않는 면"], work: ["앞장서서 자수성가하는 리더십"] },
   "cheek.low": { traits: ["온순함", "실질적인 태도", "조화로운 인상"], work: ["남을 돕는 자리에서 얻는 인정"] },
-  "jaw.high": { traits: ["강한 의지", "인내심", "목표를 끝까지 이루는 성실함"], late: ["든든한 운", "따르는 사람이 생기는 복"], caution: ["센 고집"], work: ["끝까지 밀고 가는 사업 수완"], people: ["한결같이 성실한 애정"] },
+  "jaw.high": { traits: ["강한 의지", "인내심", "목표를 끝까지 이루는 성실함"], late: ["든든한 운", "따르는 사람이 생기는 복"], caution: ["고집이 센 면"], work: ["끝까지 밀고 가는 사업 수완"], people: ["한결같이 성실한 애정"] },
   "jaw.low": { traits: ["정열", "깔끔한 인상"], lateMinus: ["나중에 버티는 힘이 덜할 수 있는 점"], work: ["면접에서 돋보이는 깔끔한 인상"] },
   "chin.high": { traits: ["깊은 배려심", "친절함"], late: ["안정된 생활", "따르는 사람이 생기는 복"], work: ["함께 일할 사람이 따르는 복"], people: ["가정을 아끼는 따뜻한 마음"] },
   "chin.low": { traits: ["열정", "목표 지향성", "리더의 기질"], peopleMinus: ["기복이 있는 연애"], lateMinus: ["기복이 있는 노후"], workMinus: ["모은 것을 지키는 일"] },
   "symmetry.high": { traits: ["안정된 마음", "일관성"] },
-  "symmetry.low": { caution: ["성격의 기복"], peopleMinus: ["가족과 마음을 맞추는 일"] },
+  "symmetry.low": { caution: ["기분이 오르내리는 면"], peopleMinus: ["가족과 마음을 맞추는 일"] },
 };
 
 /**
@@ -87,7 +87,7 @@ export const VARIANTS = {
 
 // Words that read as opposites when one visit hears both (the team's list, 2026-11-29). The one told
 // first stays: the two words of the first sentence, then the parts in their order.
-export const OPPOSITES = [["여린 마음", "야망"], ["온순함", "센 고집"], ["신중함", "대담함"], ["사교성", "좁지만 깊은 관계"], ["사교성", "좁고 깊은 인간관계"], ["가정을 아끼는 따뜻한 마음", "가족과 마음을 맞추는 일"]];
+export const OPPOSITES = [["여린 마음", "야망"], ["온순함", "고집이 센 면"], ["신중함", "대담함"], ["사교성", "좁지만 깊은 관계"], ["사교성", "좁고 깊은 인간관계"], ["가정을 아끼는 따뜻한 마음", "가족과 마음을 맞추는 일"]];
 export const opposed = (word, others) => OPPOSITES.some(([a, b]) => (word === a && others.includes(b)) || (word === b && others.includes(a)));
 
 export function facetsOf(part) {
