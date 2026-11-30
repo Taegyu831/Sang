@@ -2,7 +2,7 @@
 // is on. Which parts are read, and in what order, is the same in both.
 import * as mild from "./spoken.js";
 import { bondOf } from "./bond.js";
-import { HOT, FRAME, hotOf } from "./hot-lines.js";
+import { HOT, FRAME, hotOf, jabsOf } from "./hot-lines.js";
 
 export const { TOPICS, readingFor, draw, josa, anyName, fitOf, partnerFaceOf } = mild;
 export const mood = { hot: false };
@@ -49,6 +49,11 @@ export function answer(reading, topic, who, random = Math.random) {
       lines.push(FRAME.instead[second.entry[2]]);
     } else lines.push(...FRAME.noBond);
   }
+  // the sting goes in just before the closing advice; a face with none for this subject gets none
+  // one that ends in words already said ("욕심이 앞서 달려") is passed over
+  const heard = lines.join(" ").replace(/[⟦⟧]/g, "");
+  const jabs = reasons.flatMap((r) => jabsOf(r.key, topic).filter((line) => !heard.includes(line.slice(-8))).map((line) => (heard.includes(bare(r.name)) ? `게다가 ${line}` : `⟦${bare(r.name)}⟧, ${line}`)));
+  if (jabs.length) lines.splice(-1, 0, pick(`jab-${topic}`, jabs));
   return { lines, memo: [] };
 }
 
