@@ -1,0 +1,27 @@
+/* The spicy trial: the same layout in warmer, redder colours. ARTIFICIAL: every colour here. */
+body.hot { --paper: #f7e7df; --ink: #43201b; --lime: #ff9d72; --lime-soft: #ffd2bd; --white: #fff9f5; --green: #a8321c; --green-soft: #c75b40; --rim: #fdf0e9; --shadow: 0 1rem 2.4rem rgba(100, 30, 16, 0.24); }
+body.hot, html:has(body.hot) { background: var(--paper); }
+body, .cover, .scene, .room, .bubble, .table, .cta, .float, .cover h1 .mark, .peeker { transition: background-color 0.5s, color 0.5s, transform 0.6s cubic-bezier(0.2, 1.2, 0.35, 1); }
+.cover { transition: transform 0.8s cubic-bezier(0.7, 0, 0.2, 1), background-color 0.5s; }
+/* the drawings carry their colours in attributes */
+body.hot [fill="#d6f26a"] { fill: #ff9d72; }
+body.hot [fill="#e6f4b4"], body.hot [fill="#e9f6b6"] { fill: #ffd2bd; }
+body.hot [stroke="#1f3b30"] { stroke: #43201b; }
+body.hot [fill="#1f3b30"] { fill: #43201b; }
+body.hot [fill="#4f8a5f"], body.hot [fill="#3f9a6c"] { fill: #b9442c; }
+body.hot [stroke="#4f8a5f"] { stroke: #b9442c; }
+body.hot [fill="#8fbd94"] { fill: #d98a6a; }
+body.hot [fill="#c4dcbc"] { fill: #f0bfa6; }
+body.hot [stroke="#a9bfae"] { stroke: #d4a592; }
+/* the switch on the start screen */
+.taste { position: absolute; z-index: 3; top: 3rem; right: 4rem; display: flex; align-items: center; gap: 1.6rem; padding: 1.4rem 2.6rem; border-radius: 99rem; background: var(--white); box-shadow: var(--shadow); font-size: 2.8rem; font-weight: 900; white-space: nowrap; }
+.taste i { position: relative; width: 10rem; height: 5.2rem; border-radius: 99rem; background: var(--ink); }
+.taste i::after { content: ""; position: absolute; top: 0.6rem; left: 0.6rem; width: 4rem; height: 4rem; border-radius: 50%; background: var(--lime); transition: translate 0.35s cubic-bezier(0.2, 1.6, 0.4, 1), background-color 0.4s; }
+.taste span { opacity: 0.4; }
+.taste span:first-child, .taste[aria-checked="true"] span:last-child { opacity: 1; }
+.taste[aria-checked="true"] span:first-child { opacity: 0.4; }
+.taste[aria-checked="true"] i { background: #c8321e; }
+.taste[aria-checked="true"] i::after { translate: 4.8rem 0; background: var(--rim); }
+/* switching to spicy gives the start screen a short jolt */
+body.hot .peeker { animation: jolt 0.45s ease-out 0.55s; }
+@keyframes jolt { 20% { translate: calc(-50% - 1rem) 0.4rem; } 45% { translate: calc(-50% + 0.9rem) -0.3rem; } 70% { translate: calc(-50% - 0.5rem) 0; } }

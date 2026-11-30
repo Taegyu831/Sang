@@ -22,7 +22,7 @@ def build():
     files = sorted(
         p.relative_to(DIST).as_posix()
         for p in DIST.rglob("*")
-        if p.is_file() and p.name not in SKIP and not p.name.startswith((".", "_")) and not p.name.endswith(SKIP_SUFFIX)
+        if p.is_file() and p.relative_to(DIST).parts[0] != "spicy" and p.name not in SKIP and not p.name.startswith((".", "_")) and not p.name.endswith(SKIP_SUFFIX)
     )
     digest = hashlib.sha256()
     for name in files:
