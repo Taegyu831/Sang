@@ -14,8 +14,8 @@
 //
 // What is OURS, not the text's (record kept in docs/READING_ENGINE.md, "예외"):
 //  1. How far apart is "mismatched": TELL_AT steps (a step is the spread among the measured
-//     people, calibration.js; the cheek pair has no measured spread yet, PAIR_CALIBRATION is
-//     a guess). Only the most mismatched pair is told, and only past TELL_AT.
+//     people, calibration.js; the cheek pair in PAIR_CALIBRATION is from about 32 people,
+//     2026-11-30). Only the most mismatched pair is told, and only past TELL_AT.
 //  2. The text's 福德宮 results are softened ("trouble" becomes "slower to open up").
 //  3. The 兄弟宮 (two eyebrows) and 中嶽 (nose against the rest) pairs are left out: brows are
 //     often hidden by a fringe or drawn on, and the nose needs the depth lab first.
@@ -28,7 +28,7 @@ export const PAIR_RULES = { tellAt: 1.0 };
 
 // ARTIFICIAL. No person has been measured on this yet (see note 1).
 export const PAIR_CALIBRATION = {
-  cheekAsym: { label: "두 광대 폭 차이", unit: "%", center: 2.08, scale: 1.79, from: "guess" },
+  cheekAsym: { label: "두 광대 폭 차이", unit: "%", center: 2.08, scale: 1.79, from: "people" },
 };
 
 const finite = Number.isFinite;

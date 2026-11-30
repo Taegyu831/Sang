@@ -30,6 +30,8 @@
 
 const finite = Number.isFinite;
 
+// 2026-11-30: center moved from the stand-in -0.27 to -0.204, the mean of about 32
+// measured people (docs/READING_ENGINE.md "기준값 다시 계산").
 export const STOP_RULES = {
   // ARTIFICIAL. See note 1 above.
   evenWithin: 0.12,
