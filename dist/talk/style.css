@@ -362,3 +362,5 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .to-phone img { width: 13.2rem; height: 13.2rem; border-radius: 1.3rem; }
 .to-phone b { font-size: 2.4rem; }
 .to-phone span { font-size: 1.8rem; }
+/* the "go on" arrow stands under the sentence: in the corner it lay over the last letter */
+[data-scene="ask"] .more, [data-scene="end"] .more { right: auto; left: 50%; translate: -50% 0; bottom: -3rem; }
