@@ -34,7 +34,7 @@ export const STOP_RULES = {
   // ARTIFICIAL. See note 1 above.
   evenWithin: 0.12,
   // ARTIFICIAL. See note 4 above. Gap (middle - lower) / mean taken as "equal".
-  center: -0.27,
+  center: -0.204,
 };
 
 /**

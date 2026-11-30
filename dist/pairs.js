@@ -28,7 +28,7 @@ export const PAIR_RULES = { tellAt: 1.0 };
 
 // ARTIFICIAL. No person has been measured on this yet (see note 1).
 export const PAIR_CALIBRATION = {
-  cheekAsym: { label: "두 광대 폭 차이", unit: "%", center: 3.0, scale: 2.0, from: "guess" },
+  cheekAsym: { label: "두 광대 폭 차이", unit: "%", center: 2.08, scale: 1.79, from: "guess" },
 };
 
 const finite = Number.isFinite;
