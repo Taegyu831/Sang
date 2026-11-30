@@ -16,7 +16,7 @@ export const FACETS = {
   "thirds.middleThird.high": { work: ["활발한 사회 활동", "이른 자리 잡기"], mid: ["힘이 실리는 운"] },
   "thirds.middleThird.low": { midMinus: ["힘을 더 들여야 할 수 있는 흐름"], early: ["도드라지는 운"], late: ["도드라지는 운"] },
   "thirds.lowerThird.high": { traits: ["강한 인내심", "뛰어난 공감 능력"], late: ["안정된 생활", "든든한 뒷심"] },
-  "thirds.lowerThird.low": { traits: ["순발력", "빠른 결정", "사교성"], caution: ["약한 인내심", "부족할 수 있는 통솔력"], work: ["홍보와 디자인에 맞는 순발력"], peopleMinus: ["빨리 뜨거워졌다 식는 마음"] },
+  "thirds.lowerThird.low": { traits: ["순발력", "빠른 결정", "사교성"], caution: ["약한 인내심", "통솔력이 부족할 수 있는 면"], work: ["홍보와 디자인에 맞는 순발력"], peopleMinus: ["빨리 뜨거워졌다 식는 마음"] },
   "eyeGap.high": { traits: ["넓은 마음", "사람을 받아 주는 너그러움", "느긋함"], work: ["복이 많은 재물운"], caution: ["돈을 헤프게 쓰는 버릇"], people: ["먼저 쉽게 열리는 마음"] },
   "eyeGap.low": { traits: ["예민한 감정", "집중력", "섬세함", "현실을 먼저 챙기는 면"], caution: ["가까운 사이에서 자주 부딪히는 면"], peopleMinus: ["가까운 사이의 잦은 다툼"] },
   "eyeSize.high": { traits: ["풍부한 감수성", "솔직한 표현", "사교성"], caution: ["유혹에 약한 면", "새것에 쉽게 끌려 유혹에 약한 면", "금방 싫증 내는 면"], work: ["넓은 무대에서 펼치는 활동력"], people: ["설렘이 자주 찾아오는 연애운"] },

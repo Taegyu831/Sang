@@ -18,8 +18,9 @@ section("인연: 편한 상대", Object.values(BOND).flatMap(([easy]) => FRAMES.
 section("인연: 힘든 순간과 대처", Object.values(BOND).flatMap(([, rough, kind]) => FRAMES.bondRough.map((f, i) => `${say(f, "(부위)", rough)} ${say(FRAMES.bondAdvice[i], INSTEAD[kind])}`)));
 section("성격 말: 첫 문장 아래", every(FRAMES.too, words("traits")));
 section("성격 말: 한 가지씩", every(FRAMES.one, words("traits")));
-section("조언: 강점", every(FRAMES.strength, words("traits").filter((w) => !["여린 마음", "예민한 감정"].includes(w))));
-section("조언: 살펴볼 점", words("caution").flatMap((w) => FRAMES.watch.map((f) => say(f, "(부위)", w))));
+section("일: 강점 말하기", words("traits").filter((w) => !["여린 마음", "예민한 감정"].includes(w)).flatMap((w) => FRAMES.seeAlso.map((f) => say(f, "(부위)", w))));
+section("성격: 살펴볼 점 말하기", words("caution").flatMap((w) => FRAMES.watch.map((f) => say(f, "(부위)", w))));
+section("조언 줄", [...FRAMES.watchAdvice, ...FRAMES.nearAdvice, ...FRAMES.strengthAdvice].map((f) => say(f)));
 section("일과 재물", every(FRAMES.workOne, words("work")));
 section("사랑", [...every(FRAMES.loveOne, words("people").filter((w) => !LOVE_MANNERS.includes(w))), ...every(FRAMES.mannerOne, words("people").filter((w) => LOVE_MANNERS.includes(w)))]);
 section("조심스럽게 말하는 것", every(FRAMES.minus, words("workMinus", "peopleMinus", "earlyMinus", "midMinus", "lateMinus")));

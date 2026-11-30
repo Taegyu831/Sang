@@ -177,26 +177,32 @@ export const FRAMES = {
     (a) => `${josa(a, "은", "는")} 마음에 담아 두면 좋을 수 있어요.`,
     (a) => `${josa(a, "은", "는")} 조금 신경 써 두면 좋아 보여요.`,
   ],
-  // advice sentences start with 그래서 or 그러니: the page sets them apart by that word
+  // what to watch is first said as a reading, and the advice follows in its own line (2026-11-30):
+  // "그래서" right after the good things read as if it followed from them
   watch: [
-    (part, x) => `그래서 ${part}에서 읽은 ${josa(x, "은", "는")} 가끔 돌아보면 좋을 수 있어요.`,
-    (part, x) => `그러니 ${part}에서 읽은 ${x}도 한 번씩 돌아보면 좋을 수 있어요.`,
-    (part, x) => `그래서 ${part}에서 읽은 ${josa(x, "은", "는")} 미리 알아 두면 좋을 수 있어요.`,
+    (part, x) => `한편 ${part}에서는 ${x}도 읽혀요.`,
+    (part, x) => `그런데 ${part}에서는 ${x}도 보일 수 있어요.`,
   ],
-  near: [
-    (part, x) => `그래서 ${part}에서 읽은 ${josa(x, "을", "를")} 생각해, 곁의 사람들을 한 번 더 신경 써서 챙겨 주면 좋을 수 있어요.`,
-    (part, x) => `그러니 ${part}에서 읽은 ${josa(x, "이", "가")} 있다면, 곁의 사람들을 더 살뜰히 챙겨 주면 좋을 수 있어요.`,
+  // advice sentences start with 그래서 or 그러니: the page sets them apart by that word
+  watchAdvice: [
+    () => "그래서 이 점은 가끔 돌아보면 좋을 수 있어요.",
+    () => "그러니 이런 면은 한 번씩 살펴보면 좋겠어요.",
+    () => "그래서 이 점은 미리 알아 두면 좋을 수 있어요.",
+  ],
+  nearAdvice: [
+    () => "그래서 곁의 사람들을 한 번 더 신경 써서 챙겨 주면 좋을 수 있어요.",
+    () => "그러니 곁의 사람들을 더 살뜰히 챙겨 주면 좋을 수 있어요.",
   ],
   balance: [
     () => "그래서 지금의 균형을 편하게 지켜 가면 좋을 수 있어요.",
     () => "그러니 지금처럼 고르게 가도 좋을 수 있어요.",
     () => "그래서 내 속도를 믿고 가면 좋을 수 있어요.",
   ],
-  strength: [
-    (a) => `그래서 ${josa(a, "을", "를")} 살릴 수 있는 자리를 고르면 좋을 수 있어요.`,
-    (a) => `그러니 ${josa(a, "을", "를")} 쓸 기회가 많은 쪽을 눈여겨보면 좋을 수 있어요.`,
-    (a) => `그래서 ${josa(a, "이", "가")} 통하는 일을 찾아보면 좋을 수 있어요.`,
-    (a) => `그러니 ${josa(a, "을", "를")} 앞세워 보면 좋을 수 있어요.`,
+  // work: the strength is brought up first, then the advice about it
+  seeAlso: [(part, a) => `여기에 ${part}에서는 ${a}도 보여요.`],
+  strengthAdvice: [
+    () => "그래서 이 강점을 살릴 수 있는 자리를 고르면 좋을 수 있어요.",
+    () => "그러니 이 강점을 쓸 기회가 많은 쪽을 눈여겨보면 좋을 수 있어요.",
   ],
   ownWay: [
     () => "그래서 내 방식이 통하는 자리를 고르면 좋을 수 있어요.",
@@ -308,16 +314,20 @@ export function answer(reading, topic, who, random = Math.random) {
   /** One or two things read from a part. */
   const told = (p, k, [one, two]) => {
     const [a, b] = p.items;
-    const lead = k ? `${word("also")} ` : "";
+    // work later says "여기에" itself (seeAlso), so it does not link its parts with it
+    let link = k ? word("also") : "";
+    while (topic === "work" && link === "여기에") link = word("also");
+    const lead = k ? `${link} ` : "";
     const manner = (one === "workOne" && p.items.some((x) => MANNERS.includes(x))) || (one === "loveOne" && p.items.some((x) => LOVE_MANNERS.includes(x)));
     return `${lead}${seen(p)} ${b ? frame(manner ? "mannerTwo" : two, mark(a), mark(b)) : frame(manner ? "mannerOne" : one, mark(a))}`;
   };
   const minus = (p) => `${word("but")} ${seen(p)} ${frame("minus", mark(p.items[0]))}`;
+  const bareName = (p) => mark(p.name.replace(/^(?:살짝|꽤) /, ""));
+  /** The closing lines of the first subject: the thing to watch as a reading, then the advice. */
   const caution = () => {
     const c = cautionOf(reading, used);
-    if (!c) return frame("balance");
-    const part = mark(c.name.replace(/^(?:살짝|꽤) /, ""));
-    return frame(NEAR.includes(c.items[0]) ? "near" : "watch", part, mark(c.items[0]));
+    if (!c) return [frame("balance")];
+    return [frame("watch", bareName(c), mark(c.items[0])), frame(NEAR.includes(c.items[0]) ? "nearAdvice" : "watchAdvice")];
   };
   /** Says what the parts have for these fields and returns the parts that were spoken about. */
   const body = (fields, minusFields, from = read, wordings = ["one", "two"]) => {
@@ -343,7 +353,7 @@ export function answer(reading, topic, who, random = Math.random) {
     // fewer than two (a face with little standing out): other parts are told the usual way
     if (explained < 2) pick(reading.reasons.filter((r) => !reading.said.some((s) => s.name === r.name)), ["traits"], 2 - explained, used)
       .forEach((p, i) => lines.push(told(p, i + explained, ["one", "two"])));
-    lines.push(caution());
+    lines.push(...caution());
   } else if (SUBJECTS[topic]) {
     const { parts, low, wordings } = toldOf(reading, topic, used);
     parts.forEach((p, i) => lines.push(told(p, i, wordings)));
@@ -357,8 +367,10 @@ export function answer(reading, topic, who, random = Math.random) {
       // use. Not one the first subject has said already (its two words and what it added to them).
       const first = new Set(reading.said.map((s) => s.word));
       for (const { name } of reading.said) first.add(reading.reasons.find((r) => r.name === name)?.facets.traits.find((t) => !first.has(t)));
-      const strength = [...parts, ...(low ? [low] : [])].flatMap((p) => p.facets.traits ?? []).find((t) => !first.has(t) && !NOT_STRENGTH.includes(t));
-      lines.push(strength ? frame("strength", mark(strength)) : frame("ownWay"));
+      const fits = (t) => !first.has(t) && !NOT_STRENGTH.includes(t);
+      const from = [...parts, ...(low ? [low] : [])].find((p) => (p.facets.traits ?? []).some(fits));
+      if (from) lines.push(frame("seeAlso", bareName(from), mark(from.facets.traits.find(fits))), frame("strengthAdvice"));
+      else lines.push(frame("ownWay"));
     }
   } else if (topic === "time") {
     lines.push(frame("time", who, soften(say.stage)));
