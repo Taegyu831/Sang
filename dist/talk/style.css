@@ -102,9 +102,9 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .choices.onward .choice kbd { display: none; }
 .book.is-read { height: 76rem; overflow-y: auto; scrollbar-width: none; }
 /* a reading starts a little higher and sits a little closer, to leave the button its room */
-[data-scene="read"] .book { top: 10rem; }
+[data-scene="read"] .book { top: 9rem; height: 78rem; }
 /* five or six lines have to fit without scrolling, with this font or the one a Windows PC falls back to (ARTIFICIAL sizes) */
-[data-scene="read"] .book ul { gap: 1.4rem; font-size: 3.3rem; line-height: 1.48; }
+[data-scene="read"] .book ul { gap: 2.4rem; font-size: 3.3rem; line-height: 1.52; }
 [data-scene="read"] .book li:first-child { font-size: 3.7rem; }
 [data-scene="read"] .book li.advice { padding: 1.6rem 2.6rem; }
 [data-scene="read"] .book h3 { margin-bottom: 2.8rem; }
