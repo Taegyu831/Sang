@@ -21,7 +21,7 @@ import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf, part
 import { ROOM } from "./room.js";
 
 // ARTIFICIAL: timings (ms).
-const T = { type: 38, after: 900, perChar: 55, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, pollIdle: 30000, pollThanks: 2500, printTalk: 11000, notice: 3200, closingGap: 2000, closingRead: 5000 };
+const T = { type: 38, after: 900, perChar: 55, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, pollIdle: 30000, pollThanks: 2500, printTalk: 11000, notice: 3200, closingGap: 1600, closingRead: 5000 };
 
 const params = new URLSearchParams(location.search);
 const DEV = params.get("dev") === "1";
@@ -32,7 +32,9 @@ const LOG_ENDPOINT = collectParam === "off" || DEV ? "" : DEFAULT_LOG_ENDPOINT; 
 const FEEDBACK_ENDPOINT = collectParam === "off" || DEV ? "" : DEFAULT_FEEDBACK_ENDPOINT; // the survey
 // ARTIFICIAL: the readings themselves go quicker than the small talk (ms; `stay` per letter after
 // a sentence has been typed).
-const READ = { gesture: 700, write: 18, type: 28, after: 600, stay: 40, guard: 1200 };
+const READ = { gesture: 450, write: 14, type: 20, after: 450, stay: 30, guard: 1200 }; // quicker since 2026-11-30
+// where a press anywhere on the page goes on, as the keys do (not where a picture or the card is being photographed)
+const CLICK_ON = ["notice", "ask", "shoot", "read", "end"];
 const NAME_MAX = 10;
 const isNext = (k) => [" ", "Enter", "ArrowDown", "ArrowRight"].includes(k); // "go on"
 // ARTIFICIAL: wordings of the small talk around the readings; one is drawn each time.
@@ -86,13 +88,11 @@ function build() {
   const cover = h("div", "cover", h("p", "team", "이음 | IUM"), ...floaters, h("div", "cover-mid", title, button("cta", () => notice(), "내 관상 보기")), phone);
   // shown for a moment on an empty page, between the start screen and the first question
   const notes = h("div", "notice", ...["약 3분이면 돼요", "얼굴 사진은 저장되지 않아요", "얼굴 비율 숫자와 촬영 상태는 이름 없이 모아요"].map((t, i) => { const p = h("p", "", t); p.style.setProperty("--i", i); return p; }));
-  notes.addEventListener("click", () => skip());
   document.body.append(cover, notes);
   how = createHow({ cover, start: () => notice() });
   const decor = h("div", "decor"); decor.innerHTML = ROOM; // our own drawing, from room.js
   decor.setAttribute("aria-hidden", "true");
   stage.replaceChildren(h("div", "scene", h("div", "room"), decor, h("div", "actor", master.el), table, bubble, book, choices, mirror, card, enough, promise));
-  bubble.addEventListener("click", () => skip());
   ui = { bubble, text, choices, book, video, mirror, dots, cue, card, enough, cover, notes };
   seatAtDesk();
 }
@@ -618,6 +618,8 @@ content = await (await fetch(new URL("../parts.json", import.meta.url))).json();
 build();
 addEventListener("wheel", (event) => { if (scene === "attract" && !event.ctrlKey) how.wheel(event.deltaY); }, { passive: true });
 addEventListener("click", (event) => { if (event.detail > 0) event.target.closest?.("button")?.blur(); });
+// a press beside the buttons hurries what is being said or written, or goes on
+addEventListener("click", (event) => { if (CLICK_ON.includes(scene) && !event.target.closest?.("button, input, form, a")) skip(); });
 addEventListener("keydown", (event) => {
   if (event.repeat) return;
   const k = event.key;
