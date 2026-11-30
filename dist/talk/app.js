@@ -650,7 +650,9 @@ build();
 addEventListener("wheel", (event) => { if (scene === "attract" && !event.ctrlKey) how.wheel(event.deltaY); }, { passive: true });
 addEventListener("click", (event) => { if (event.detail > 0) event.target.closest?.("button")?.blur(); });
 // a press beside the buttons hurries what is being said or written, or goes on
-addEventListener("click", (event) => { if (CLICK_ON.includes(scene) && !event.target.closest?.("button, input, form, a")) skip(); });
+// Once a reading is over, only its button leads on: a stray press on the page must not leave it.
+const finished = () => scene === "read" && ui.book.classList.contains("is-read");
+addEventListener("click", (event) => { if (CLICK_ON.includes(scene) && !finished() && !event.target.closest?.("button, input, form, a")) skip(); });
 addEventListener("keydown", (event) => {
   if (event.repeat) return;
   const k = event.key;
