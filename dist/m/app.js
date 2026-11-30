@@ -11,7 +11,8 @@ import { captureFace, stopCamera, prepare, createCue, ASKS, TROUBLE } from "../t
 import { TOPICS, answer, readingFor, profileOf, anyName } from "../talk/spoken.js";
 import { CLOSING_QUOTE, CLOSING_SPOKEN } from "../closing.js";
 import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement } from "../collect.js";
-import { DEFAULT_LOG_ENDPOINT, logAttempt } from "../attempt-log.js";
+import { DEFAULT_LOG_ENDPOINT, logAttempt, flushLogs } from "../attempt-log.js";
+import { DEFAULT_FEEDBACK_ENDPOINT, createPoll, flushFeedback } from "../poll.js";
 
 // A phone is held upright and at arm's length: the face is smaller in the picture than at the desk.
 const LIMITS = { minFaceFill: 0.2, maxFaceFill: 0.85, maxCenterOffset: 0.25 };
@@ -35,7 +36,10 @@ const marked = (tag, className, text) => {
 };
 /** The character in his round sticker, behind his desk. */
 const stageOf = (className) => h("div", `stage ${className}`, h("div", "dot"), h("div", "desk"), h("div", "actor", master.el));
+let openPoll = null; // sends what was answered when the screen is left
+addEventListener("pagehide", () => openPoll?.leave());
 function show(...nodes) {
+  openPoll?.leave(); openPoll = null;
   run += 1;
   watcher?.disconnect();
   unfollow(); unfollow = () => {};
@@ -160,6 +164,10 @@ function result() {
     node.dataset.pose = pose; node.dataset.say = line;
     return node;
   };
+  const asked = createPoll({ screen: "m", endpoint: params.get("collect") === "off" ? "" : DEFAULT_FEEDBACK_ENDPOINT, onDone() { poll.dataset.say = "고마워요. 또 놀러 오세요!"; said.textContent = poll.dataset.say; master.pose("cheer"); } });
+  const poll = part("listen", "가기 전에 세 번만 눌러 주세요.", "survey",
+    h("h2", "", "어땠는지 알려 주세요"), h("p", "small", "누르기만 하면 돼요 · 이름 없이 모아요"), asked.node,
+    button("cta", start, "처음으로"), h("p", "small", "이 화면을 닫으면 사진과 풀이는 사라져요."));
   const parts = [
     part("peek", `${who}님, 다 봤어요.`, "hello",
       photoCard(visitor.face), h("h2", "", `${who}님은`), h("p", "headline", me.headline), h("div", "tags", ...me.traits.map((t) => h("span", "", t))), h("p", "down", "아래로 내려 보세요 ↓")),
@@ -172,10 +180,11 @@ function result() {
       h("div", "card", h("div", "card-top", photoCard(visitor.face), h("div", "", h("small", "", "오늘의 관상 노트"), h("h2", "", who), h("p", "headline", me.headline))),
         h("div", "tags", ...me.traits.map((t) => h("span", "", t))),
         h("dl", "", ...me.rows.map(([label, text]) => h("div", "", h("dt", "", label), h("dd", "", text)))),
-        h("p", "small", "재미로 보는 관상 풀이예요 · 화면을 캡처해 간직하세요")),
-      button("cta", start, "처음으로"), h("p", "small", "이 화면을 닫으면 사진과 풀이는 사라져요.")),
+        h("p", "small", "재미로 보는 관상 풀이예요 · 화면을 캡처해 간직하세요"))),
+    poll,
   ];
   show(top, ...parts);
+  openPoll = asked;
   // each piece comes up as it enters the screen; the character follows the part being read
   reveal(".part > *");
   let at = null;
@@ -192,5 +201,6 @@ function result() {
   follow();
 }
 
+if (params.get("collect") !== "off") { flushLogs().catch(() => {}); flushFeedback().catch(() => {}); }
 content = await (await fetch(new URL("../parts.json", import.meta.url))).json();
 start();

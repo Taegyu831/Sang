@@ -301,3 +301,18 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .how-bar { transform-origin: 122px 0; transform: scaleX(clamp(0, calc((var(--p) - 0.1 - var(--i) * 0.11) * 2.4), 1)); }
 .how-you { transform: translateX(calc((1 - clamp(0, calc((var(--p) - 0.2) * 1.5), 1)) * -236px)); }
 .how-cross { stroke-dasharray: 340; stroke-dashoffset: calc(340 - clamp(0, calc((var(--p) - 0.05) * 3), 1) * 340); }
+
+/* ---------- the short survey after the card (poll.js) ---------- */
+.card.ask-after { gap: 1.8rem; top: 5rem; }
+.card.ask-after h2 { font-size: 4.4rem; }
+.poll { width: 100%; display: flex; flex-direction: column; gap: 3rem; margin: 0.8rem 0; }
+.poll h3 { font-size: 2.8rem; font-weight: 900; color: var(--green); margin-bottom: 1.2rem; text-align: center; }
+.poll-row { display: grid; gap: 1.2rem; }
+.poll-row.n3 { grid-template-columns: repeat(3, 1fr); }
+.poll-row.n2 { grid-template-columns: repeat(2, 1fr); }
+.poll-row.n2 .poll-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.poll-chip { min-height: 7.4rem; padding: 1rem; border-radius: 99rem; background: var(--paper); font-size: 2.6rem; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.poll-chip.is-on { background: var(--ink); color: var(--lime); }
+.poll.is-done { align-items: center; gap: 0.8rem; padding: 7rem 3rem; border-radius: 3rem; background: var(--lime-soft); }
+.poll-thanks { font-size: 4.8rem; font-weight: 900; }
+.poll-note { font-size: 2.6rem; font-weight: 600; }

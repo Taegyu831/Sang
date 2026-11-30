@@ -152,3 +152,18 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .card dd { font-size: 15px; font-weight: 700; }
 .last { padding-bottom: 20px; }
 @media (prefers-reduced-motion: reduce) { .part > * { opacity: 1; translate: 0 0; transition: none; } }
+
+/* the short survey at the end (poll.js) */
+.survey { align-items: stretch; }
+.survey h2 { align-self: center; padding: 6px 18px; border-radius: 99px; background: var(--lime); font-size: 19px; font-weight: 900; rotate: -2deg; }
+.poll { display: flex; flex-direction: column; gap: 22px; padding: 22px 16px; border-radius: 28px; background: var(--white); box-shadow: 0 10px 28px rgba(31, 59, 48, 0.22); }
+.poll h3 { font-size: 16px; font-weight: 900; color: var(--green); margin-bottom: 10px; text-align: center; }
+.poll-row { display: grid; gap: 8px; }
+.poll-row.n3 { grid-template-columns: repeat(3, 1fr); }
+.poll-row.n2 { grid-template-columns: repeat(2, 1fr); }
+.poll-row.n2 .poll-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.poll-chip { min-height: 48px; padding: 8px 4px; border-radius: 99px; background: var(--paper); font-size: 15px; font-weight: 800; white-space: nowrap; }
+.poll-chip.is-on { background: var(--ink); color: var(--lime); }
+.poll.is-done { gap: 4px; text-align: center; padding: 34px 16px; background: var(--lime-soft); }
+.poll-thanks { font-size: 24px; font-weight: 900; }
+.poll-note { font-size: 15px; font-weight: 600; }

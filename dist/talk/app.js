@@ -12,6 +12,7 @@ import { h, button, sampleFace, photoCard } from "./kit.js";
 import { CLOSING_QUOTE, CLOSING_SPOKEN } from "../closing.js";
 import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement, flushQueue } from "../collect.js";
 import { DEFAULT_LOG_ENDPOINT, logAttempt, flushLogs } from "../attempt-log.js";
+import { DEFAULT_FEEDBACK_ENDPOINT, createPoll, flushFeedback } from "../poll.js";
 import { coupleEndpoint, requestCouple } from "./couple.js";
 import { createCharacter } from "./character.js";
 import { createHow } from "./how-view.js";
@@ -20,7 +21,7 @@ import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf, part
 import { ROOM } from "./room.js";
 
 // ARTIFICIAL: timings (ms).
-const T = { type: 38, after: 900, perChar: 55, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, printTalk: 11000, notice: 3200, closingGap: 2000, closingRead: 5000 };
+const T = { type: 38, after: 900, perChar: 55, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, pollIdle: 30000, pollThanks: 2500, printTalk: 11000, notice: 3200, closingGap: 2000, closingRead: 5000 };
 
 const params = new URLSearchParams(location.search);
 const DEV = params.get("dev") === "1";
@@ -28,6 +29,7 @@ const HOLD = DEV && params.has("hold");
 const collectParam = params.get("collect");
 const COLLECT_ENDPOINT = collectParam === "off" ? "" : collectParam || DEFAULT_COLLECT_ENDPOINT;
 const LOG_ENDPOINT = collectParam === "off" || DEV ? "" : DEFAULT_LOG_ENDPOINT; // how each capture went
+const FEEDBACK_ENDPOINT = collectParam === "off" || DEV ? "" : DEFAULT_FEEDBACK_ENDPOINT; // the survey
 // ARTIFICIAL: the readings themselves go quicker than the small talk (ms; `stay` per letter after
 // a sentence has been typed).
 const READ = { gesture: 700, write: 18, type: 28, after: 600, stay: 40, guard: 1200 };
@@ -101,6 +103,7 @@ function seatAtDesk() {
 
 /** A new part of the conversation: whatever was waiting ends. */
 function enter(name) {
+  openPoll?.leave(); openPoll = null;
   run += 1;
   const mine = run;
   scene = name; skip = () => {}; keys = () => {};
@@ -550,14 +553,38 @@ async function card(ctx) {
   ui.card.replaceChildren(h("div", "card-top", photoCard(visitor.face), head),
     h("dl", "", ...me.rows.map(([label, text]) => h("div", "", h("dt", "", label), h("dd", "", text)))),
     h("p", "tip", "재미로 보는 관상 풀이예요 · 휴대폰으로 찍어 가세요 · 얼굴 사진은 저장되지 않아요"),
-    button("again", attract, "처음으로"));
+    button("again", () => poll(), "마치기"));
   const began = performance.now();
   // as with the picture: presses meant for the last words must not close the card at once
-  keys = (k) => { if (isNext(k) && performance.now() - began > 2000) attract(); };
+  keys = (k) => { if (isNext(k) && performance.now() - began > 2000) poll(); };
   master.pose("cheer");
   if (!(await say(ctx, "또 놀러 오세요!", { hold: null }))) return;
   await ctx.wait(900); if (ctx.alive()) master.pose("hello");
   if (!HOLD && (await ctx.wait(T.endIdle))) attract();
+}
+
+// ---------- the short survey, after the card ----------
+let openPoll = null; // sends what was answered when the screen is left
+async function poll() {
+  const ctx = enter("card");
+  heading("");
+  const out = button("again", attract, "건너뛰기");
+  const mine = createPoll({ screen: "pc", endpoint: FEEDBACK_ENDPOINT, async onDone() {
+    out.textContent = "처음으로";
+    master.pose("cheer");
+    say(ctx, "고마워요. 또 놀러 오세요!", { hold: null });
+    if (await ctx.wait(T.pollThanks)) attract();
+  } });
+  openPoll = mine;
+  ui.card.className = "card ask-after";
+  ui.card.replaceChildren(h("h2", "", "어땠는지 알려 주세요"), h("p", "tip", "누르기만 하면 돼요 · 이름 없이 모아요"), mine.node, out);
+  keys = (k) => { if (/^[1-9]$/.test(k)) mine.pick(Number(k) - 1); };
+  // someone who walks away must not leave the next visitor on this screen
+  let touched = performance.now();
+  mine.node.addEventListener("click", () => { touched = performance.now(); });
+  master.pose("listen");
+  say(ctx, "가기 전에 세 번만 눌러 주세요.", { hold: null });
+  while (!HOLD && (await ctx.wait(1000))) if (performance.now() - touched > T.pollIdle) return attract();
 }
 
 // ---------- start ----------
@@ -585,6 +612,7 @@ if (DEV && params.get("sample") === "1") visitor.face = sampleFace();
 if (jump === "menu") menu();
 else if (jump === "read") { prepare(); read(params.get("topic") ?? "self"); }
 else if (jump === "end") ending();
+else if (jump === "poll") { visitor.name = SAMPLE_NAME; poll(); }
 else if (jump === "shoot") { visitor.name = SAMPLE_NAME; visitor.age = 20; shoot(); }
 else if (jump === "ask") ask();
 else attract();
@@ -598,6 +626,11 @@ if (LOG_ENDPOINT) {
   flushLogs(LOG_ENDPOINT).catch(() => {});
   addEventListener("online", () => flushLogs(LOG_ENDPOINT).catch(() => {}));
 }
+if (FEEDBACK_ENDPOINT) {
+  flushFeedback(FEEDBACK_ENDPOINT).catch(() => {});
+  addEventListener("online", () => flushFeedback(FEEDBACK_ENDPOINT).catch(() => {}));
+}
+addEventListener("pagehide", () => openPoll?.leave());
 // Offline cache (sw.js). On https only; on localhost it is off unless ?sw=on.
 if ("serviceWorker" in navigator && (location.protocol === "https:" || params.get("sw") === "on")) {
   navigator.serviceWorker.register(new URL("../sw.js", import.meta.url)).catch(() => { /* the app works without it */ });

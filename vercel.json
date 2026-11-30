@@ -12,6 +12,9 @@
     "api/attempt.mjs": {
       "maxDuration": 10
     },
+    "api/feedback.mjs": {
+      "maxDuration": 10
+    },
     "api/measure.mjs": {
       "maxDuration": 10
     },
