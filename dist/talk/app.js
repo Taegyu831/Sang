@@ -21,7 +21,7 @@ import { TOPICS, answer, readingFor, profileOf, draw, josa, anyName, fitOf, part
 import { ROOM } from "./room.js";
 
 // ARTIFICIAL: timings (ms).
-const T = { type: 38, after: 900, perChar: 55, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, pollIdle: 30000, pollThanks: 2500, printTalk: 11000, notice: 3200, closingGap: 1600, closingRead: 5000 };
+const T = { type: 20, after: 450, perChar: 30, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, pollIdle: 30000, pollThanks: 2500, printTalk: 11000, notice: 3200, closingGap: 1200, closingRead: 3500 };
 
 const params = new URLSearchParams(location.search);
 const DEV = params.get("dev") === "1";
@@ -32,7 +32,7 @@ const LOG_ENDPOINT = collectParam === "off" || DEV ? "" : DEFAULT_LOG_ENDPOINT; 
 const FEEDBACK_ENDPOINT = collectParam === "off" || DEV ? "" : DEFAULT_FEEDBACK_ENDPOINT; // the survey
 // ARTIFICIAL: the readings themselves go quicker than the small talk (ms; `stay` per letter after
 // a sentence has been typed).
-const READ = { gesture: 450, write: 14, type: 20, after: 450, stay: 30, guard: 1200 }; // quicker since 2026-11-30
+const READ = { gesture: 300, write: 12, type: 18, after: 350, stay: 25, guard: 1200 }; // quicker since 2026-11-30
 // where a press anywhere on the page goes on, as the keys do (not where a picture or the card is being photographed)
 const CLICK_ON = ["notice", "ask", "shoot", "read", "end"];
 const NAME_MAX = 10;
@@ -114,7 +114,7 @@ function enter(name) {
   ui.card.className = "card";
   ui.choices.replaceChildren(); ui.card.replaceChildren();
   ui.cue.clear();
-  ui.enough.hidden = !["menu", "read"].includes(name);
+  ui.enough.hidden = name !== "read"; // while the questions are shown, the one under them is the only way out
   ui.cover.hidden = name !== "attract";
   ui.notes.hidden = name !== "notice";
   ui.bubble.classList.remove("is-waiting");
@@ -248,7 +248,7 @@ function showSaying() {
   ui.book.replaceChildren(...lines, h("ul", ""));
 }
 /** Writes a line on the page, letter by letter. */
-async function write(ctx, line, step = 30, hurry = () => false, closing = false) {
+async function write(ctx, line, step = READ.write, hurry = () => false, closing = false) {
   const li = h("li", closing ? "advice" : ""); // the line an answer ends on is set apart
   for (const other of ui.book.querySelectorAll("li.now")) other.classList.remove("now"); // the line being read stands out
   li.classList.add("now");
@@ -291,7 +291,7 @@ async function ask() {
   const ctx = enter("ask");
   heading("오늘의 손님");
   master.pose("hello");
-  if (!(await say(ctx, "어서 오세요! 먼저 몇 가지만 여쭐게요.", { hold: 900 }))) return;
+  if (!(await say(ctx, "어서 오세요! 먼저 몇 가지만 여쭐게요.", { hold: 500 }))) return;
   master.pose("listen");
   if (!(await say(ctx, "나이대가 어떻게 되세요?", { hold: null }))) return;
   visitor.age = await choose(ctx, [["20대", 20], ["30대", 30], ["40대", 40], ["50대", 50]]);
@@ -323,7 +323,7 @@ async function ask() {
     if (!ctx.alive()) return;
   }
   master.pose("peek");
-  if (!(await say(ctx, `알겠어요. ${visitor.name}님, 이제 얼굴을 볼게요.`, { hold: 900 }))) return;
+  if (!(await say(ctx, `알겠어요. ${visitor.name}님, 이제 얼굴을 볼게요.`, { hold: 500 }))) return;
   shoot();
 }
 
@@ -369,7 +369,7 @@ async function shoot() {
   [...ui.dots.children].forEach((d) => d.classList.add("is-done"));
   ui.cue.clear();
   master.pose("peek");
-  if (!(await say(ctx, "다 봤어요. 아주 좋아요.", { hold: 900 }))) return;
+  if (!(await say(ctx, "다 봤어요. 아주 좋아요.", { hold: 500 }))) return;
   ponder();
 }
 /** Orders the couple picture right after the capture, so that it is ready when the readings are over. */
@@ -412,10 +412,10 @@ async function ponder() {
   for (const [i, text] of mumbles.entries()) {
     master.pose(gestures[i]);
     if (!(await say(ctx, text, { hold: 150, type: READ.type }))) return;
-    if (i) { master.pose("write"); if (!(await write(ctx, parts[i - 1].name, READ.write))) return; if (!(await ctx.wait(250))) return; }
+    if (i) { master.pose("write"); if (!(await write(ctx, parts[i - 1].name, READ.write))) return; if (!(await ctx.wait(150))) return; }
   }
   master.pose("push");
-  if (!(await say(ctx, chat("ready"), { hold: 600, type: READ.type }))) return;
+  if (!(await say(ctx, chat("ready"), { hold: 350, type: READ.type }))) return;
   menu();
 }
 async function menu() {
@@ -447,7 +447,7 @@ async function read(id) {
   const pictured = topic.id === "bond" && visitor.couple && !visitor.couple.shown;
   if (pictured) ui.book.querySelector("h3").append(h("span", "ai-mark", "AI 사진")); // beside the title
   master.pose("push");
-  if (!(await ctx.wait(350))) return;
+  if (!(await ctx.wait(200))) return;
   const gestures = ["think", "sky", "focus", "think", "sky"];
   for (const [i, line] of lines.entries()) {
     ui.bubble.classList.remove("is-on");
@@ -491,7 +491,7 @@ async function ending() {
   // never asked about 인연: the picture comes before the last words, so that it is not lost
   if (job && !job.shown && (job.done || !job.gaveUp)) {
     master.pose("peek");
-    if (!job.done || job.image) if (!(await say(ctx, "가기 전에, 인연 사진부터 보여 드릴게요.", { hold: 900 }))) return;
+    if (!job.done || job.image) if (!(await say(ctx, "가기 전에, 인연 사진부터 보여 드릴게요.", { hold: 500 }))) return;
     if (!(await couplePicture(ctx))) return;
   }
   const [intro, ...words] = CLOSING_SPOKEN;
@@ -499,7 +499,7 @@ async function ending() {
   if (!(await say(ctx, intro, { hold: 400 }))) return;
   showSaying();
   master.pose("write");
-  if (!(await pause(ctx, 1600))) return;
+  if (!(await pause(ctx, 1000))) return;
   const gestures = ["listen", "think", "listen", "push", "peek"];
   for (const [i, spoken] of words.entries()) {
     const line = spoken.replace("{name}", () => visitor.name);

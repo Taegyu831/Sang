@@ -118,8 +118,8 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .scene:has(.orbit .choice) .book ul { opacity: 0; } /* a clean page while a question is picked */
 @keyframes arrive { from { opacity: 0; scale: 0.6; } }
 @keyframes float { to { translate: 0 -1.6rem; } }
-.enough { position: absolute; z-index: 8; right: 4rem; top: 3.6rem; padding: 1.6rem 3.6rem; border-radius: 99rem; border: 0.6rem solid var(--rim); background: var(--ink); color: var(--rim); box-shadow: var(--shadow); font-size: 2.6rem; font-weight: 900; }
-.enough:hover { background: var(--lime); color: var(--ink); }
+.enough { position: absolute; z-index: 8; right: 4rem; top: 3.6rem; padding: 1.6rem 3.6rem; border-radius: 99rem; border: 0.6rem solid var(--rim); background: #c4561f; color: var(--rim); box-shadow: var(--shadow); font-size: 2.6rem; font-weight: 900; }
+.enough:hover { scale: 1.07; }
 
 /* ---------- the camera ---------- */
 .mirror { --p: 0; position: absolute; z-index: 6; left: 99.8rem; top: 5rem; display: none; flex-direction: column; align-items: center; gap: 2.4rem; }
