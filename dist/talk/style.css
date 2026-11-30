@@ -216,6 +216,33 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .booth .why { font-size: 2.3rem; font-weight: 800; color: var(--lime); }
 .booth .tip { font-size: 1.7rem; opacity: 0.75; }
 .booth .again { margin-top: auto; background: var(--lime); color: var(--ink); }
+/* the QR sticker that downloads the picture (qr.js); beside the booth, and on the photo page of the last screen */
+.take { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 1.6rem 1.6rem 1.4rem; border-radius: 2.4rem; background: var(--white); color: var(--ink); border: 0.6rem solid var(--rim); box-shadow: 0 1.4rem 3.4rem rgba(31, 59, 48, 0.3); text-align: center; }
+.take[hidden] { display: none; }
+.take svg { width: 17rem; height: 17rem; color: #111; }
+.take p { font-size: 2.1rem; font-weight: 900; }
+.take small { font-size: 1.5rem; font-weight: 700; opacity: 0.7; }
+.booth .take { position: absolute; left: -23rem; bottom: 12rem; rotate: -4deg; animation: arrive 0.6s 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+/* the last screen with a couple picture: two cards to flip between */
+.card.deck { gap: 1.6rem; }
+.deck .pages { display: grid; width: 100%; }
+.deck .page { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 2.2rem; width: 100%; visibility: hidden; }
+.deck .page.on { visibility: visible; animation: flip-in 0.45s cubic-bezier(0.2, 1, 0.4, 1); }
+.deck .page.on.from-left { animation-name: flip-in-left; }
+@keyframes flip-in { from { opacity: 0; translate: 8rem 0; rotate: 2deg; } }
+@keyframes flip-in-left { from { opacity: 0; translate: -8rem 0; rotate: -2deg; } }
+.deck .shot { display: grid; grid-template-columns: 40rem 1fr; grid-template-rows: auto auto auto 1fr auto; column-gap: 3rem; row-gap: 1.2rem; align-items: start; justify-items: start; text-align: left; }
+.deck .shot img { grid-row: 1 / -1; width: 40rem; height: 60rem; object-fit: cover; border-radius: 2rem; }
+.deck .shot h2 { font-size: 3.6rem; }
+.deck .shot .why { font-size: 2.3rem; font-weight: 800; color: var(--green); }
+.deck .shot .fit { padding: 0.5rem 1.8rem; border-radius: 99rem; background: var(--lime); font-size: 2rem; font-weight: 800; }
+.deck .shot .take { grid-column: 2; grid-row: 5; box-shadow: none; border-color: var(--lime); rotate: -2deg; }
+.deck .shot .tip { grid-column: 2; grid-row: 4; align-self: end; }
+.flip { display: flex; align-items: center; gap: 2.4rem; }
+.flip .arrow { width: 6rem; height: 6rem; border-radius: 50%; background: var(--lime); color: var(--ink); font-size: 2.4rem; font-weight: 900; }
+.flip .dots { display: flex; gap: 1.2rem; }
+.flip .dots i { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--lime-soft); transition: background 0.2s, scale 0.2s; }
+.flip .dots i.on { background: var(--green); scale: 1.3; }
 .print { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 4rem; font-size: 3.6rem; font-weight: 900; }
 .print i { width: 14rem; height: 14rem; border-radius: 50%; border: 1.6rem solid rgba(247, 248, 240, 0.25); border-top-color: var(--lime); animation: spin 1s linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }

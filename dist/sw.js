@@ -5,7 +5,7 @@
 //
 // VERSION and FILES are written by tools/make-sw.py. Run it before every
 // push (python3 tools/make-sw.py --check says whether it is up to date).
-const VERSION = "e063bfa6a661";
+const VERSION = "34d572e7139c";
 const FILES = [
   "./",
   "age.js",
@@ -123,6 +123,7 @@ const FILES = [
   "talk/kit.js",
   "talk/lead.js",
   "talk/qr-phone.svg",
+  "talk/qr.js",
   "talk/room.js",
   "talk/spoken.js",
   "talk/style.css",
@@ -131,6 +132,7 @@ const FILES = [
   "vendor/mediapipe/vision_bundle.mjs",
   "vendor/mediapipe/wasm/vision_wasm_internal.js",
   "vendor/mediapipe/wasm/vision_wasm_internal.wasm",
+  "vendor/qrcode/qrcode.mjs",
 ];
 
 const CACHE = `sang-${VERSION}`;

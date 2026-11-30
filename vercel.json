@@ -21,5 +21,11 @@
     "api/depth.mjs": {
       "maxDuration": 10
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/couple?tidy=1",
+      "schedule": "0 18 * * *"
+    }
+  ]
 }

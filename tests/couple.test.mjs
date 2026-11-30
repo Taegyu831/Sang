@@ -79,3 +79,13 @@ test("?couple=off offers nothing", () => {
   assert.equal(coupleEndpoint(new URLSearchParams("couple=off")), "");
   assert.match(coupleEndpoint(new URLSearchParams("")), /api\/couple$/);
 });
+
+test("take-home ids carry their making time, and only ours are accepted", async () => {
+  const { newId, madeAt, KEEP_MS } = await import("../api/couple.mjs");
+  const now = Date.now();
+  const id = newId(now);
+  assert.equal(madeAt(id), now);
+  assert.equal(KEEP_MS, 60 * 60 * 1000);
+  assert.notEqual(newId(now), id, "ids are not guessable from the time alone");
+  for (const bad of [null, "", "x", "../secret", `${id}.jpg`, `${id}/x`, "lq3x9k2a-short"]) assert.equal(madeAt(bad), null, String(bad));
+});

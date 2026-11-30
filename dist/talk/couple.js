@@ -87,7 +87,7 @@ export function couplePrompt({ partner, age = 20, pole = null, face = null, shot
   ].join(" ");
 }
 
-/** Resolves to the picture as a data URL, or throws. */
+/** Resolves to {image, take}: the picture as a data URL and, when it was kept, the address its QR code leads to. Throws otherwise. */
 export async function requestCouple(endpoint, { photos, partner, age, pole, face }, { signal, timeoutMs = 180000 } = {}) {
   const timer = new AbortController();
   const stop = () => timer.abort();
@@ -103,7 +103,7 @@ export async function requestCouple(endpoint, { photos, partner, age, pole, face
     if (!response.ok) throw new Error(`couple relay answered ${response.status}`);
     const data = await response.json();
     if (!data.image) throw new Error("couple relay sent no picture");
-    return data.image;
+    return { image: data.image, take: typeof data.take === "string" && data.take.startsWith("https://") ? data.take : null };
   } finally {
     clearTimeout(id);
   }

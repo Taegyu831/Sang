@@ -14,6 +14,7 @@ import { DEFAULT_COLLECT_ENDPOINT, buildRecord, submitMeasurement, flushQueue } 
 import { DEFAULT_LOG_ENDPOINT, logAttempt, flushLogs } from "../attempt-log.js";
 import { DEFAULT_FEEDBACK_ENDPOINT, createPoll, flushFeedback } from "../poll.js";
 import { coupleEndpoint, requestCouple } from "./couple.js";
+import { qrSvg } from "./qr.js";
 import { createCharacter } from "./character.js";
 import { createHow } from "./how-view.js";
 import { captureFace, stopCamera, prepare as prepareModel, createCue, ASKS, TROUBLE } from "./capture-room.js";
@@ -342,7 +343,7 @@ async function ask() {
       { className: "partner" });
     const title = h("h2", "", h("em", "", "가상의 인연"), "과 함께 찍은", h("br", ""), "사진을 만들어 드릴까요?");
     ui.choices.prepend(h("p", "partner-who", "마지막 선물 · AI 사진"), title, h("p", "partner-sub", "관상으로 나와 잘 맞는 얼굴 특징을 담아, AI가 새로 그려요."));
-    ui.choices.append(h("p", "partner-free", "안 만들어도 관상 풀이는 그대로 봐 드려요"), marked("p", "choice-note", "고르면 ⟦얼굴 사진(최대 3장)이 AI(OpenAI)로 전송⟧돼요 · 만 19세 이상만"));
+    ui.choices.append(h("p", "partner-free", "안 만들어도 관상 풀이는 그대로 봐 드려요"), marked("p", "choice-note", "고르면 ⟦얼굴 사진(최대 3장)이 AI(OpenAI)로 전송⟧돼요 · 만 19세 이상만"), marked("p", "choice-note", "AI 사진은 QR로 찍으면 ⟦1시간 동안⟧ 본인만 소장할 수 있고 그 뒤 사라져요"));
     visitor.partner = await asked;
     if (!ctx.alive()) return;
   }
@@ -405,10 +406,10 @@ function present() {
 }
 /** Asks for the picture and keeps track of it. */
 function order(partner) {
-  const job = { done: false, image: null, stop: new AbortController() };
+  const job = { done: false, image: null, take: null, stop: new AbortController() };
   const wanted = { photos: [visitor.face.src, ...(visitor.face.sides ?? [])], partner, age: visitor.age, pole: visitor.reading.say.fit.to ?? null, face: partnerFaceOf(visitor.reading)?.key ?? null };
   requestCouple(COUPLE_ENDPOINT, wanted, { signal: job.stop.signal })
-    .then((image) => { job.image = image; }, (error) => console.warn("no couple picture", error))
+    .then(({ image, take }) => { job.image = image; job.take = take; }, (error) => console.warn("no couple picture", error))
     .finally(() => { job.done = true; });
   return job;
 }
@@ -556,7 +557,7 @@ async function couplePicture(ctx) {
   if (!job.done) job.gaveUp = true; // it goes on being made, and is shown at the end if it arrives
   else {
     job.shown = true;
-    if (job.image) { if (!(await booth(ctx, job.image))) return false; }
+    if (job.image) { if (!(await booth(ctx, job))) return false; }
     else { master.pose("think"); if (!(await say(ctx, "아쉽게도 사진은 이번에 못 받았어요.", { hold: 1600 }))) return false; }
   }
   ui.card.className = "card"; ui.card.replaceChildren(); ui.choices.replaceChildren(); keys = () => {};
@@ -581,16 +582,30 @@ async function printing(ctx, job) {
   ui.choices.replaceChildren();
   return ctx.alive();
 }
-/** The picture: one cut in a booth frame. Stays until the visitor goes on. */
-async function booth(ctx, image) {
-  show("photo");
+/** The picture with its words, for the booth and for the last screen. */
+function photoParts(job) {
   const picture = h("img", "");
-  picture.src = image; picture.alt = "AI가 만든 커플 사진";
+  picture.src = job.image; picture.alt = "AI가 만든 커플 사진";
+  const face = partnerFaceOf(visitor.reading); // why this face: the feature, the word read from it, the partner
+  return [picture, h("h2", "", `${visitor.name}님과 잘 맞는 인연`), ...(face ? [h("p", "why", `${face.name} → ${face.trait}`)] : []), h("p", "fit", face ? `→ ${fitOf(visitor.reading)}` : fitOf(visitor.reading))];
+}
+/** The QR sticker that downloads the picture (only when the server kept it). Filled in when the code is drawn. */
+function takeHome(job) {
+  if (!job.take) return null;
+  const sticker = h("div", "take", h("p", "", "QR 찍고 사진 받기"), h("small", "", "1시간 뒤 지워져요"));
+  sticker.hidden = true;
+  qrSvg(job.take).then((svg) => { if (svg) { sticker.prepend(svg); sticker.hidden = false; } });
+  return sticker;
+}
+/** The picture: one cut in a booth frame. Stays until the visitor goes on. */
+async function booth(ctx, job) {
+  show("photo");
+  ui.card.onpointerdown = ui.card.onpointerup = null;
   let done = false;
   ui.card.className = "booth";
-  const face = partnerFaceOf(visitor.reading); // why this face: the feature, the word read from it, the partner
-  ui.card.replaceChildren(picture, h("h2", "", `${visitor.name}님과 잘 맞는 인연`), ...(face ? [h("p", "why", `${face.name} → ${face.trait}`)] : []), h("p", "fit", face ? `→ ${fitOf(visitor.reading)}` : fitOf(visitor.reading)),
-    h("p", "tip", "AI가 만든 가상의 사진이에요 · 휴대폰으로 찍어 가세요"), button("again", () => { done = true; }, "다 찍었어요"));
+  const sticker = takeHome(job);
+  ui.card.replaceChildren(...photoParts(job), h("p", "tip", job.take ? "AI가 만든 가상의 사진이에요 · QR로 받거나 휴대폰으로 찍어 가세요" : "AI가 만든 가상의 사진이에요 · 휴대폰으로 찍어 가세요"),
+    button("again", () => { done = true; }, job.take ? "다음으로" : "다 찍었어요"), ...(sticker ? [sticker] : []));
   const began = performance.now();
   // keys count only after a moment, so that presses meant for the reading do not close the picture
   keys = (k) => { if (isNext(k) && performance.now() - began > 2000) done = true; };
@@ -602,15 +617,48 @@ async function booth(ctx, image) {
 /** The end: the card to take home. */
 async function card(ctx) {
   show("card");
+  ui.card.onpointerdown = ui.card.onpointerup = null;
   const me = profileOf(visitor.reading);
   const head = h("div", "card-head", h("small", "", "오늘의 관상 노트"), h("h2", "", visitor.name), h("p", "headline", h("span", "", me.headline)), h("div", "tags", ...me.traits.map((w) => h("span", "", w))));
-  ui.card.replaceChildren(h("div", "card-top", photoCard(visitor.face), head),
+  const note = [h("div", "card-top", photoCard(visitor.face), head),
     h("dl", "", ...me.rows.map(([label, text]) => h("div", "", h("dt", "", label), h("dd", "", text)))),
-    h("p", "tip", "재미로 보는 관상 풀이예요 · 휴대폰으로 찍어 가세요 · 얼굴 사진은 저장되지 않아요"),
-    button("again", () => poll(), "마치기"));
+    h("p", "tip", "재미로 보는 관상 풀이예요 · 휴대폰으로 찍어 가세요 · 얼굴 사진은 저장되지 않아요")];
+  const job = visitor.couple;
   const began = performance.now();
-  // as with the picture: presses meant for the last words must not close the card at once
-  keys = (k) => { if (isNext(k) && performance.now() - began > 2000) poll(); };
+  const late = () => performance.now() - began > 2000; // presses meant for the last words must not close the card at once
+  if (!job?.image) {
+    ui.card.className = "card";
+    ui.card.replaceChildren(...note, button("again", () => poll(), "마치기"));
+    keys = (k) => { if (isNext(k) && late()) poll(); };
+  } else {
+    // two cards to flip between: the reading and the couple picture (with its QR code)
+    const sticker = takeHome(job);
+    const pages = [h("div", "page on", ...note), h("div", "page shot", ...photoParts(job), h("p", "tip", job.take ? "AI가 만든 가상의 사진이에요 · QR로 사진을 받을 수 있어요" : "AI가 만든 가상의 사진이에요 · 휴대폰으로 찍어 가세요"), ...(sticker ? [sticker] : []))];
+    const dots = pages.map(() => h("i", ""));
+    let at = 0;
+    const flip = (to) => {
+      to = (to + pages.length) % pages.length;
+      if (to === at) return;
+      pages[at].classList.remove("on"); pages[to].classList.add("on");
+      pages[to].classList.toggle("from-left", to < at);
+      at = to;
+      dots.forEach((d, i) => d.classList.toggle("on", i === at));
+    };
+    dots[0].classList.add("on");
+    ui.card.className = "card deck";
+    ui.card.replaceChildren(h("div", "pages", ...pages),
+      h("div", "flip", button("arrow", () => flip(at - 1), "◀"), h("span", "dots", ...dots), button("arrow", () => flip(at + 1), "▶")),
+      button("again", () => poll(), "마치기"));
+    // drag or swipe sideways to flip
+    let x0 = null;
+    ui.card.onpointerdown = (e) => { x0 = e.clientX; };
+    ui.card.onpointerup = (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 60) flip(at + (e.clientX < x0 ? 1 : -1)); x0 = null; };
+    keys = (k) => {
+      if (k === "ArrowLeft") flip(at - 1);
+      else if (k === "ArrowRight") flip(at + 1);
+      else if ((k === " " || k === "Enter" || k === "ArrowDown") && late()) poll();
+    };
+  }
   master.pose("cheer");
   if (!(await say(ctx, "또 놀러 오세요!", { hold: null }))) return;
   await ctx.wait(900); if (ctx.alive()) master.pose("hello");
@@ -627,9 +675,12 @@ async function poll() {
     out.textContent = "처음으로";
     master.pose("cheer");
     say(ctx, "고마워요. 또 놀러 오세요!", { hold: null });
-    if (await ctx.wait(T.pollThanks)) attract();
+    // the thanks stays until the visitor presses (the button or a key); an empty chair goes back after pollIdle
+    if (!(await ctx.wait(T.pollThanks))) return;
+    keys = (k) => { if (isNext(k)) attract(); };
   } });
   openPoll = mine;
+  ui.card.onpointerdown = ui.card.onpointerup = null;
   ui.card.className = "card ask-after";
   ui.card.replaceChildren(h("h2", "", "어땠는지 알려 주세요"), h("p", "tip", "누르기만 하면 돼요 · 이름 없이 모아요"), mine.node, out);
   keys = (k) => { if (/^[1-9]$/.test(k)) mine.pick(Number(k) - 1); };
@@ -671,6 +722,13 @@ if (DEV && params.get("hot") === "1") setHot(true, true);
 if (jump === "menu") menu();
 else if (jump === "read") { prepare(); read(params.get("topic") ?? "self"); }
 else if (jump === "end") ending();
+else if (jump === "card") {
+  // DEV: the last screen; &photo=1 adds a stand-in couple picture with a QR code
+  prepare();
+  if (params.get("photo") === "1") visitor.couple = { done: true, shown: true, image: visitor.face.src, take: "https://project-zek4t.vercel.app/api/couple?p=test", stop: new AbortController() };
+  card(enter("end"));
+  if (params.get("page") === "2") setTimeout(() => keys("ArrowRight"), 300);
+}
 else if (jump === "poll") { visitor.name = SAMPLE_NAME; poll(); }
 else if (jump === "shoot") { visitor.name = SAMPLE_NAME; visitor.age = 20; shoot(); }
 else if (jump === "ask") ask();

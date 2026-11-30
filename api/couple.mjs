@@ -2,7 +2,76 @@
 // photos (one to three, only after the visitor chose to) and {partner, age, pole, face}; the prompt is built
 // here, so the address cannot be used with another prompt. The photos are passed on to OpenAI and not stored or
 // logged here. OPENAI_API_KEY is set in the Vercel project, never in the repo.
+import { randomBytes } from "node:crypto";
 import { couplePrompt, PARTNERS, AGES, MAX_PHOTOS, FACES } from "../dist/talk/couple.js";
+
+// Take-home copy (added 2026-11-30): the finished picture is kept in a private Supabase Storage bucket so that
+// the visitor can scan a QR code and save the file. GET ?p=<id> answers with a short-lived download link.
+// Only the made-up picture is kept, never the visitor's photos. ARTIFICIAL: one hour, then it is deleted.
+const BUCKET = "couple-photos";
+export const KEEP_MS = 60 * 60 * 1000;
+const ID = /^([0-9a-z]{6,10})-([A-Za-z0-9_-]{16})$/;
+function storage() {
+  const { SUPABASE_URL, SUPABASE_SERVICE_KEY } = process.env;
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return null;
+  return { base: `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1`, headers: { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}` } };
+}
+/** When the picture with this id was made, or null if the id is not one of ours. */
+export function madeAt(id) {
+  const match = ID.exec(String(id ?? ""));
+  return match ? parseInt(match[1], 36) : null;
+}
+export const newId = (now = Date.now()) => `${now.toString(36)}-${randomBytes(12).toString("base64url")}`;
+/** Deletes pictures older than KEEP_MS. Best effort. */
+async function tidy(store, now = Date.now()) {
+  const listed = await fetch(`${store.base}/object/list/${BUCKET}`, { method: "POST", headers: { ...store.headers, "Content-Type": "application/json" }, body: JSON.stringify({ prefix: "", limit: 200, sortBy: { column: "name", order: "asc" } }), signal: AbortSignal.timeout(4000) });
+  if (!listed.ok) return;
+  const old = (await listed.json()).map((o) => o.name).filter((name) => { const t = madeAt(name.replace(/\.jpg$/, "")); return t !== null && now - t > KEEP_MS; });
+  if (old.length) await fetch(`${store.base}/object/${BUCKET}`, { method: "DELETE", headers: { ...store.headers, "Content-Type": "application/json" }, body: JSON.stringify({ prefixes: old }), signal: AbortSignal.timeout(4000) });
+}
+/** Keeps the picture; resolves to its id, or null when it could not be kept (the page then shows no QR). */
+async function keep(bytes) {
+  const store = storage();
+  if (!store) return null;
+  const id = newId();
+  const put = () => fetch(`${store.base}/object/${BUCKET}/${id}.jpg`, { method: "POST", headers: { ...store.headers, "Content-Type": "image/jpeg", "x-upsert": "false" }, body: bytes, signal: AbortSignal.timeout(8000) });
+  try {
+    let reply = await put();
+    if (!reply.ok && /bucket not found/i.test(await reply.clone().text())) {
+      await fetch(`${store.base}/bucket`, { method: "POST", headers: { ...store.headers, "Content-Type": "application/json" }, body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false }), signal: AbortSignal.timeout(4000) });
+      reply = await put();
+    }
+    if (!reply.ok) { console.error(`keeping the picture failed: ${reply.status} ${(await reply.text()).slice(0, 200)}`); return null; }
+    await tidy(store).catch(() => {});
+    return id;
+  } catch (error) {
+    console.error(`keeping the picture failed: ${error}`);
+    return null;
+  }
+}
+const page = (res, status, text) => res.status(status).setHeader("Content-Type", "text/html; charset=utf-8").send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>인연 사진</title><body style="font:600 20px/1.6 system-ui,sans-serif;padding:32px;text-align:center;background:#f6f1e6;color:#1f3b30"><p>${text}</p></body>`);
+/** Daily sweep (vercel.json crons): deletes pictures older than KEEP_MS even when no one is making or scanning any. Safe to call by anyone: it only removes what has expired. */
+async function sweep(res) {
+  const store = storage();
+  if (store) await tidy(store).catch(() => {});
+  return res.status(204).end();
+}
+/** The QR code leads here: a fresh signed link that downloads the file. */
+async function download(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  const id = String(req.query?.p ?? new URL(req.url, "http://x").searchParams.get("p") ?? "");
+  const t = madeAt(id);
+  if (t === null) return page(res, 404, "사진을 찾을 수 없어요.");
+  if (Date.now() - t > KEEP_MS) return page(res, 410, "사진은 1시간이 지나 지워졌어요.");
+  const store = storage();
+  if (!store) return page(res, 500, "지금은 사진을 받을 수 없어요.");
+  await tidy(store).catch(() => {}); // expired pictures go whenever anyone scans
+  const signed = await fetch(`${store.base}/object/sign/${BUCKET}/${id}.jpg`, { method: "POST", headers: { ...store.headers, "Content-Type": "application/json" }, body: JSON.stringify({ expiresIn: 300 }), signal: AbortSignal.timeout(5000) }).catch(() => null);
+  const url = signed?.ok ? (await signed.json())?.signedURL : null;
+  if (!url) return page(res, 404, "사진을 찾을 수 없어요. 이미 지워졌을 수 있어요.");
+  res.setHeader("Location", `${store.base}${url}${url.includes("?") ? "&" : "?"}download=${encodeURIComponent("인연사진.jpg")}`);
+  return res.status(302).end();
+}
 
 const ALLOWED_ORIGINS = ["https://taegyu831.github.io", "http://127.0.0.1:8001", "http://localhost:8001"];
 const MODELS = (process.env.IMAGE_MODEL || "gpt-image-2,gpt-image-1.5,gpt-image-1").split(",").filter(Boolean);
@@ -54,6 +123,7 @@ export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.method === "GET") return req.query?.tidy ? sweep(res) : download(req, res);
   if (req.method !== "POST" || !ALLOWED_ORIGINS.includes(origin)) return res.status(403).json({ error: "not allowed" });
 
   const request = cleanRequest(req.body);
@@ -89,7 +159,12 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: `OpenAI answered ${reply.status}` });
     }
     const image = (await reply.json())?.data?.[0]?.b64_json;
-    if (image) return res.status(200).json({ image: `data:image/jpeg;base64,${image}` });
+    if (image) {
+      const id = await keep(Buffer.from(image, "base64"));
+      const host = String(req.headers["x-forwarded-host"] || req.headers.host || "");
+      const take = id && host ? `https://${host}/api/couple?p=${id}` : null;
+      return res.status(200).json({ image: `data:image/jpeg;base64,${image}`, take });
+    }
     return res.status(502).json({ error: "no image" });
   }
   return res.status(502).json({ error: "no usable image model" });
