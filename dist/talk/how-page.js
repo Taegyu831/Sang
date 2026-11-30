@@ -35,7 +35,7 @@ export function howSections(start) {
     // the large pale number behind a step; the side notes have none
     const ghost = numbered ? [h("span", "how-ghost", String(no))] : [];
     ghost[0]?.setAttribute("aria-hidden", "true");
-    return scrubbed(`how-step${i % 2 && !s.notice ? " flip" : ""}${s.aside ? " note" : ""}${s.wide ? " wide" : ""}${s.notice ? " notice" : ""}`, ...ghost, ...(art ? [art] : []), words);
+    return scrubbed(`how-step${i % 2 && !s.notice ? " flip" : ""}${s.aside ? " note" : ""}${s.wide ? " wide" : ""}${s.notice ? " how-last" : ""}`, ...ghost, ...(art ? [art] : []), words);
   });
   return [opening, ...steps];
 }
