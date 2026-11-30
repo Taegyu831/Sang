@@ -20,20 +20,22 @@ export function howSections(start) {
   const opening = scrubbed("how-hero", h("h2", "", HOW_TITLE), rich("p", "how-promise", HOW_PROMISE), h("p", "how-down", "↓"));
   let no = 0;
   const steps = STEPS.map((s, i) => {
-    if (!s.aside) no += 1;
-    const art = h("div", "how-art"); art.innerHTML = s.art(); // our own drawing, from how.js
+    const numbered = !s.aside && !s.notice;
+    if (numbered) no += 1;
+    const art = s.notice ? null : h("div", "how-art");
+    if (art) art.innerHTML = s.art(); // our own drawing, from how.js
     const words = h("div", "how-words",
-      turn(h("b", s.aside ? "how-no aside" : "how-no", s.aside ? "잠깐!" : String(no)), 0),
+      ...(s.notice ? [] : [turn(h("b", s.aside ? "how-no aside" : "how-no", s.aside ? "잠깐!" : String(no)), 0)]),
       turn(h("h3", "", s.title), 1),
       // "* " starts a footnote; "** " a footnote about a limit, in its own colour and shown with one star
-      ...s.lines.map((l, k) => turn(l.startsWith("** ") ? rich("p", "how-foot limit", l.slice(1)) : rich("p", l.startsWith("* ") ? "how-foot" : "", l), k + 2)));
+      ...s.lines.map((l, k) => turn(l.startsWith("** ") ? rich("p", "how-foot limit", l.slice(1)) : rich("p", s.notice ? "how-item" : l.startsWith("* ") ? "how-foot" : "", l), k + 2)));
     if (i === STEPS.length - 1) {
       words.append(turn(button("how-start", start, "내 관상 보기"), s.lines.length + 2));
     }
     // the large pale number behind a step; the side notes have none
-    const ghost = s.aside ? [] : [h("span", "how-ghost", String(no))];
+    const ghost = numbered ? [h("span", "how-ghost", String(no))] : [];
     ghost[0]?.setAttribute("aria-hidden", "true");
-    return scrubbed(`how-step${i % 2 ? " flip" : ""}${s.aside ? " note" : ""}${s.wide ? " wide" : ""}`, ...ghost, art, words);
+    return scrubbed(`how-step${i % 2 && !s.notice ? " flip" : ""}${s.aside ? " note" : ""}${s.wide ? " wide" : ""}${s.notice ? " notice" : ""}`, ...ghost, ...(art ? [art] : []), words);
   });
   return [opening, ...steps];
 }

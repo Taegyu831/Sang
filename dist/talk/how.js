@@ -43,7 +43,6 @@ function dots(cx, cy, s = 13.4) {
   return skin + rows.map((r, i) => `<g class="how-dot" style="--i:${i}">${r}</g>`).join("");
 }
 const arrow = (x, y, w = 44) => `<path d="M${x} ${y} h${w} m-14 -12 l14 12 l-14 12" fill="none" stroke="${GREEN}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
-const badge = (x, y, ok) => `<circle cx="${x}" cy="${y}" r="17" fill="${ok ? LIME : WHITE}" stroke="${INK}" stroke-width="4"/><path d="${ok ? `M${x - 7} ${y} l5 6 l10 -11` : `M${x - 6} ${y - 6} l12 12 M${x + 6} ${y - 6} l-12 12`}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
 const measure = (x1, y1, x2, y2, color) => {
   const flat = Math.abs(y2 - y1) < Math.abs(x2 - x1);
   const end = (x, y) => (flat ? `M${x} ${y - 9} v18` : `M${x - 9} ${y} h18`);
@@ -143,13 +142,13 @@ export const STEPS = [
       ${pop(5, `${box(28, 226, 344, 56, INK, 28)}${text(200, 261, "강한 신념과 야망이 돋보이는 사람", { fill: WHITE })}`)}`),
   },
   {
-    title: "이것만은 알아 두세요",
+    title: "관상 보기 전 유의사항",
+    notice: true, // not a step: no number, no drawing; each line is its own item, centred
     lines: [
       "관상은 ⟦과학으로 확인된 것이 아니에요⟧. 재미와 참고로만 들어 주세요.",
-      "나이대와 성별은 ⟦풀이를 바꾸지 않아요⟧. 사진과 이름은 ⟦저장하지 않고⟧, 얼굴 ⟦비율 숫자만⟧ 나이대, 성별과 함께 이름 없이 통계로 모아요.",
+      "나이대와 성별은 ⟦풀이를 바꾸지 않아요⟧.",
+      "사진과 이름은 ⟦저장하지 않고⟧, 얼굴 ⟦비율 숫자만⟧ 나이대, 성별과 함께 이름 없이 통계로 모아요.",
       "전시 화면의 연인 사진은 ⟦직접 고른 경우에만⟧, 얼굴 사진을 ⟦AI(OpenAI)⟧에 보내 만들어요.",
     ],
-    art: () => svg(`${face(112, 130, 1.05, { mood: "smile" })}
-      ${[["얼굴 사진", false], ["이름", false], ["비율 숫자", true]].map(([name, kept], i) => pop(i + 1, `${box(216, 56 + i * 62, 164, 46, kept ? LIME : WHITE, 23, `stroke="${INK}" stroke-width="3"`)}${text(282, 85 + i * 62, name)}${badge(352, 79 + i * 62, kept)}`)).join("")}${pop(5, text(298, 266, "저장하는 것은 숫자뿐", { size: 16 }))}`),
   },
 ];
