@@ -23,7 +23,7 @@ import { SAY, CHAT as HOT_CHAT, CLOSING as HOT_CLOSING, greet } from "./hot-line
 import { ROOM } from "./room.js";
 
 // ARTIFICIAL: timings (ms).
-const T = { type: 22, after: 500, perChar: 33, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, pollIdle: 30000, pollThanks: 2500, printTalk: 11000, notice: 3200, closingGap: 1400 };
+const T = { type: 30, after: 700, perChar: 42, rise: 200, stuck: 60000, askIdle: 120000, menuIdle: 120000, endIdle: 120000, photoIdle: 120000, pollIdle: 30000, pollThanks: 2500, printTalk: 11000, notice: 3200, closingGap: 1700 };
 
 const params = new URLSearchParams(location.search);
 const DEV = params.get("dev") === "1";
@@ -34,7 +34,7 @@ const LOG_ENDPOINT = collectParam === "off" || DEV ? "" : DEFAULT_LOG_ENDPOINT; 
 const FEEDBACK_ENDPOINT = collectParam === "off" || DEV ? "" : DEFAULT_FEEDBACK_ENDPOINT; // the survey
 // ARTIFICIAL: the readings themselves go quicker than the small talk (ms; `stay` per letter after
 // a sentence has been typed).
-const READ = { gesture: 380, write: 13, type: 20, after: 420, stay: 28, guard: 1200 }; // quicker since 2026-11-30, a little slower again the same evening
+const READ = { gesture: 520, write: 16, type: 25, after: 520, stay: 34, guard: 1200 }; // ARTIFICIAL pace. First 700/18/28/600/40, quicker on 2026-11-30, then slower twice that night (now between the two)
 // where a press anywhere on the page goes on, as the keys do (not where a picture or the card is being photographed)
 const CLICK_ON = ["notice", "ask", "shoot", "read", "end"];
 const NAME_MAX = 10;
