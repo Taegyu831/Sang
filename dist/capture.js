@@ -15,6 +15,9 @@ import { poseWeight } from "./pose.js";
 export const CAPTURE = {
   maxYaw: 26,
   maxPitch: 20,
+  // Looking down is allowed further than looking up: the camera sits above the screen, and someone
+  // watching the screen tips the head (2026-11-30: 39% of one visitor's frames were refused). ARTIFICIAL.
+  maxPitchDown: 25,
   maxRoll: 28,
   minFaceFill: 0.34,
   maxFaceFill: 0.82,
@@ -61,9 +64,9 @@ export const RELAX = {
 /** The options of a tier, to lay over a running capture. */
 export function tierOptions(tier) {
   if (!tier) return {};
-  const { maxPitch, maxRoll, maxCenterOffset, minFaceFill, maxFaceFill, limits } = CAPTURE;
+  const { maxPitch, maxPitchDown, maxRoll, maxCenterOffset, minFaceFill, maxFaceFill, limits } = CAPTURE;
   const last = tier > 1;
-  return { maxPitch, maxRoll, maxCenterOffset, maxFaceFill, limits: last ? { ...limits, ...RELAX.lastLimits } : limits, minFaceFill: last ? RELAX.lastMinFaceFill : minFaceFill };
+  return { maxPitch, maxPitchDown, maxRoll, maxCenterOffset, maxFaceFill, limits: last ? { ...limits, ...RELAX.lastLimits } : limits, minFaceFill: last ? RELAX.lastMinFaceFill : minFaceFill };
 }
 /** The last tier's eyes and expression alone, over the options of a running capture (the phone,
  *  which keeps its own face size and framing). */
@@ -207,7 +210,8 @@ export class StableCapture {
     if (faceFill > o.maxFaceFill) return { ok: false, weight: 0, reason: "near" };
     if (centerOffset > o.maxCenterOffset) return { ok: false, weight: 0, reason: "off-center" };
     if (Math.abs(pose.yaw) > o.maxYaw) return { ok: false, weight: 0, reason: "yaw" };
-    if (Math.abs(pose.pitch) > o.maxPitch) return { ok: false, weight: 0, reason: pose.pitch > 0 ? "pitch-up" : "pitch-down" };
+    const maxPitch = pose.pitch < 0 ? o.maxPitchDown : o.maxPitch;
+    if (Math.abs(pose.pitch) > maxPitch) return { ok: false, weight: 0, reason: pose.pitch > 0 ? "pitch-up" : "pitch-down" };
     if (Math.abs(pose.roll) > o.maxRoll) return { ok: false, weight: 0, reason: "roll" };
     const e = expressionScores(blend);
     if (e.blink > o.limits.blink) return { ok: false, weight: 0, reason: "blink" };
@@ -215,7 +219,7 @@ export class StableCapture {
     if (e.jawOpen > o.limits.jawOpen) return { ok: false, weight: 0, reason: "mouth-open" };
     if (e.frown > o.limits.frown) return { ok: false, weight: 0, reason: "frown" };
     const expressionPenalty = Math.max(e.smile / o.limits.smile, e.jawOpen / o.limits.jawOpen, e.frown / o.limits.frown);
-    const weight = poseWeight(pose.yaw, pose.pitch, o.maxYaw + 10, o.maxPitch + 10) * (1 - 0.6 * clamp(expressionPenalty));
+    const weight = poseWeight(pose.yaw, pose.pitch, o.maxYaw + 10, maxPitch + 10) * (1 - 0.6 * clamp(expressionPenalty));
     return { ok: weight > 0.02, weight, reason: null };
   }
 

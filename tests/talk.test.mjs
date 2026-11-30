@@ -266,3 +266,14 @@ test("the phone keeps its framing and eases only the eyes and the expression", (
   assert.equal(capture.options.minFaceFill, 0.2);
   assert.deepEqual(capture.options.limits, { smile: 0.6, jawOpen: 0.12, blink: 0.8, frown: 0.6 });
 });
+
+test("looking down is allowed further than looking up", () => {
+  const capture = new StableCapture({ maxPitch: 8, maxPitchDown: 20 });
+  const frame = (pitch) => capture.assess({ pose: { yaw: 0, pitch, roll: 0 }, blend: {}, faceFill: 0.5, centerOffset: 0 });
+  assert.equal(frame(-18).ok, true);
+  assert.equal(frame(-22).reason, "pitch-down");
+  assert.equal(frame(12).reason, "pitch-up");
+  Object.assign(capture.options, tierOptions(1));
+  assert.equal(frame(-24).ok, true);
+  assert.equal(frame(22).reason, "pitch-up");
+});

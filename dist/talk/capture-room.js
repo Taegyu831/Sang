@@ -12,7 +12,7 @@ import { h, cropFace } from "./kit.js";
 const VENDOR = new URL("../vendor/mediapipe/", import.meta.url).href;
 // The same limits as app-v3.js captureOptions(); ?strict=0 gives the loose ones back. Either way a
 // capture that does not come along loosens further by itself (capture.js RELAX).
-const STRICT = { maxPitch: 8, maxRoll: 15, maxCenterOffset: 0.12, minFaceFill: 0.36, maxFaceFill: 0.55, limits: { smile: 0.2, jawOpen: 0.08, blink: 0.4, frown: 0.25 } };
+const STRICT = { maxPitch: 8, maxPitchDown: 20, maxRoll: 15, maxCenterOffset: 0.12, minFaceFill: 0.36, maxFaceFill: 0.55, limits: { smile: 0.2, jawOpen: 0.08, blink: 0.4, frown: 0.25 } };
 const limits = () => (new URLSearchParams(location.search).get("strict") === "0" ? {} : STRICT);
 const HARD_LIMIT_MS = 40000; // ARTIFICIAL: after this long the capture finishes with what it has
 const MIN_AT_LIMIT = 15; // ARTIFICIAL: ... if at least this many frames were usable
@@ -221,7 +221,7 @@ async function run(video, alive, on, { limits: own, camera, widest = false }, ta
       tell(t, asked === "done" && t - askedAt > HOLD_AFTER_MS ? "hold" : null);
       const fix = Object.fromEntries(Object.keys(POSE_RESIDUAL).filter((k) => Number.isFinite(frontal[k]) && Number.isFinite(values[k])).map((k) => [k, frontal[k] - values[k]]));
       capture.add(values, verdict.weight, pose, t, faceFill, fix);
-      const straight = Math.abs(pose.yaw) < (relax && tier > 1 ? LAST_STRAIGHT_YAW : STRAIGHT_YAW) && Math.abs(pose.pitch) <= Math.max(12, capture.options.maxPitch);
+      const straight = Math.abs(pose.yaw) < (relax && tier > 1 ? LAST_STRAIGHT_YAW : STRAIGHT_YAW) && Math.abs(pose.pitch) <= Math.max(12, pose.pitch < 0 ? capture.options.maxPitchDown : capture.options.maxPitch);
       if (straight && verdict.weight > (best?.weight ?? 0)) {
         best = { weight: verdict.weight, shot: cropFace(picture(), { found, values }) };
       }
