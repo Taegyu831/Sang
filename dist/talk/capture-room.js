@@ -1,4 +1,4 @@
-// The guided capture (front, a slight turn to each side, a clenched jaw, a smile), driven from the
+// The guided capture (front, a slight turn to each side, a smile), driven from the
 // character's screen. The measuring, the limits and the record are the same as in the earlier page
 // (app-v3.js), so that visitor numbers from both can be used together.
 import { getPoints, computeFrontFeatures, vertical } from "../features.js";
@@ -22,14 +22,17 @@ const STRAIGHT_YAW = 8; const LAST_STRAIGHT_YAW = 16;
 const DARK = 60; // ARTIFICIAL: mean brightness (0..255) under which a face not found is called dark
 const HOLD_AFTER_MS = 3000; // ARTIFICIAL: this long at the last step before "그대로 계세요"
 const SIDE_YAW = 16; // ARTIFICIAL: the head angle (degrees) preferred for the side pictures
+// The posed shots asked for after the front picture. The clenched jaw was left out on 2026-11-30:
+// visitors were puzzled by it, and no sentence on this screen read it (classic.html still asks).
+const POSES = COMPARE_STEPS.filter((step) => step.id !== "clench");
+
 /** What the character says at each step: [pose, words, step number]. */
 export const ASKS = {
   front: ["focus", "저를 똑바로 봐 주세요. 편한 표정이면 돼요.", 0],
   left: ["left", "좋아요. 고개를 살짝 이쪽으로 돌려 보세요.", 1],
   right: ["right", "이번엔 반대쪽이에요. 이쪽으로 살짝.", 2],
   done: ["focus", "음, 보여요. 다시 정면으로 돌아와 주세요.", 2],
-  clench: ["clench", "입은 다물고, 턱에 힘을 꽉! 저처럼요.", 3],
-  smile: ["smile", "마지막이에요. 활짝 웃어 보세요!", 4],
+  smile: ["smile", "마지막이에요. 활짝 웃어 보세요!", 3],
 };
 // The app's capture guidance (capture.js GUIDANCE), in the character's own voice.
 export const TROUBLE = {
@@ -52,7 +55,7 @@ export const TROUBLE = {
 };
 // The same instructions in a few words, shown on the camera picture itself: someone who watches
 // only the camera must not miss them. The picture is mirrored, so "left" is the left of the screen.
-const CUES = { front: "정면 보기", left: "왼쪽으로 살짝", right: "오른쪽으로 살짝", done: "다시 정면으로", clench: "턱에 힘 꽉!", smile: "활짝 웃기!" };
+const CUES = { front: "정면 보기", left: "왼쪽으로 살짝", right: "오른쪽으로 살짝", done: "다시 정면으로", smile: "활짝 웃기!" };
 const TROUBLE_CUES = {
   none: "정면 보여 주기", dark: "밝은 쪽 보기", "move-left": "← 조금 옮기기", "move-right": "조금 옮기기 →", hold: "그대로", far: "조금 더 가까이", near: "조금만 뒤로", "off-center": "화면 가운데로",
   yaw: "조금만 돌아오기", "pitch-up": "턱 살짝 당기기", "pitch-down": "고개 살짝 들기", roll: "고개 바로 세우기",
@@ -102,7 +105,7 @@ async function zoomOut(opened) {
 
 /**
  * Runs the whole capture. on.stage(id) when a new thing is asked for ("front", "left", "right",
- * "done", "clench", "smile"), on.trouble(code | null) while the picture cannot be used,
+ * "done", "smile"), on.trouble(code | null) while the picture cannot be used,
  * on.progress(0..1). Returns the face to show with its values and `sides` (one picture from each
  * head turn, for the couple picture), or null when the scene ended. on.report(summary), if given,
  * is told how the attempt went, however it ended.
@@ -210,7 +213,7 @@ async function run(video, alive, on, { limits: own, camera, widest = false }, ta
       if (!compare.finished(t)) continue;
       compared[compare.step.id] = compare.result();
       compareIndex += 1;
-      if (compareIndex < COMPARE_STEPS.length) { compare = new PoseCompare(COMPARE_STEPS[compareIndex]); ask(COMPARE_STEPS[compareIndex].id); continue; }
+      if (compareIndex < POSES.length) { compare = new PoseCompare(POSES[compareIndex]); ask(POSES[compareIndex].id); continue; }
       break;
     }
     const faceFill = vertical(raw.meshTop, raw.chin) / video.videoHeight;
@@ -246,8 +249,8 @@ async function run(video, alive, on, { limits: own, camera, widest = false }, ta
       on.progress(1);
       base = capture.frontEstimate();
       if (!base) break;
-      compare = new PoseCompare(COMPARE_STEPS[0]);
-      ask(COMPARE_STEPS[0].id);
+      compare = new PoseCompare(POSES[0]);
+      ask(POSES[0].id);
     }
   }
   stopCamera();

@@ -71,7 +71,7 @@ function build() {
   const book = h("div", "book");
   const video = h("video", ""); video.muted = true; video.playsInline = true;
   const cue = createCue();
-  const dots = h("div", "dots", ...["정면", "왼쪽", "오른쪽", "턱 힘", "웃기"].map((n) => h("span", "", n)));
+  const dots = h("div", "dots", ...["정면", "왼쪽", "오른쪽", "웃기"].map((n) => h("span", "", n)));
   const mirror = h("div", "mirror", h("div", "glass", video, h("div", "oval"), cue.node), dots);
   const card = h("div", "card");
   const enough = button("enough", () => ending(), "이제 충분해요");
