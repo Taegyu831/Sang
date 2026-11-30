@@ -7,7 +7,7 @@ import { readParts, classifyFaceShape } from "../parts.js";
 import { composeStory, sayingsOf } from "../story.js";
 import { extrasOf } from "../extras.js";
 import { facetsOf, entryKey, VARIANTS, opposed } from "../facets.js";
-import { leadOf } from "./lead.js";
+import { leadOf, weightOf } from "./lead.js";
 import { bondOf, INSTEAD } from "./bond.js";
 import { FACES } from "./couple.js";
 
@@ -64,7 +64,7 @@ export function readingFor(values, age, content, random = Math.random) {
   const extras = extrasOf(values, parts.all, age);
   const story = composeStory(parts.all, classifyFaceShape(values), extras, { alone: true });
   // The standing-out parts first; only parts that lean one way have readings of their own.
-  const told = (p) => ({ name: p.name, part: p.part, key: entryKey(p), facets: worded(p, random) });
+  const told = (p) => ({ name: p.name, part: p.part, key: entryKey(p), weight: weightOf(p), facets: worded(p, random) });
   const read = [...parts.top, ...parts.rest].filter((p) => p.dir !== "middle").map(told).filter((p) => p.facets);
   const say = sayingsOf(story.poles);
   // who this is comes from the two parts that stand out (lead.js); work, love, time and the match
@@ -75,7 +75,28 @@ export function readingFor(values, age, content, random = Math.random) {
   const named = new Set(lead?.parts.map((p) => p.name));
   const reasons = [...read.filter((p) => named.has(p.name)), ...read.filter((p) => !named.has(p.name))];
   agreeing(reasons, lead?.said.map((x) => x.word) ?? []);
-  return { read, reasons, said: lead?.said ?? [], who, say, poles: story.poles, headline: `${who} 사람` };
+  const said = lead?.said ?? [];
+  return { read, reasons, said, order: ordersOf(reasons, said), who, say, poles: story.poles, headline: `${who} 사람` };
+}
+
+/** The order work and love take the parts in: one part of the first sentence, so that the answer
+ *  carries on from it, then one not named there, so that it brings something new (2026-11-30).
+ *  Work carries on from the first of the two and love from the second; the new part is the one that
+ *  stands out most and moves least between captures, and love takes another than work took. */
+function ordersOf(reasons, said) {
+  const leads = said.map((s) => reasons.find((p) => p.name === s.name)).filter(Boolean);
+  const taken = new Set();
+  return Object.fromEntries(Object.entries(SUBJECTS).map(([topic, { plus }], i) => {
+    if (!leads.length) return [topic, reasons];
+    const has = (p) => plus.some((f) => p.facets[f]?.length);
+    const link = (i ? [...leads].reverse() : leads).find(has);
+    // ARTIFICIAL: another region of the face comes before another measure of a region already named
+    const rank = (p) => (taken.has(p) ? 2 : 0) + (leads.some((l) => l.part === p.part) ? 1 : 0);
+    const fresh = reasons.filter((p) => !leads.includes(p) && has(p)).sort((a, b) => rank(a) - rank(b) || b.weight - a.weight);
+    if (fresh[0]) taken.add(fresh[0]);
+    const first = [link, fresh[0]].filter(Boolean);
+    return [topic, [...first, ...fresh.slice(1), ...reasons.filter((p) => !first.includes(p) && !fresh.includes(p))]];
+  }));
 }
 
 /** Parts that have something for these fields, with what they say there. */
@@ -265,11 +286,11 @@ const SUBJECTS = {
   work: { plus: ["work"], minus: ["workMinus"], wordings: ["workOne", "workTwo"], plain: "work" },
   love: { plus: ["people"], minus: ["peopleMinus"], wordings: ["loveOne", "loveTwo"], plain: "love" },
 };
-/** The parts a subject speaks about, the two of the first sentence first. A face whose parts say
+/** The parts a subject speaks about, in its own order (ordersOf). A face whose parts say
  *  nothing about it is told by the temperament of other parts than the first topic explains. */
 function toldOf(reading, topic, used) {
   const { plus, minus, wordings } = SUBJECTS[topic];
-  const parts = pick(reading.reasons, plus, 2, used);
+  const parts = pick(reading.order[topic], plus, 2, used);
   const low = pick(reading.reasons, minus, 1, used)[0] ?? null;
   if (parts.length) return { parts, low, wordings };
   const rest = reading.reasons.length > 3 ? reading.reasons.slice(2) : reading.reasons;
@@ -366,7 +387,7 @@ export function answer(reading, topic, who, random = Math.random) {
       for (const { name } of reading.said) first.add(reading.reasons.find((r) => r.name === name)?.facets.traits.find((t) => !first.has(t)));
       // nor one said a moment ago: "여기에 ...도 보여요" brings something not heard yet
       const fits = (t) => !first.has(t) && !used.has(t) && !NOT_STRENGTH.includes(t);
-      const from = parts.find((p) => (p.facets.traits ?? []).some(fits));
+      const from = [...parts].reverse().find((p) => (p.facets.traits ?? []).some(fits)); // the new part first
       if (from) lines.push(frame("seeAlso", bareName(from), mark(from.facets.traits.find(fits))), frame("strengthAdvice"));
       else lines.push(frame("ownWay"));
     }

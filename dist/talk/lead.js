@@ -17,6 +17,9 @@ export const REPEAT = {
 export const REPEAT_POWER = 3;
 const PARTS = 2;
 
+/** How much a part card stands out, an unsteady value pushed back. */
+export const weightOf = (c) => c.score * (REPEAT[c.key] ?? 0.8) ** REPEAT_POWER;
+
 const groupOf = (id) => [FACE_GROUP, ...GROUPS].find((g) => g.ids.includes(id))?.id ?? id;
 
 /**
@@ -25,11 +28,10 @@ const groupOf = (id) => [FACE_GROUP, ...GROUPS].find((g) => g.ids.includes(id))?
  * @returns       { phrase, parts: [card], said: [{ name, word }] } or null when no part leans clearly enough to be named
  */
 export function leadOf(cards, order) {
-  const weight = (c) => c.score * (REPEAT[c.key] ?? 0.8) ** REPEAT_POWER;
   const seen = new Set();
   const parts = cards
     .filter((c) => c.dir !== "middle" && c.id !== "faceShape" && facetsOf(c)?.traits?.length)
-    .sort((a, b) => weight(b) - weight(a))
+    .sort((a, b) => weightOf(b) - weightOf(a))
     .filter((c) => !seen.has(groupOf(c.id)) && seen.add(groupOf(c.id))) // one per region of the face
     .slice(0, PARTS)
     .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));

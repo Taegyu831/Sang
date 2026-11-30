@@ -192,3 +192,22 @@ test("그래서 follows only the line it takes up, in every subject", () => {
     }
   }
 });
+
+test("work and love carry on from one part of the first sentence and add another", () => {
+  let seed = 13;
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 600; i += 1) {
+    const values = Object.fromEntries(Object.entries(CALIBRATION).map(([k, c]) => [k, c.center + (random() - 0.5) * 6 * c.scale]));
+    const reading = readingFor(values, 20, content, random);
+    const lead = reading.said.map((s) => s.name);
+    for (const [topic, field] of [["work", "work"], ["love", "people"]]) {
+      const has = (p) => p.facets[field]?.length;
+      const two = reading.order[topic].filter(has).slice(0, 2);
+      if (!lead.length || two.length < 2) continue;
+      const own = reading.reasons.filter((p) => has(p));
+      if (own.some((p) => lead.includes(p.name))) assert.ok(lead.includes(two[0].name), topic);
+      if (own.some((p) => !lead.includes(p.name))) assert.ok(two.some((p) => !lead.includes(p.name)), topic);
+      assert.equal(new Set(reading.order[topic]).size, reading.reasons.length);
+    }
+  }
+});
