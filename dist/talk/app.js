@@ -139,6 +139,20 @@ async function say(ctx, line, { hold, type = T.type } = {}) {
   ui.bubble.classList.remove("is-waiting");
   ui.bubble.classList.add("is-on");
   master.talk(true);
+  // Where the words stand on the page (a reading, the last words) there is no bubble to read: he
+  // moves his mouth for as long as it would have taken, and one press goes on.
+  if (scene === "read" || (scene === "end" && ui.book.classList.contains("closing"))) {
+    let go = false;
+    skip = () => { go = true; };
+    const still = hold === null ? 0 : hold ?? T.after + whole.length * T.perChar;
+    for (let spent = 0; spent < whole.length * type + still && !go; spent += 80) {
+      if (spent >= whole.length * type) master.talk(false);
+      if (!(await ctx.wait(80)) || mine !== speech) return false;
+    }
+    master.talk(false);
+    if (hold === null) skip = () => {};
+    return true;
+  }
   for (let i = 1; i <= whole.length && !rush; i += 1) {
     ui.text.textContent = whole.slice(0, i);
     if (!(await ctx.wait(type)) || mine !== speech) return false;
@@ -236,6 +250,8 @@ function showSaying() {
 /** Writes a line on the page, letter by letter. */
 async function write(ctx, line, step = 30, hurry = () => false, closing = false) {
   const li = h("li", closing ? "advice" : ""); // the line an answer ends on is set apart
+  for (const other of ui.book.querySelectorAll("li.now")) other.classList.remove("now"); // the line being read stands out
+  li.classList.add("now");
   ui.book.querySelector("ul").append(li);
   const whole = strip(line);
   for (let i = 2; i < whole.length + 2 && !hurry(); i += 2) {
@@ -295,9 +311,15 @@ async function ask() {
   // The present at the end. Photos are sent only if the visitor picks a partner here.
   if (COUPLE_ENDPOINT) {
     master.pose("push");
-    if (!(await say(ctx, "마지막에 선물로, 잘 어울리는 연인과 찍은 사진을 만들어 드릴까요?", { hold: null }))) return;
-    visitor.partner = await choose(ctx, [["동의하고 남자 연인과 찍기", "male"], ["동의하고 여자 연인과 찍기", "female"], ["안 만들기", ""]],
-      { className: "partner", note: "고르면 ⟦얼굴 사진(최대 3장)이 AI(OpenAI)로 전송⟧돼요 · 만 19세 이상만" });
+    // the whole question stands over its answers; nothing else is on the page meanwhile
+    ui.text.textContent = "";
+    ui.bubble.classList.remove("is-on", "is-waiting");
+    const asked = choose(ctx, [["동의하고 남자 인연 만들기", "male"], ["동의하고 여자 인연 만들기", "female"], ["사진 없이 넘어가기", ""]],
+      { className: "partner" });
+    const title = h("h2", "", h("em", "", "가상의 인연"), "과 함께 찍은", h("br", ""), "사진을 만들어 드릴까요?");
+    ui.choices.prepend(h("p", "partner-who", "마지막 선물 · AI 사진"), title, h("p", "partner-sub", "관상으로 나와 잘 맞는 얼굴 특징을 담아, AI가 새로 그려요."));
+    ui.choices.append(h("p", "partner-free", "안 만들어도 관상 풀이는 그대로 봐 드려요"), marked("p", "choice-note", "고르면 ⟦얼굴 사진(최대 3장)이 AI(OpenAI)로 전송⟧돼요 · 만 19세 이상만"));
+    visitor.partner = await asked;
     if (!ctx.alive()) return;
   }
   master.pose("peek");
@@ -425,7 +447,7 @@ async function read(id) {
   const pictured = topic.id === "bond" && visitor.couple && !visitor.couple.shown;
   if (pictured) ui.book.querySelector("h3").append(h("span", "ai-mark", "AI 사진")); // beside the title
   master.pose("push");
-  if (!(await say(ctx, `${topic.note}, ${draw(visitor.reading, "chat-good", CHAT.good)}`, { hold: 350, type: READ.type }))) return;
+  if (!(await ctx.wait(350))) return;
   const gestures = ["think", "sky", "focus", "think", "sky"];
   for (const [i, line] of lines.entries()) {
     ui.bubble.classList.remove("is-on");
@@ -484,7 +506,8 @@ async function ending() {
     const began = performance.now();
     master.pose(gestures[i % gestures.length]);
     // the last two sentences are the point of it all: a little larger
-    ui.book.querySelector("ul").append(marked("li", i >= words.length - 2 ? "key" : "", line));
+    ui.book.querySelector("li.now")?.classList.remove("now");
+    ui.book.querySelector("ul").append(marked("li", i >= words.length - 2 ? "key now" : "now", line));
     if (!(await say(ctx, line, { hold: null, type: READ.type }))) return;
     const rest = i === words.length - 1 ? T.closingRead : T.closingGap - (performance.now() - began);
     if (!(await pause(ctx, HOLD && i === Number(params.get("at") ?? 99) ? 1e9 : rest))) return;

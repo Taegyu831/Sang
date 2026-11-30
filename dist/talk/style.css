@@ -316,3 +316,37 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .poll.is-done { align-items: center; gap: 0.8rem; padding: 7rem 3rem; border-radius: 3rem; background: var(--lime-soft); }
 .poll-thanks { font-size: 4.8rem; font-weight: 900; }
 .poll-note { font-size: 2.6rem; font-weight: 600; }
+
+/* ---------- one place to look (2026-11-30: eyes went back and forth between the bubble and the page) ---------- */
+/* the questions about the visitor: what he asks stands right over the answers */
+[data-scene="ask"] .book { top: 8rem; height: 22rem; }
+[data-scene="ask"] .bubble, [data-scene="end"] .bubble { left: 104rem; right: 8rem; width: auto; top: 29rem; min-height: 15rem; align-items: flex-end; justify-content: center; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); text-align: center; scale: 1; }
+[data-scene="end"] .bubble { top: 42rem; }
+[data-scene="ask"] .bubble::after, [data-scene="end"] .bubble::after, [data-scene="shoot"] .bubble::after { display: none; }
+[data-scene="ask"] .said, [data-scene="end"] .said { font-size: 4.4rem; font-weight: 900; text-wrap: balance; }
+[data-scene="ask"] .more, [data-scene="end"] .more { color: var(--ink); }
+/* the last words and the readings are on the page only */
+[data-scene="read"] .bubble { display: none; }
+[data-scene="end"] .scene:has(.book.closing) .bubble { display: none; }
+[data-scene="read"] .book li { transition: opacity 0.35s; }
+[data-scene="read"] .book:not(.is-read) li:not(.now) { opacity: 0.4; }
+[data-scene="end"] .book.closing li:not(.now):not(.key) { opacity: 0.45; transition: opacity 0.35s; }
+/* the camera: what to do stands under the picture */
+[data-scene="shoot"] .mirror { left: 106.8rem; top: 3rem; gap: 0; }
+[data-scene="shoot"] .glass { width: 74rem; height: 74rem; }
+[data-scene="shoot"] .dots { margin-top: 19rem; }
+[data-scene="shoot"] .bubble { left: 99.8rem; width: 88rem; top: 78.5rem; min-height: 16rem; justify-content: center; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); text-align: center; scale: 1; }
+[data-scene="shoot"] .bubble em { color: var(--green); }
+[data-scene="shoot"] .said { font-size: 3.8rem; font-weight: 900; text-wrap: balance; }
+[data-scene="shoot"] .more { display: none; }
+[data-scene="shoot"] .choices.stuck { left: 104rem; width: 80rem; bottom: 2.4rem; }
+.scene:has(.choices.stuck .choice) .dots { visibility: hidden; }
+/* the present: label, question, answers and both notes in one column */
+.scene:has(.choices.partner .choice) :is(.book, .bubble) { display: none; }
+.choices.partner { top: 4rem; bottom: 8rem; gap: 2rem; }
+.choices.partner > :is(p, h2) { pointer-events: auto; word-break: keep-all; }
+.partner-who { font-size: 2.6rem; font-weight: 800; color: var(--green); }
+.choices.partner h2 { font-size: 5.2rem; font-weight: 900; line-height: 1.4; white-space: nowrap; }
+.choices.partner h2 em { background: linear-gradient(transparent 55%, var(--lime) 55% 94%, transparent 94%); }
+.partner-sub { font-size: 2.8rem; font-weight: 600; margin-bottom: 1.4rem; }
+.partner-free { justify-self: center; margin-top: 0.6rem; padding: 1.2rem 3rem; border-radius: 99rem; background: var(--lime-soft); font-size: 2.8rem; font-weight: 900; white-space: nowrap; }
