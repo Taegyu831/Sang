@@ -93,7 +93,9 @@ function build() {
   const dots = h("div", "dots", ...["정면", "왼쪽", "오른쪽", "웃기"].map((n) => h("span", "", n)));
   const mirror = h("div", "mirror", h("div", "glass", video, h("div", "oval"), cue.node), dots);
   const card = h("div", "card");
-  const enough = button("enough", () => ending(), "이제 충분해요");
+  // top corner, shown only during a reading: it leaves for the other readings (the menu), never for the end,
+  // because visitors who have heard enough of one reading press it meaning "another one"
+  const enough = button("enough", () => menu(), "다른 풀이");
   const table = h("div", "table");
   const promise = h("p", "promise", "얼굴 사진과 영상은 저장되지 않아요 · 비율 숫자와 촬영 상태는 이름 없이 모아요");
   // The start screen covers the whole window until the button is pressed.
