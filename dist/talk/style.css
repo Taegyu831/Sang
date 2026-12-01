@@ -223,6 +223,15 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 @keyframes develop { from { filter: brightness(2.2) saturate(0); opacity: 0.3; } }
 .booth h2 { font-size: 3.4rem; font-weight: 900; margin-top: 0.8rem; }
 .booth .fit { padding: 0.5rem 1.8rem; border-radius: 99rem; background: var(--lime); color: var(--ink); font-size: 2rem; font-weight: 800; }
+/* with a QR code: the picture left, and on the right its words, the code (a white sticker on the dark frame) and the button */
+[data-scene="photo"] .booth.wide, [data-scene="printing"] .booth.wide { display: grid; left: 103rem; width: 82rem; height: auto; top: 12rem; grid-template-columns: 40rem 1fr; grid-template-rows: repeat(7, auto) 1fr; column-gap: 3rem; row-gap: 1.2rem; align-items: start; justify-items: start; padding: 3.6rem 4rem; text-align: left; }
+.booth.wide img { grid-column: 1; grid-row: 1 / 9; width: 40rem; height: 60rem; }
+.booth.wide > :not(img) { grid-column: 2; }
+.booth.wide h2 { margin-top: 0; font-size: 3.6rem; }
+.booth.wide .tip { margin-top: 0.4rem; }
+.booth.wide .take { position: static; rotate: -2deg; margin-top: 1.6rem; animation: none; border-color: var(--lime); box-shadow: none; }
+.booth.wide .take svg { width: 21rem; height: 21rem; }
+.booth.wide .again { grid-row: 8; align-self: end; justify-self: start; margin-top: 0; }
 .booth .why { font-size: 2.3rem; font-weight: 800; color: var(--lime); }
 .booth .tip { font-size: 1.7rem; opacity: 0.75; }
 .booth .again { margin-top: auto; background: var(--lime); color: var(--ink); }

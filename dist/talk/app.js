@@ -604,7 +604,7 @@ async function booth(ctx, job) {
   show("photo");
   ui.card.onpointerdown = ui.card.onpointerup = null;
   let done = false;
-  ui.card.className = "booth";
+  ui.card.className = job.take ? "booth wide" : "booth"; // with a QR code the frame is wider: the picture on the left, its words and the code on the right
   const sticker = takeHome(job);
   ui.card.replaceChildren(...photoParts(job), h("p", "tip", job.take ? "AI가 만든 가상의 사진이에요 · QR로 받거나 휴대폰으로 찍어 가세요" : "AI가 만든 가상의 사진이에요 · 휴대폰으로 찍어 가세요"),
     button("again", () => { done = true; }, job.take ? "다음으로" : "다 찍었어요"), ...(sticker ? [sticker] : []));
@@ -722,6 +722,13 @@ else if (jump === "card") {
   if (params.get("photo") === "1") visitor.couple = { done: true, shown: true, image: visitor.face.src, take: "https://project-zek4t.vercel.app/api/couple?p=test", stop: new AbortController() };
   card(enter("end"));
   if (params.get("page") === "2") setTimeout(() => keys("ArrowRight"), 300);
+}
+else if (jump === "photo") {
+  // DEV: the couple picture in its frame; &take=0 leaves out the QR code
+  prepare();
+  const stand = { done: true, shown: true, image: visitor.face.src, take: params.get("take") === "0" ? null : "https://project-zek4t.vercel.app/api/couple?p=test", stop: new AbortController() };
+  visitor.couple = stand;
+  booth(enter("photo"), stand);
 }
 else if (jump === "poll") { visitor.name = SAMPLE_NAME; poll(); }
 else if (jump === "shoot") { visitor.name = SAMPLE_NAME; visitor.age = 20; shoot(); }
