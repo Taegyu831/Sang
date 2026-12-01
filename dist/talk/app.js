@@ -730,7 +730,7 @@ addEventListener("keydown", (event) => {
   if (event.target.tagName === "INPUT" && k !== "Escape") return; // typing a name
   if (event.target.closest?.("button") && (k === " " || k === "Enter")) return; // the button's own click
   if (k === "Escape") return attract();
-  if (DEV && (k === "s" || k === "S" || k === "ㄴ") && ["attract", "ask", "shoot"].includes(scene)) { visitor.face = sampleFace(); return ponder(); }
+  if (DEV && (k === "s" || k === "S" || k === "ㄴ") && ["attract", "ask", "shoot"].includes(scene)) { visitor.face = sampleFace(); present(); return ponder(); }
   if (isNext(k)) event.preventDefault(); // the page itself must not scroll
   if (scene === "attract" && how.key(k)) { event.preventDefault(); return; } // down / up scroll to the explanation
   if (isNext(k) && !["attract", "card", "photo"].includes(scene)) return skip();

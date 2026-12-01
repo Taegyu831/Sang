@@ -29,12 +29,18 @@ async function tidy(store, now = Date.now()) {
   const old = (await listed.json()).map((o) => o.name).filter((name) => { const t = madeAt(name.replace(/\.jpg$/, "")); return t !== null && now - t > KEEP_MS; });
   if (old.length) await fetch(`${store.base}/object/${BUCKET}`, { method: "DELETE", headers: { ...store.headers, "Content-Type": "application/json" }, body: JSON.stringify({ prefixes: old }), signal: AbortSignal.timeout(4000) });
 }
+// ARTIFICIAL: how long to wait for the upload (it was 8 seconds, and the answer came later than that on two pictures in the morning of 2026-12-01)
+const PUT_MS = 25000;
+async function exists(store, id) {
+  try { return (await fetch(`${store.base}/object/info/${BUCKET}/${id}.jpg`, { headers: store.headers, signal: AbortSignal.timeout(5000) })).ok; } catch { return false; }
+}
 /** Keeps the picture; resolves to its id, or null when it could not be kept (the page then shows no QR). */
 async function keep(bytes) {
   const store = storage();
   if (!store) return null;
   const id = newId();
-  const put = () => fetch(`${store.base}/object/${BUCKET}/${id}.jpg`, { method: "POST", headers: { ...store.headers, "Content-Type": "image/jpeg", "x-upsert": "false" }, body: bytes, signal: AbortSignal.timeout(8000) });
+  const put = () => fetch(`${store.base}/object/${BUCKET}/${id}.jpg`, { method: "POST", headers: { ...store.headers, "Content-Type": "image/jpeg", "x-upsert": "false" }, body: bytes, signal: AbortSignal.timeout(PUT_MS) });
+  const began = Date.now();
   try {
     let reply = await put();
     if (!reply.ok && /bucket not found/i.test(await reply.clone().text())) {
@@ -42,9 +48,12 @@ async function keep(bytes) {
       reply = await put();
     }
     if (!reply.ok) { console.error(`keeping the picture failed: ${reply.status} ${(await reply.text()).slice(0, 200)}`); return null; }
+    console.log(`kept the picture in ${Date.now() - began} ms`);
     await tidy(store).catch(() => {});
     return id;
   } catch (error) {
+    // an upload that ran out of time may still have gone through (it did, twice, on 2026-12-01): look for the file
+    if (await exists(store, id)) { console.log(`kept the picture, but the answer was slow: ${error}`); return id; }
     console.error(`keeping the picture failed: ${error}`);
     return null;
   }
