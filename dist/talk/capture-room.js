@@ -62,16 +62,20 @@ const TROUBLE_CUES = {
   smile: "지금은 무표정", "mouth-open": "입 다물기", frown: "미간 힘 빼기", blink: "눈을 편하게 뜨기",
 };
 const CHEVRONS = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="under" d="M8 8 L20 20 L8 32 M22 8 L34 20 L22 32"/><path d="M8 8 L20 20 L8 32 M22 8 L34 20 L22 32"/></svg>';
-/** The head-turn cue: a line that starts at the top middle of the face outline, runs round the side the head
- *  should turn to (the left half, or the right half mirrored by the stylesheet), and is rubbed out from where it
- *  began. A little outside the oval drawn in the picture. */
-const CONTOUR = '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="under" pathLength="1" d="M50 15 A26 35 0 0 0 50 85"/><path pathLength="1" d="M50 15 A26 35 0 0 0 50 85"/></svg>';
+/** The head-turn cue: the path of the nose tip as the head turns about its upright axis, seen from the front and a
+ *  little from above. That orbit is a flat ellipse: its near half (toward the viewer) lies lower and is drawn
+ *  strong, its far half higher and faint, so the line reads as a ring round the head. A dot (the nose tip) goes
+ *  from the front toward the side to turn to, all the way round, and the line is rubbed out from where it began.
+ *  The right-hand cue is the same drawing mirrored by the stylesheet. */
+const ORBIT = "M50 62 A24 8 0 0 1 26 54 A24 8 0 0 1 50 46 A24 8 0 0 1 74 54 A24 8 0 0 1 50 62";
+// the dot follows the same path by CSS (offset-path), so that it starts together with the line when the cue is shown
+const orbit = (id) => `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="46" x2="0" y2="62"><stop offset="0" stop-color="#d4f26a" stop-opacity="0.3"/><stop offset="1" stop-color="#d4f26a" stop-opacity="1"/></linearGradient></defs><path class="under" pathLength="1" d="${ORBIT}"/><path class="line" pathLength="1" d="${ORBIT}" stroke="url(#${id})"/><circle r="2.3" style="offset-path: path('${ORBIT}')"/></svg>`;
 /** The words and arrows over the camera picture: ask(step), warn(trouble code), clear(). The
  *  arrows are placed and turned by the stylesheet, from data-cue. */
 export function createCue() {
   const word = h("p", "cue-word");
   const arrows = ["a", "b"].map((side) => { const node = h("i", `cue-arrow ${side}`); node.innerHTML = CHEVRONS; return node; });
-  const arcs = ["a", "b"].map((side) => { const node = h("i", `cue-arc ${side}`); node.innerHTML = CONTOUR; return node; });
+  const arcs = ["a", "b"].map((side) => { const node = h("i", `cue-arc ${side}`); node.innerHTML = orbit(`cue-orbit-${side}`); return node; });
   const node = h("div", "cue", word, ...arrows, ...arcs);
   const set = (kind, text) => { node.dataset.cue = kind; word.textContent = text; };
   set("off", "");
