@@ -251,6 +251,7 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .deck .page.back { --bx: 2.2rem; --by: -0.6rem; z-index: 1; rotate: 5.5deg; translate: var(--bx) var(--by); scale: 0.97; filter: brightness(0.72); cursor: pointer; animation: card-peek 3s 0.9s infinite; }
 @keyframes card-peek { 0%, 36%, 100% { translate: var(--bx) var(--by); } 10% { translate: calc(var(--bx) + 0.6rem) calc(var(--by) - 2.4rem); } 20% { translate: var(--bx) var(--by); } 28% { translate: calc(var(--bx) + 0.3rem) calc(var(--by) - 1.1rem); } }
 .deck .page.back > * { pointer-events: none; }
+.card.deck.seen .page.back { animation: none; }
 .deck .page.back:hover { rotate: 8deg; filter: brightness(0.9); }
 .deck .hint { font-size: 2rem; font-weight: 800; color: var(--green); opacity: 0.85; }
 .deck .shot { display: grid; grid-template-columns: 40rem 1fr; grid-template-rows: auto auto auto 1fr auto; column-gap: 3rem; row-gap: 1.2rem; align-items: start; justify-items: start; text-align: left; }
@@ -414,3 +415,7 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 [data-scene="ask"] .more, [data-scene="end"] .more { right: auto; left: 50%; translate: -50% 0; bottom: -3rem; }
 /* the closing words wait for a press */
 .book .go-on { align-self: center; margin-top: 3.6rem; font-size: 2.6rem; font-weight: 900; color: var(--green); white-space: nowrap; animation: hop 0.9s ease-in-out infinite; }
+/* the small way back while the questions are asked (ask() in app.js) */
+.ask-back { position: absolute; z-index: 12; left: 3rem; bottom: 2.4rem; padding: 0.8rem 2.2rem; border-radius: 99rem; border: 0.3rem solid var(--rim); background: var(--white); color: var(--ink); font-size: 2rem; font-weight: 800; box-shadow: var(--shadow); opacity: 0.92; }
+.ask-back:hover { opacity: 1; scale: 1.05; }
+.ask-back[hidden] { display: none; }

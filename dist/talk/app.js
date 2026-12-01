@@ -95,6 +95,9 @@ function build() {
   const card = h("div", "card");
   // top corner, shown only during a reading: it leaves for the other readings (the menu), never for the end,
   // because visitors who have heard enough of one reading press it meaning "another one"
+  // small, bottom left, in the questions before the face is looked at: one step back to change an answer
+  const back = button("ask-back", () => {}, "← 이전");
+  back.hidden = true;
   const enough = button("enough", () => menu(), "다른 풀이");
   const table = h("div", "table");
   const promise = h("p", "promise", "얼굴 사진과 영상은 저장되지 않아요 · 비율 숫자와 촬영 상태는 이름 없이 모아요");
@@ -116,8 +119,8 @@ function build() {
   how = createHow({ cover, start: () => notice() });
   const decor = h("div", "decor"); decor.innerHTML = ROOM; // our own drawing, from room.js
   decor.setAttribute("aria-hidden", "true");
-  stage.replaceChildren(h("div", "scene", h("div", "room"), decor, h("div", "actor", master.el), table, bubble, book, choices, mirror, card, enough, promise));
-  ui = { bubble, text, choices, book, video, mirror, dots, cue, card, enough, cover, notes };
+  stage.replaceChildren(h("div", "scene", h("div", "room"), decor, h("div", "actor", master.el), table, bubble, book, choices, mirror, card, enough, back, promise));
+  ui = { bubble, text, choices, book, video, mirror, dots, cue, card, enough, back, cover, notes };
   seatAtDesk();
 }
 function seatAtDesk() {
@@ -138,6 +141,7 @@ function enter(name) {
   ui.card.className = "card";
   ui.choices.replaceChildren(); ui.card.replaceChildren();
   ui.cue.clear();
+  ui.back.hidden = true; // only the questions show it (ask())
   ui.enough.hidden = name !== "read"; // while the questions are shown, the one under them is the only way out
   ui.cover.hidden = name !== "attract";
   ui.notes.hidden = name !== "notice";
@@ -214,7 +218,7 @@ function choose(ctx, options, { idle = T.askIdle, className = "", note = "" } = 
   });
 }
 /** The name field. Resolves with what was typed; the name stays on this screen and is never sent. */
-function askName(ctx) {
+function askName(ctx, prefill = "") {
   return new Promise((resolve) => {
     const input = h("input", "name-input");
     Object.assign(input, { type: "text", maxLength: NAME_MAX, placeholder: "이름", autocomplete: "off", spellcheck: false });
@@ -252,6 +256,7 @@ function askName(ctx) {
     keys = () => {};
     ui.choices.className = "choices naming";
     ui.choices.replaceChildren(form);
+    if (prefill) { input.value = prefill; input.dispatchEvent(new Event("input")); } // coming back to change the name
     input.focus();
     // an empty chair: nothing typed for a while brings the start screen back
     (async () => { while (!HOLD && !done && (await ctx.wait(1000))) if (!done && performance.now() - typed > T.askIdle) return attract(); })();
@@ -314,29 +319,49 @@ async function notice() {
   visitor.begun = true;
   if (await pause(ctx, T.notice)) ask();
 }
-async function ask() {
+/** The questions, one step each: 0 age, 1 gender, 2 name, 3 the picture. `step` and `again` are for coming back
+ *  to an earlier one with the small button at the bottom left: the line written for the step before is taken
+ *  out of the notebook and that question is asked once more (the answer given stays until a new one comes). */
+async function ask(step = 0, again = false) {
   const ctx = enter("ask");
-  heading("오늘의 손님");
-  master.pose("hello");
-  if (!(await say(ctx, "어서 오세요! 먼저 몇 가지만 여쭐게요.", { hold: 500 }))) return;
-  master.pose("listen");
-  if (!(await say(ctx, "나이대가 어떻게 되세요?", { hold: null }))) return;
-  visitor.age = await choose(ctx, [["20대", 20], ["30대", 30], ["40대", 40], ["50대", 50]]);
-  master.pose("write");
-  if (!(await write(ctx, `${visitor.age}대`))) return;
-  master.pose("listen");
-  if (!(await say(ctx, "좋아요. 성별은요?", { hold: null }))) return;
-  visitor.gender = await choose(ctx, [["여성", "female"], ["남성", "male"]]);
-  master.pose("write");
-  if (!(await write(ctx, visitor.gender === "female" ? "여성" : "남성"))) return;
-  master.pose("listen");
-  if (!(await say(ctx, "이름이 어떻게 되세요? 풀이할 때 불러 드릴게요.", { hold: null }))) return;
-  visitor.name = await askName(ctx);
-  if (!ctx.alive()) return;
-  master.pose("write");
-  if (!(await write(ctx, `${visitor.name}님`))) return;
+  if (!again) heading("오늘의 손님"); // coming back keeps the lines already written
+  const stepBack = (n) => {
+    ui.back.hidden = n === 0;
+    ui.back.onclick = () => { if (!ctx.alive()) return; ui.book.querySelector("ul li:last-child")?.remove(); ask(n - 1, true); };
+  };
+  if (step === 0 && !again) {
+    master.pose("hello");
+    if (!(await say(ctx, "어서 오세요! 먼저 몇 가지만 여쭐게요.", { hold: 500 }))) return;
+  }
+  if (step === 0) {
+    stepBack(0);
+    master.pose("listen");
+    if (!(await say(ctx, "나이대가 어떻게 되세요?", { hold: null }))) return;
+    visitor.age = await choose(ctx, [["20대", 20], ["30대", 30], ["40대", 40], ["50대", 50]]);
+    master.pose("write");
+    if (!(await write(ctx, `${visitor.age}대`))) return;
+  }
+  if (step <= 1) {
+    stepBack(1);
+    master.pose("listen");
+    if (!(await say(ctx, step === 1 && again ? "성별은요?" : "좋아요. 성별은요?", { hold: null }))) return;
+    // ARTIFICIAL order: male first (2026-12-01), as in the choice of the partner below
+    visitor.gender = await choose(ctx, [["남성", "male"], ["여성", "female"]]);
+    master.pose("write");
+    if (!(await write(ctx, visitor.gender === "female" ? "여성" : "남성"))) return;
+  }
+  if (step <= 2) {
+    stepBack(2);
+    master.pose("listen");
+    if (!(await say(ctx, "이름이 어떻게 되세요? 풀이할 때 불러 드릴게요.", { hold: null }))) return;
+    visitor.name = await askName(ctx, again && step === 2 ? visitor.name : "");
+    if (!ctx.alive()) return;
+    master.pose("write");
+    if (!(await write(ctx, `${visitor.name}님`))) return;
+  }
   // The present at the end. Photos are sent only if the visitor picks a partner here.
   if (COUPLE_ENDPOINT) {
+    stepBack(3);
     master.pose("push");
     // the whole question stands over its answers; nothing else is on the page meanwhile
     ui.text.textContent = "";
@@ -643,7 +668,8 @@ async function card(ctx) {
       pages.forEach((page, i) => page.classList.toggle("back", i !== at));
       hint.textContent = `뒤에 있는 카드를 누르면 ${label[1 - at]} 볼 수 있어요`;
     };
-    const swap = () => { at = 1 - at; show(); };
+    // the hop of the card behind is only to be noticed once: after the first swap it stays still
+    const swap = () => { at = 1 - at; ui.card.classList.add("seen"); show(); };
     pages.forEach((page, i) => { page.onclick = () => { if (i !== at) swap(); }; });
     show();
     ui.card.className = "card deck";
