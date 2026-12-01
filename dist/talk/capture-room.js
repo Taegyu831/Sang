@@ -63,19 +63,27 @@ const TROUBLE_CUES = {
 };
 const CHEVRONS = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="under" d="M8 8 L20 20 L8 32 M22 8 L34 20 L22 32"/><path d="M8 8 L20 20 L8 32 M22 8 L34 20 L22 32"/></svg>';
 /** The head-turn cue: the path of the nose tip as the head turns about its upright axis, seen from the front and a
- *  little from above. That orbit is a flat ellipse: its near half (toward the viewer) lies lower and is drawn
- *  strong, its far half higher and faint, so the line reads as a ring round the head. A dot (the nose tip) goes
- *  from the front toward the side to turn to, all the way round, and the line is rubbed out from where it began.
- *  The right-hand cue is the same drawing mirrored by the stylesheet. */
-const ORBIT = "M50 62 A24 8 0 0 1 26 54 A24 8 0 0 1 50 46 A24 8 0 0 1 74 54 A24 8 0 0 1 50 62";
-// the dot follows the same path by CSS (offset-path), so that it starts together with the line when the cue is shown
-const orbit = (id) => `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="46" x2="0" y2="62"><stop offset="0" stop-color="#d4f26a" stop-opacity="0.3"/><stop offset="1" stop-color="#d4f26a" stop-opacity="1"/></linearGradient></defs><path class="under" pathLength="1" d="${ORBIT}"/><path class="line" pathLength="1" d="${ORBIT}" stroke="url(#${id})"/><circle r="2.3" style="offset-path: path('${ORBIT}')"/></svg>`;
+ *  little from above, which is a flat ellipse round the head. Only the first ARC degrees of it are drawn, from the
+ *  front toward the side to turn to. The line is cut into short pieces that grow thicker toward its end; the pieces
+ *  appear one after another from the start, and then fade one after another from the start again, so the line
+ *  seems to be drawn and then to be rubbed out from where it began. The right-hand cue is the same drawing
+ *  mirrored by the stylesheet. */
+const ORBIT = { cx: 50, cy: 54, rx: 24, ry: 8, from: 90, arc: 120, pieces: 36, thin: 0.5, thick: 2.7 }; // ARTIFICIAL: the size, the 120 degrees and the widths
+function orbit() {
+  const { cx, cy, rx, ry, from, arc, pieces, thin, thick } = ORBIT;
+  const at = (k) => { const a = ((from + (arc * k) / pieces) * Math.PI) / 180; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)].map((v) => v.toFixed(2)); };
+  const lines = (cls, extra) => Array.from({ length: pieces }, (_, k) => {
+    const [x1, y1] = at(k); const [x2, y2] = at(k + 1);
+    return `<path class="${cls}" style="--i:${k}" stroke-width="${(thin + ((thick - thin) * k) / (pieces - 1) + extra).toFixed(2)}" d="M${x1} ${y1}L${x2} ${y2}"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${lines("under", 1.8)}${lines("line", 0)}</svg>`;
+}
 /** The words and arrows over the camera picture: ask(step), warn(trouble code), clear(). The
  *  arrows are placed and turned by the stylesheet, from data-cue. */
 export function createCue() {
   const word = h("p", "cue-word");
   const arrows = ["a", "b"].map((side) => { const node = h("i", `cue-arrow ${side}`); node.innerHTML = CHEVRONS; return node; });
-  const arcs = ["a", "b"].map((side) => { const node = h("i", `cue-arc ${side}`); node.innerHTML = orbit(`cue-orbit-${side}`); return node; });
+  const arcs = ["a", "b"].map((side) => { const node = h("i", `cue-arc ${side}`); node.innerHTML = orbit(); return node; });
   const node = h("div", "cue", word, ...arrows, ...arcs);
   const set = (kind, text) => { node.dataset.cue = kind; word.textContent = text; };
   set("off", "");

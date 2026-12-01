@@ -140,16 +140,17 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 @keyframes cue-go { to { transform: translateX(22%); } }
 /* turning: one arrow on that side. jaw: both press inward. smile: both lift outward */
 .cue[data-cue="clench"] .cue-arrow, .cue[data-cue="smile"] .cue-arrow { display: block; }
-/* head turn: the nose-tip orbit (capture-room.js) draws itself from the front round to the side to turn to, with a dot at its head, and is rubbed out from its start */
+/* head turn: a part of the nose-tip orbit (capture-room.js), made of short pieces that grow thicker toward the end.
+   Each piece appears a little after the one before it and later fades a little after the one before it,
+   so the line is drawn from its start and then rubbed out from its start */
 .cue-arc { position: absolute; inset: 0; display: none; }
 .cue[data-cue="left"] .cue-arc.a, .cue[data-cue="right"] .cue-arc.b { display: block; }
 .cue-arc.b svg { scale: -1 1; }
 .cue-arc svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; }
-.cue-arc path { stroke-width: 1.5; stroke-dasharray: 1 2; animation: cue-trace 2.4s infinite; }
-.cue-arc path.under { stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 3.3; }
-.cue-arc circle { fill: var(--lime); stroke: var(--ink); stroke-width: 0.9; offset-rotate: 0deg; animation: cue-dot 2.4s infinite; }
-@keyframes cue-dot { 0% { offset-distance: 0%; opacity: 1; animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); } 50% { offset-distance: 100%; opacity: 1; } 56% { offset-distance: 100%; opacity: 0; } 100% { offset-distance: 100%; opacity: 0; } }
-@keyframes cue-trace { 0% { stroke-dashoffset: 1.04; animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); } 50% { stroke-dashoffset: 0; } 64% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); } 100% { stroke-dashoffset: -1.04; } }
+.cue-arc path { animation: cue-piece 2.6s infinite backwards; animation-delay: calc(var(--i) * 0.022s); }
+.cue-arc path.line { stroke: var(--lime); }
+.cue-arc path.under { stroke: var(--ink); stroke-opacity: 0.55; }
+@keyframes cue-piece { 0% { opacity: 0; } 3% { opacity: 1; } 56% { opacity: 1; } 72% { opacity: 0; } 100% { opacity: 0; } }
 .cue[data-cue="clench"] .b { rotate: 180deg; }
 .cue[data-cue="smile"] .a { rotate: -135deg; }
 .cue[data-cue="smile"] .b { rotate: -45deg; }
