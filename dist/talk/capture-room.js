@@ -62,12 +62,17 @@ const TROUBLE_CUES = {
   smile: "지금은 무표정", "mouth-open": "입 다물기", frown: "미간 힘 빼기", blink: "눈을 편하게 뜨기",
 };
 const CHEVRONS = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="under" d="M8 8 L20 20 L8 32 M22 8 L34 20 L22 32"/><path d="M8 8 L20 20 L8 32 M22 8 L34 20 L22 32"/></svg>';
+/** The head-turn cue: a line that starts at the top middle of the face outline, runs round the side the head
+ *  should turn to (the left half, or the right half mirrored by the stylesheet), and is rubbed out from where it
+ *  began. A little outside the oval drawn in the picture. */
+const CONTOUR = '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="under" pathLength="1" d="M50 15 A26 35 0 0 0 50 85"/><path pathLength="1" d="M50 15 A26 35 0 0 0 50 85"/></svg>';
 /** The words and arrows over the camera picture: ask(step), warn(trouble code), clear(). The
  *  arrows are placed and turned by the stylesheet, from data-cue. */
 export function createCue() {
   const word = h("p", "cue-word");
   const arrows = ["a", "b"].map((side) => { const node = h("i", `cue-arrow ${side}`); node.innerHTML = CHEVRONS; return node; });
-  const node = h("div", "cue", word, ...arrows);
+  const arcs = ["a", "b"].map((side) => { const node = h("i", `cue-arc ${side}`); node.innerHTML = CONTOUR; return node; });
+  const node = h("div", "cue", word, ...arrows, ...arcs);
   const set = (kind, text) => { node.dataset.cue = kind; word.textContent = text; };
   set("off", "");
   return { node, ask: (id) => set(id, CUES[id] ?? ""), warn: (code) => set("trouble", TROUBLE_CUES[code] ?? ""), clear: () => set("off", "") };

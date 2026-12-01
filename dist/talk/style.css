@@ -139,8 +139,15 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .cue-arrow path.under { stroke: var(--ink); stroke-width: 12; }
 @keyframes cue-go { to { transform: translateX(22%); } }
 /* turning: one arrow on that side. jaw: both press inward. smile: both lift outward */
-.cue[data-cue="left"] .a, .cue[data-cue="right"] .b, .cue[data-cue="clench"] .cue-arrow, .cue[data-cue="smile"] .cue-arrow { display: block; }
-.cue[data-cue="left"] .a { rotate: 180deg; }
+.cue[data-cue="clench"] .cue-arrow, .cue[data-cue="smile"] .cue-arrow { display: block; }
+/* head turn: the contour line that draws itself round the side to turn to and is rubbed out from its start */
+.cue-arc { position: absolute; inset: 0; display: none; }
+.cue[data-cue="left"] .cue-arc.a, .cue[data-cue="right"] .cue-arc.b { display: block; }
+.cue-arc.b svg { scale: -1 1; }
+.cue-arc svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; }
+.cue-arc path { stroke: var(--lime); stroke-width: 1.7; stroke-dasharray: 1 2; animation: cue-trace 2.4s ease-in-out infinite; }
+.cue-arc path.under { stroke: var(--ink); stroke-width: 3.6; }
+@keyframes cue-trace { 0% { stroke-dashoffset: 1.04; } 50% { stroke-dashoffset: 0; } 64% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1.04; } }
 .cue[data-cue="clench"] .b { rotate: 180deg; }
 .cue[data-cue="smile"] .a { rotate: -135deg; }
 .cue[data-cue="smile"] .b { rotate: -45deg; }
