@@ -243,13 +243,15 @@ em { font-style: normal; font-weight: 900; background: linear-gradient(transpare
 .take small { font-size: 1.5rem; font-weight: 700; opacity: 0.7; }
 .booth .take { position: absolute; left: -23rem; bottom: 12rem; rotate: -4deg; animation: arrive 0.6s 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
 /* the last screen with a couple picture: two cards to flip between */
-.card.deck { left: 97rem; padding: 0; gap: 2.2rem; background: none; border: 0; box-shadow: none; rotate: 0deg; }
+.card.deck { left: 95rem; top: 5.5rem; padding: 0; gap: 2.2rem; background: none; border: 0; box-shadow: none; rotate: 0deg; }
 .deck .pages { position: relative; display: grid; width: 100%; }
 /* two real cards, one behind the other: the one behind peeks out dark at the corner, and a press on it brings it forward */
-.deck .page { grid-area: 1 / 1; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2.2rem; padding: 3.6rem 4rem; border-radius: 4rem; background: var(--white); border: 0.9rem solid var(--rim); box-shadow: 0 2rem 5rem rgba(31, 59, 48, 0.28); transform-origin: 100% 0; transition: transform 0.6s cubic-bezier(0.2, 1, 0.3, 1), filter 0.6s, z-index 0s 0.22s; }
-.deck .page.back { z-index: 1; transform: translate(6rem, -1.2rem) scale(0.95); filter: brightness(0.42); cursor: pointer; }
+.deck .page { grid-area: 1 / 1; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2.2rem; padding: 3.6rem 4rem; border-radius: 4rem; background: var(--white); border: 0.9rem solid var(--rim); box-shadow: 0 2rem 5rem rgba(31, 59, 48, 0.28); transform-origin: 50% 100%; rotate: -1.5deg; transition: rotate 0.6s cubic-bezier(0.2, 1.3, 0.3, 1), translate 0.6s cubic-bezier(0.2, 1.3, 0.3, 1), scale 0.6s, filter 0.6s, z-index 0s 0.22s; }
+/* the card behind is fanned out from the same bottom point, like a hand of cards, lighter than before, and hops now and then to say that it can be pressed */
+.deck .page.back { --bx: 2.2rem; --by: -0.6rem; z-index: 1; rotate: 5.5deg; translate: var(--bx) var(--by); scale: 0.97; filter: brightness(0.72); cursor: pointer; animation: card-peek 3s 0.9s infinite; }
+@keyframes card-peek { 0%, 36%, 100% { translate: var(--bx) var(--by); } 10% { translate: calc(var(--bx) + 0.6rem) calc(var(--by) - 2.4rem); } 20% { translate: var(--bx) var(--by); } 28% { translate: calc(var(--bx) + 0.3rem) calc(var(--by) - 1.1rem); } }
 .deck .page.back > * { pointer-events: none; }
-.deck .page.back:hover { transform: translate(7.4rem, -1.8rem) scale(0.95); filter: brightness(0.55); }
+.deck .page.back:hover { rotate: 8deg; filter: brightness(0.9); }
 .deck .hint { font-size: 2rem; font-weight: 800; color: var(--green); opacity: 0.85; }
 .deck .shot { display: grid; grid-template-columns: 40rem 1fr; grid-template-rows: auto auto auto 1fr auto; column-gap: 3rem; row-gap: 1.2rem; align-items: start; justify-items: start; text-align: left; }
 .deck .shot img { grid-row: 1 / -1; width: 40rem; height: 60rem; object-fit: cover; border-radius: 2rem; }
